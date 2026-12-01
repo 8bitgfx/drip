@@ -79,7 +79,7 @@ export function filmRecord(kind, fields, image, { tool } = {}) {
 export const filmFlush = () => Promise.all([...pending]);
 
 // Asset tools: what they wrote and the picture they returned, read from the call and its result.
-const ASSET_KIND = { gen_image: "generated", art_generate: "art", mockup_render: "mockup", images_save: "photo" };
+const ASSET_KIND = { gen_image: "generated", art_generate: "art", art_sheet: "art", mockup_render: "mockup", images_save: "photo" };
 
 function sourceOf(file) {
   try {
