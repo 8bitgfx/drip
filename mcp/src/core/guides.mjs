@@ -29,6 +29,7 @@ function topicFileOf(t) {
   if (t === "fast") return path.join(skillsDir, "drip", "fast.md");
   if (t === "swarm") return path.join(skillsDir, "drip", "fast.md"); // Swarm Mode is built into the fast loop's Roles
   if (t === "taste") return path.join(skillsDir, "drip", "taste.md");
+  if (t === "effects") return path.join(skillsDir, "drip", "effects.md"); // the effects catalogue, read on demand
   if (t === "craft" || t === "apple") return path.join(rulesDir, `${t}.md`); // alias of rules/craft, rules/apple
   if (t.startsWith("rules/")) return path.join(rulesDir, `${t.slice(6)}.md`);
   if (t.startsWith("examples/")) return path.join(examplesDir, `${t.slice(9)}.md`);
@@ -76,6 +77,7 @@ export function listGuides() {
   if (fs.existsSync(examplesDir)) for (const f of fs.readdirSync(examplesDir).filter((f) => f.endsWith(".md"))) add(`examples/${f.slice(0, -3)}`, path.join(examplesDir, f));
   if (fs.existsSync(rulesDir)) for (const f of fs.readdirSync(rulesDir).filter((f) => f.endsWith(".md"))) add(`rules/${f.slice(0, -3)}`, path.join(rulesDir, f));
   for (const t of ["craft", "apple"]) if (fs.existsSync(path.join(rulesDir, `${t}.md`))) add(t, path.join(rulesDir, `${t}.md`));
+  if (fs.existsSync(path.join(skillsDir, "drip", "effects.md"))) add("effects", path.join(skillsDir, "drip", "effects.md"));
   if (fs.existsSync(skillsDir))
     for (const d of fs.readdirSync(skillsDir)) {
       const topic = d === "drip" ? "loop" : d.replace(/^drip-/, "");

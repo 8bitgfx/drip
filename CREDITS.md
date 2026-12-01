@@ -43,7 +43,7 @@ their authors; Drip links to them and never redistributes them.
 Ideas adapted in Drip's own words from MIT-licensed motion skills: motionsmith (manuvegax), product-launch-motion (AbubakrChan),
 motion-graphics-skills (charlie947), claude-motion-director (abdullatif06), motion-design-skill (LottieFiles).
 References searched through Kisto (kisto.app, which credits and links each creator; works are studied, never copied) and
-24fps.dev. Studio and artist work studied for `video/studios` and `video/house-style` (TimeFrame on Dribbble, Ordinary Folk,
+24fps.dev. Studio and artist work studied for `video/studios` and `video/launch-film` (TimeFrame on Dribbble, Ordinary Folk,
 BUCK, ManvsMachine, Giant Ant, Tendril, Animade, Oddfellows, Gunner, Jorge R. Canedo E.) belongs to its makers; the guides
 describe techniques, they don't reproduce frames or copy.
 Sound: sfx.akalan.dev (CC0, includes Wyzowl's SFX Kit, CC0), foleykit (rudqlsdla, CC0 presets), Kenney's interface sounds via

@@ -55,8 +55,8 @@ test("every reference file is listed in its guide", () => {
 });
 
 // WS3: `drip_book` (WS3a) and the `effects` topic alias land with the Opus merge; until then the prose may name them.
-const PENDING_TOOLS = new Set(["drip_book"]);
-const PENDING_TOPICS = new Set(["effects"]);
+const PENDING_TOOLS = new Set();
+const PENDING_TOPICS = new Set();
 
 test("every tool mentioned in skills, rules and commands exists", () => {
   const missing = [];

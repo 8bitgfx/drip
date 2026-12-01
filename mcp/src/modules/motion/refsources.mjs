@@ -1,6 +1,6 @@
 // Where motion references come from, best first. Keyword search alone finds whatever is tagged with the words
 // (freelance templates, AI clips, animated dashboards), so a film's references start from MASTERS: studios and
-// designers whose work is the bar (content/data/motion-masters.json, vetted by watching their work), then open
+// designers whose work is the bar (content/data/muses.json, kind motion, vetted by watching their work), then open
 // search with a quality floor. 24fps.dev (indie films made in code) is opt-in: technique, not taste.
 import fs from "node:fs";
 import path from "node:path";
@@ -12,12 +12,22 @@ const DAY = 24 * 3600e3;
 // Kisto marks AI-generated work by discipline and tool tags; none of it is a reference for craft.
 const AI_TAGS = /^(genai|ai|ai-generated|kling|runway|sora|veo|midjourney|pika|luma|hailuo|minimax|ai-video|ai-art)$/i;
 
+// Since 0.14 the motion masters live in muses.json (kind "motion"); motion-masters.json is a stub.
 function mastersFile() {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(dataDir, "motion-masters.json"), "utf8"));
-  } catch {
-    return {};
+  const read = (f) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(dataDir, f), "utf8"));
+    } catch {
+      return null;
+    }
+  };
+  const muses = read("muses.json");
+  if (muses?.muses) {
+    // A master is searched on Dribbble or Kisto, so it needs one of those; other motion muses are for motion_refs recommend.
+    const masters = muses.muses.filter((m) => (m.dribbble || m.kisto) && ((m.kinds || []).length || (m.kind || []).includes("motion"))).map((m) => ({ ...m, kinds: m.kinds || [] }));
+    return { masters, rejected: muses.rejected || [] };
   }
+  return read("motion-masters.json") || {};
 }
 export const loadMasters = () => mastersFile().masters || [];
 
@@ -35,7 +45,7 @@ export function parseLikes(s) {
   return Math.round(n * (m[2] ? (m[2].toLowerCase() === "k" ? 1e3 : 1e6) : 1));
 }
 
-// Words in a query -> the kinds of film in motion-masters.json.
+// Words in a query -> the kinds of film in muses.json (motion masters).
 const KIND_WORDS = [
   ["product-launch", /\b(launch|promo|product|saas|app|startup|announcement|teaser|hype|commercial|ad)\b/i],
   ["ui-motion", /\b(ui|interface|dashboard|app|screen|cursor|demo|onboarding|interaction)\b/i],
