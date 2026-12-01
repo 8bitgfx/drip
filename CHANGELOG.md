@@ -2,6 +2,47 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 0.14.0 "Muse": a point of view per project, quiet hooks, the Drip Reel
+
+Drip produced Drip-looking work: `taste.md` told every task "never chase unique" and prescribed one look, and the
+launch film and flat brand board were defaults. 0.14 makes each design follow a Muse and a Book instead.
+
+- **The Book** (`drip_book`, gate before any UI, logo, film or art): the Muse (from `content/data/muses.json`, 57
+  vetted designers and studios), one idea, motto, motive, 3-5 principles, a Signature repeated on 3+ surfaces and a
+  refuse list. Validated on content (studied references, an idea not about the category, a refuse list that names a
+  Drip default). Drip's own Book: `rules/drip-book.md` (Saul Bass; "One idea, cut clean, carried everywhere").
+- **Defaults become options**: `taste.md` rewritten (15 KB → 6 KB) around the Muse and five tests (one idea,
+  Signature, swap, squint, not random); the blob/aurora look and effects catalogue moved to `drip_guide effects`;
+  `layout_deal` sections are a pool (no invented logos or numbers); Inter/Geist pairs no longer dealt; the hero
+  pattern gate is gone and directions must differ in idea; four logo routes (flat mark, cut paper, type as image,
+  grid-built), concepts from at least two; the launch film is one style. The critic scores the Muse, the Signature,
+  the swap test (fail caps at 6) and refuse-list hits.
+- **Films from videos you love**: the motion intake asks for 1-3 films first, or `motion_refs({ recommend: true })`
+  picks 6 from 41 verified films and the motion muses, matched to the Book's motion verbs.
+- **Craft rules, baked in**: `drip_guide craft` (colour theory, 60/30/10, spacing, optics, artist rules) and
+  `drip_guide apple` (clarity, deference, depth, concentric corners, materials, springs), plus
+  `interaction/fluid-interfaces` adapted from Emil Kowalski's apple-design skill (MIT). A craft digest rides on every
+  UI start. Measured by 17 `craft/*` checks in `fitcheck_shot`: padding mismatch, off-scale spacing, concentric
+  corners, the colour split, icon size/baseline/optics/weight/family, measure, leading, targets.
+- **UI lint**: `drip lint` / `drip_check` run shadcn/lint, React Doctor (telemetry off) and the DESIGN.md linter when
+  installed, plus token drift and new slop rules (layout-property transitions, no press state, blur without a
+  reduced-transparency fallback, pills above the h1, untouched demo colours).
+- **`/drip:art`**: vector and company illustration built in code as clean SVG, 8 style families, `art_sheet`,
+  `art_lint`, `art_export`. **`/drip:icons`**: custom icon sets by the draw-icons method (ronykax, Apache-2.0).
+- **Quiet hooks**: a task belongs to the session that started it and expires after 6 h of no work; no adopting
+  ownerless tasks; other agents are never gated; the Stop hook blocks at most twice per turn and respects
+  `stop_hook_active`; "ugly" in a bug report no longer forces a redesign; locked state writes; `drip_end({ abandon })`
+  and `drip_status({ list, discard })`.
+- **Drip Reel**: rounds become chapters ("Revision 2: …"); one beat per changed section, measured on the frame that
+  has the change; cursors only for real changes; frames wait for writes to settle and skip animation noise and the
+  browser's error page; Live is gone; Download MP4 renders 1920×1080 into Downloads.
+- **Hosts**: an Antigravity plugin and a Gemini CLI extension (`drip install --agent antigravity|gemini`), tested
+  with sample payloads only.
+- **Prompt diet**: skill markdown 1.39 MB → 0.81 MB, one home per rule (slop tells once), drip-motion merged into
+  drip-interaction, every guide ≤ 12 KB, 15 conflicting rules resolved; `drip_start` now ~3.9k tokens for a page
+  (was ~7k) and ~4.7k for a film (was ~10k). Removed the unused scout and checker agents and tools; helpers deduped;
+  the tool list in `docs/SKILL_FORMAT.md` is generated.
+
 ## 0.13.0: the flat mark and the one-image brand board are the logo default
 
 A logo job (Nimbus) took eight rounds; the user rejected each miss by name. What finally worked is now the default:
