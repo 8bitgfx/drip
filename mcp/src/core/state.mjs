@@ -390,7 +390,7 @@ export function reworkNames(rec) {
 
 const AGENT_TTL_MS = 10 * 60000;
 
-/** Subagents (the critic, a scout, a builder...) launched and not yet finished, newest launch in the last ten minutes. */
+/** Subagents (the critic, a builder...) launched and not yet finished, newest launch in the last ten minutes. */
 export function agentsRunning(task, now = Date.now()) {
   return (task?.agents || []).filter((a) => now - Date.parse(a.at) < AGENT_TTL_MS);
 }

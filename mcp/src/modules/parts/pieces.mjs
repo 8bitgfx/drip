@@ -4,15 +4,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { readJson } from "../../core/jsonstore.mjs";
 import { dataDir } from "../../core/paths.mjs";
 
-const read = (f, d) => {
-  try {
-    return JSON.parse(fs.readFileSync(f, "utf8"));
-  } catch {
-    return d;
-  }
-};
+const read = readJson;
 
 export function loadPieces() {
   return read(path.join(dataDir, "pieces.json"), { pieces: [] }).pieces || [];

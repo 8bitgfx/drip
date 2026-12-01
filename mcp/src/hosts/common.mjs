@@ -265,3 +265,23 @@ export function readText(file) {
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 }
 
+/** Put our hook entries into a host's hooks config: ours replace earlier ones of ours (isOurs), the user's stay. */
+export function mergeHooks(cfg, ours, isOurs, { version } = {}) {
+  if (version) cfg.version = cfg.version || version;
+  cfg.hooks = cfg.hooks || {};
+  for (const [ev, list] of Object.entries(ours.hooks)) cfg.hooks[ev] = [...(cfg.hooks[ev] || []).filter((x) => !isOurs(x)), ...list];
+  return cfg;
+}
+
+/** Take our hook entries back out; true when any were there. An emptied hooks object is dropped. */
+export function stripHooks(cfg, isOurs) {
+  let removed = false;
+  for (const [ev, list] of Object.entries(cfg.hooks || {})) {
+    const keep = list.filter((x) => !isOurs(x));
+    if (keep.length !== list.length) removed = true;
+    if (keep.length) cfg.hooks[ev] = keep;
+    else delete cfg.hooks[ev];
+  }
+  if (cfg.hooks && !Object.keys(cfg.hooks).length) delete cfg.hooks;
+  return removed;
+}

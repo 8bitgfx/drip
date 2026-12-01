@@ -10,7 +10,7 @@ import { readPackFile } from "./packs.mjs";
 import { examplesDir, rulesDir, skillsDir } from "./paths.mjs";
 
 // Topics renamed in 0.14: the old name still resolves (to the new file, or to the old one until the rename lands).
-export const TOPIC_ALIASES = { "logo/house-style": "logo/flat-mark", "video/house-style": "video/launch-film" };
+export const TOPIC_ALIASES = { "logo/house-style": "logo/flat-mark", "video/house-style": "video/launch-film", motion: "interaction" };
 
 function topicFile(topic) {
   const t = topic.trim().replace(/^drip-/, "").replace(/\.md$/, "");

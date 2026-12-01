@@ -1,6 +1,5 @@
 // Drip Film, the server half: frames of the page while the swarm builds it, film.json for the viewer, the viewer served
 // on localhost (works from any IDE), and the reel at drip_end (an MP4 too, through the same render as the viewer's Download button).
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Jimp } from "jimp";
@@ -16,6 +15,7 @@ import { serveFilm } from "./server.mjs";
 import { SECTIONS_PROBE, frameChange } from "./sections.mjs";
 import { loadState, updateState } from "../../core/state.mjs";
 import { safe, text } from "../../core/result.mjs";
+import { sha1 } from "../../core/util.mjs";
 
 const TICK_MS = 5000;
 const SECOND_SHOT_MS = 400; // a second shot this much later: rows that differ between the two are animated
@@ -193,7 +193,7 @@ async function frame(task, config, caption, change = "", { force = false } = {})
     return null;
   }
   const prev = readFrames(d).at(-1);
-  const hash = crypto.createHash("sha1").update(shot.buf).digest("hex").slice(0, 16);
+  const hash = sha1(shot.buf, 16);
   lastShot = Date.now();
   shotFor = change;
   if (prev?.hash === hash) return null; // the same page as the last frame

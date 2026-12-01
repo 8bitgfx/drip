@@ -10,7 +10,6 @@ Dribbble (`refs_search`, `refs_tag`, `refs_feed`, `refs_designer`) and shipped-s
 |---|---|
 | `refs_gallery({ query, source?, kind?, limit?, page?, sheet? })` | Searches one or several sources, mixes the results one by one, returns a numbered list and a contact sheet. Numbers (`L4-7`) go into `refs_pick`, `refs_view`, `refs_study`, `board_add`. |
 | `refs_sources({})` | Lists every source: what it returns, whether it needs a key, whether it worked in this session, and the ones that cannot be used from a script. |
-| `catalogue_rank({ stack, fit, category, limit })` | Ranks the curated component libraries by stack, design fit and quality. |
 | `fonts_compare({ fonts, text, body, sizes, weights })` | Candidate faces on one sheet with your real copy, plus numbers read from the font files. |
 | `wordmark_build({ font, text, weight, tracking, kerning, ligatures, ... })` | Outlined SVG wordmark with an editable spec and per-pair kerning. |
 
@@ -93,7 +92,7 @@ OpenType shaping (contextual alternates, stylistic sets).
 
 `content/data/catalogue.json` entries gained `fit` (design-fit tags such as `saas`, `dashboard`, `editorial`, `motion`, `accessible`) and
 `quality` (1-5, Drip's own judgement). `components_find` ignores both. The `references` list gained the new sources with a `provider`
-id. `rankEntries()` in `modules/inspire/rank.mjs` scores stack match, fit overlap and quality; `catalogue_rank` exposes it.
+id. `rankEntries()` in `modules/inspire/rank.mjs` scores stack match, fit overlap and quality.
 
 ## For the coordinator
 

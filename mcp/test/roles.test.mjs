@@ -99,8 +99,7 @@ test("each agent has only its own tools", () => {
   const tools = (f) => (fs.readFileSync(path.join(agents, f), "utf8").match(/^tools: (.*)$/m) || [])[1] || "";
   assert.doesNotMatch(tools("builder.md"), /fitcheck_shot|refs_|critic/, "builders don't check or scout");
   assert.match(tools("builder.md"), /Write/);
-  assert.doesNotMatch(tools("scout.md"), /Write|Edit|Bash/, "scouts only read");
-  assert.equal(tools("checker.md"), "Read, mcp__plugin_drip_drip__fitcheck_shot");
+  assert.ok(!fs.existsSync(path.join(agents, "scout.md")) && !fs.existsSync(path.join(agents, "checker.md")), "scout and checker agents are gone");
   assert.match(tools("helper.md"), /images_save.*pieces_install/);
 });
 

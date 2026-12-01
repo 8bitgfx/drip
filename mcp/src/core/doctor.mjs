@@ -33,26 +33,43 @@ export function onPath(names) {
   return null;
 }
 
-/** Blender: PATH, then the usual install folders. */
-export function findBlender() {
-  const viaPath = onPath(["blender"]);
-  if (viaPath) return viaPath;
-  const found = [];
-  const scan = (base, rel) => {
-    try {
-      for (const d of fs.readdirSync(base)) found.push(path.join(base, d, rel));
-    } catch {
-      /* no such folder */
-    }
-  };
-  if (process.platform === "win32") {
-    for (const pf of [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], "C:\\Program Files"].filter(Boolean)) scan(path.join(pf, "Blender Foundation"), "blender.exe");
-  } else if (process.platform === "darwin") {
-    found.push("/Applications/Blender.app/Contents/MacOS/Blender");
-  } else {
-    found.push("/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender", "/opt/blender/blender", path.join(os.homedir(), "blender", "blender"));
+/** Highest version folder first, for names like "Blender 4.2" / "Blender 5.1". */
+const byVersionDesc = (a, b) => b.localeCompare(a, undefined, { numeric: true });
+
+function listDir(dir) {
+  try {
+    return fs.readdirSync(dir);
+  } catch {
+    return [];
   }
-  return found.find((f) => fs.existsSync(f)) || null;
+}
+
+/** Where a Blender executable might be on this machine, best first. Pure: the file system is read, nothing is run. */
+export function blenderCandidates(env = process.env, platform = process.platform) {
+  const out = [];
+  if (env.DRIP_BLENDER) out.push(env.DRIP_BLENDER);
+  const exe = platform === "win32" ? "blender.exe" : "blender";
+  for (const dir of (env.PATH || "").split(path.delimiter).filter(Boolean)) out.push(path.join(dir, exe));
+  if (platform === "win32") {
+    for (const base of [env.ProgramFiles || "C:\\Program Files", env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, "Programs")].filter(Boolean)) {
+      const root = path.join(base, "Blender Foundation");
+      for (const d of listDir(root).filter((n) => /^Blender/i.test(n)).sort(byVersionDesc)) out.push(path.join(root, d, "blender.exe"));
+    }
+    out.push("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Blender\\blender.exe");
+  } else if (platform === "darwin") {
+    out.push("/Applications/Blender.app/Contents/MacOS/Blender", path.join(os.homedir(), "Applications/Blender.app/Contents/MacOS/Blender"));
+  } else {
+    out.push("/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender", "/var/lib/flatpak/exports/bin/org.blender.Blender", path.join(os.homedir(), "blender", "blender"));
+    for (const d of listDir("/opt").filter((n) => /^blender/i.test(n)).sort(byVersionDesc)) out.push(path.join("/opt", d, "blender"));
+  }
+  return out;
+}
+
+/** Blender: the config path, DRIP_BLENDER, PATH, then the usual install folders. */
+export function findBlender(config, env = process.env, platform = process.platform) {
+  const configured = config?.blender?.path;
+  const list = [...(configured ? [configured] : []), ...blenderCandidates(env, platform)];
+  return list.find((p) => p && fs.existsSync(p)) || null;
 }
 
 const check = (id, label, status, detail, fix) => ({ id, label, status, detail, ...(fix ? { fix } : {}) });

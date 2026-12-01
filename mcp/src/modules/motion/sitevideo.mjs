@@ -3,10 +3,10 @@
 // (Unlicense, the official release binary) fetches a 720p MP4 of a public post without an account, which then plays
 // from memory like any local file. Fetched once into ~/.drip/vendor/bin; downloaded videos are cached for a week.
 import { execFile } from "node:child_process";
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { homeDripDir } from "../../core/paths.mjs";
+import { sha1 } from "../../core/util.mjs";
 import { vendorDir } from "../../core/vendor.mjs";
 import { mediaTools } from "./renderers.mjs";
 
@@ -68,7 +68,7 @@ export async function fetchSiteVideo(url, { timeoutMs = 6 * 60e3 } = {}) {
   const src = fetchableUrl(url);
   const dir = cacheDir();
   fs.mkdirSync(dir, { recursive: true });
-  const id = crypto.createHash("sha1").update(src).digest("hex").slice(0, 16);
+  const id = sha1(src, 16);
   const out = path.join(dir, `${id}.mp4`);
   if (fs.existsSync(out) && Date.now() - fs.statSync(out).mtimeMs < 7 * 24 * 3600e3) return out;
   const bin = await ensureYtDlp();

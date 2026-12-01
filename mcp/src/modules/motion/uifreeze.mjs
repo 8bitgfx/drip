@@ -3,11 +3,11 @@
 // handlers removed, lazy loading removed, canvases kept as pictures, every stylesheet inlined, fonts and images saved
 // next to it. The result is a static page in <film>/ui/<name>/ whose elements are named (data-ui) so the film's
 // timeline animates them: DripVisuals.uiFrame mounts it and ui.$("hero-title") is the real heading.
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { evalJson, openPage, withTab } from "../../core/browser.mjs";
 import { get } from "../../core/http.mjs";
+import { sha1 } from "../../core/util.mjs";
 
 // Runs in the page: scroll through it so lazy content and reveals load, then back to the top.
 const SCROLL = `(async () => {
@@ -135,7 +135,7 @@ export async function freezeUi(url, { dir, width = 1440, height = 900, config } 
     if (saved.has(href)) return saved.get(href);
     const p = (async () => {
       const ext = (href.match(ASSET)?.[1] || "bin").toLowerCase();
-      const name = `${crypto.createHash("sha1").update(href).digest("hex").slice(0, 12)}.${ext}`;
+      const name = `${sha1(href, 12)}.${ext}`;
       const file = path.join(dir, "assets", name);
       if (!fs.existsSync(file)) {
         const r = await get(href, { as: "buffer", ttlMs: 7 * 24 * 3600e3, timeoutMs: 30000, retries: 1 });

@@ -4,10 +4,10 @@
 // Launch films carry theirs in launch-films.json. Everything is cached; whatever isn't back within the budget is
 // shown without it.
 import { execFile } from "node:child_process";
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { homeDripDir } from "../../core/paths.mjs";
+import { sha1 } from "../../core/util.mjs";
 import { shot } from "../refs/dribbble.mjs";
 import { cleanAbout } from "./refsources.mjs";
 import { ensureYtDlp, fetchableUrl } from "./sitevideo.mjs";
@@ -17,7 +17,7 @@ const cacheDir = () => path.join(process.env.DRIP_HOME || homeDripDir, "cache", 
 /** A post's facts from yt-dlp (no download): { seconds, views, posted, about }, cached for a month. */
 export async function postFacts(url) {
   const dir = cacheDir();
-  const file = path.join(dir, `${crypto.createHash("sha1").update(url).digest("hex").slice(0, 16)}.json`);
+  const file = path.join(dir, `${sha1(url, 16)}.json`);
   try {
     const c = JSON.parse(fs.readFileSync(file, "utf8"));
     if (Date.now() - c.at < 30 * 24 * 3600e3) return c.facts;

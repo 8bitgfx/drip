@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { get } from "../../core/http.mjs";
+import { readJson } from "../../core/jsonstore.mjs";
 import { dataDir, projectDripDir } from "../../core/paths.mjs";
 import { safe, text } from "../../core/result.mjs";
 import { register as registerLocal } from "./local.mjs";
@@ -66,13 +67,7 @@ const WEEK = 7 * 24 * 3600e3;
 const DIRECTORY = "https://ui.shadcn.com/r/registries.json";
 
 export function loadCatalogue() {
-  const read = (f) => {
-    try {
-      return JSON.parse(fs.readFileSync(f, "utf8"));
-    } catch {
-      return {};
-    }
-  };
+  const read = (f) => readJson(f, {});
   const base = read(path.join(dataDir, "catalogue.json"));
   const extra = read(path.join(projectDripDir(), "catalogue.json"));
   return { ...base, entries: [...(base.entries || []), ...(extra.entries || [])] };

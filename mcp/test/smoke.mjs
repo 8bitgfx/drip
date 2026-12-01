@@ -62,7 +62,6 @@ if (!offline) {
   await call("refs_tag", { tag: "pricing", page: 3 }, (r) => !r.isError);
   await call("refs_view", { shot: "1", maxImages: 2 }, (r) => !r.isError && r.content.some((c) => c.type === "image"));
   await call("refs_view", { shot: "2", maxImages: 1 });
-  await call("refs_sheet", { shots: ["1", "2", "3", "4"] });
   await call("board_create", { name: "Devtools pricing", brief: "Dark, technical pricing page for developers" });
   await call("board_add", { items: [{ ref: "1", note: "nice" }] }, (r) => /Rejected/.test(r.content[0].text));
   const items = ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n, i) => ({ ref: n, note: `Plan cards with a single highlighted tier and monospace prices (${i})` }));

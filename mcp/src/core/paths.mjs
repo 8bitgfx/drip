@@ -38,12 +38,12 @@ export const DEFAULT_TASK_TTL_MS = 6 * 3600e3;
 /** The names of Drip's MCP tools as a host shows them: standalone server (mcp__drip__x) or inside the plugin (mcp__plugin_drip_drip__x). */
 export const DRIP_TOOL_RE = /^mcp__(plugin_)?drip(_drip)?__/;
 
-/** The installed Drip version, from the plugin manifest ("" when it can't be read). */
-export function pluginVersion() {
+/** The Drip version from a plugin manifest (default: the installed plugin); `fallback` when it can't be read. */
+export function pluginVersion(root = pluginRoot, fallback = "") {
   try {
-    return JSON.parse(fs.readFileSync(path.join(pluginRoot, ".claude-plugin", "plugin.json"), "utf8")).version || "";
+    return JSON.parse(fs.readFileSync(path.join(root, ".claude-plugin", "plugin.json"), "utf8")).version || fallback;
   } catch {
-    return "";
+    return fallback;
   }
 }
 
