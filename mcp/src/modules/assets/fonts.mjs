@@ -12,7 +12,8 @@ const LIST = "https://api.fontsource.org/v1/fonts";
 
 function pairs() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dataDir, "font-pairs.json"), "utf8")).pairs;
+    // Pairs marked "dealt": false stay in the file (as text faces to know) but are never dealt as a pairing.
+    return JSON.parse(fs.readFileSync(path.join(dataDir, "font-pairs.json"), "utf8")).pairs.filter((p) => p.dealt !== false);
   } catch {
     return [];
   }

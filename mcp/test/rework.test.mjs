@@ -30,6 +30,7 @@ const builtTask = () => ({
   toolUse: { refs_site: 3, components_find: 2, pieces_preview: 1 },
   toolLast: { refs_site: 1000, components_find: 1000, pieces_preview: 1000 },
   deal: { hero: "x" },
+  book: { path: "BOOK.md", muse: "saul-bass", signature: "a diagonal cut", at: "2026-01-01T00:00:00.000Z" },
   brief: { what: "x" },
   uiWrites: [{ file: "src/App.tsx" }],
   requiredGuides: [],

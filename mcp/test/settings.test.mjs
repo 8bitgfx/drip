@@ -25,9 +25,9 @@ test("the settings page shows every part and never a key value", async () => {
 });
 
 test("posts change the machine-wide config, keys, kits and the task", async () => {
-  assert.equal(loadConfig(project).gates.fastCritic, false);
-  await settings.applySettings("/switch", new URLSearchParams({ id: "critic", on: "1" }), { cwd: project });
   assert.equal(loadConfig(project).gates.fastCritic, true);
+  await settings.applySettings("/switch", new URLSearchParams({ id: "critic", on: "0" }), { cwd: project });
+  assert.equal(loadConfig(project).gates.fastCritic, false);
   await settings.applySettings("/switch", new URLSearchParams({ id: "builders", on: "0" }), { cwd: project });
   assert.equal(loadConfig(project).swarm, false);
   assert.equal(loadConfig(project).gates.enforce, true, "other settings are kept");

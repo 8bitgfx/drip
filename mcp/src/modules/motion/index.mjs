@@ -17,7 +17,8 @@ import { fidelity, findFfmpeg, fmtT, judgeFrames, measureFrames, renderCompositi
 import { compositionUrl, filmSheets, isVideo } from "./sheets.mjs";
 import { ROLES, checkStoryboard, storyboardMd } from "./story.mjs";
 import { analyzeTrace, dopesheet, judgeSpeed, onionSkin, stretches, traceComposition } from "./trace.mjs";
-import { LAUNCHY, mastersWork, parseLikes, search24fps, searchDribbbleMotion, searchKisto, searchLaunches, searchRelaxed } from "./refsources.mjs";
+import { LAUNCHY, mastersWork, parseLikes, recommendFilms, search24fps, searchDribbbleMotion, searchKisto, searchLaunches, searchRelaxed } from "./refsources.mjs";
+import { bookVerbs, loadMuses, readBook } from "../workflow/book.mjs";
 import { listing, shot as dribbbleShot, thumbUrl } from "../refs/dribbble.mjs";
 import { filmDir, registerAudio } from "./audio.mjs";
 import { installPiece, searchPieces } from "./pieces.mjs";
@@ -173,17 +174,38 @@ export function register(server, ctx) {
         "Then open search with a quality floor: Dribbble's animation category (video shots, no paid boosts, 40+ likes, best liked first) and Kisto (curated studio motion; AI-generated clips dropped). 24fps.dev (indie films made in code) only with source \"24fps\": for how something is built, never for taste. " +
         "Returns ONE numbered sheet (a frame of each film) and a numbered list: each film's title, what its maker says about it (from the post), facts (length, aspect, date, views, likes, palette, tags) and its playable video. Then motion_study the 1-3 that fit. Search the IDEA and the MOVES, not the product: \"product launch ui motion\", \"shape morph transition\", \"kinetic typography\". Name a designer to see their work: designers: [\"TimeFrame_motion\"]. " +
         "A brand this list doesn't have (a competitor, a brand the user names): find its official launch video with WebSearch (\"<brand> launch video\", its YouTube channel or X account) and motion_study the post URL: YouTube, X and Vimeo posts play. " +
-        'Example: motion_refs({ queries: ["saas product launch", "ui motion continuous"] })',
+        'recommend: true returns 6 films chosen from the Book\'s motion verbs and the kind of film, each with why and the move to study (the user picks 1-3). ' +
+        'Example: motion_refs({ queries: ["saas product launch", "ui motion continuous"] }) · motion_refs({ recommend: true })',
       inputSchema: {
-        queries: z.array(z.string()).min(1).max(4).describe("1-4 searches, run at once"),
+        queries: z.array(z.string()).min(1).max(4).optional().describe("1-4 searches, run at once (not needed with recommend)"),
+        recommend: z.boolean().optional().describe("Recommend 6 films to choose from, from the Book's motion verbs and the kind of film (the muses' motion studios and the launch films), each with why and the move to study. The user picks 1-3; motion_study runs on them. No search, no images."),
+        book: z.string().optional().describe("With recommend: the Book's path or its motion verbs as words (default: the task's BOOK.md)"),
         source: z.enum(["best", "launches", "masters", "dribbble", "kisto", "24fps"]).optional().describe("Default best: launch films (launch/product/AI/SaaS briefs), masters, then Dribbble and Kisto with the quality floor"),
         designers: z.array(z.string()).max(4).optional().describe("Dribbble usernames to pull video shots from (e.g. one the user named)"),
         per: z.number().int().min(2).max(12).optional().describe("Results per source and query (default 6)"),
         minLikes: z.number().int().min(0).optional().describe("Dribbble like floor (default 40)"),
       },
     },
-    safe(async ({ queries, source = "best", designers = [], per = 6, minLikes = 40 }) => {
+    safe(async ({ queries, recommend, book, source = "best", designers = [], per = 6, minLikes = 40 }) => {
       const config = ctx.config();
+      if (recommend) {
+        const task = loadState().task;
+        const bk = readBook(task, projectDir());
+        let verbs = bookVerbs(bk?.text);
+        if (!verbs.length && book) verbs = /[\\/]|\.md$/i.test(book) ? bookVerbs(fs.existsSync(path.resolve(projectDir(), book)) ? fs.readFileSync(path.resolve(projectDir(), book), "utf8") : "") : book.split(/[,;\s]+/).filter(Boolean);
+        if (!verbs.length) verbs = task?.book?.verbs || [];
+        const brief = [task?.title, task?.brief?.what, ...(queries || [])].filter(Boolean).join(" ");
+        const recs = recommendFilms({ verbs, brief, muses: loadMuses() || [] });
+        if (!recs.length) return text("Nothing to recommend yet (no launch films or motion studios on file). Ask the user for 1-3 films they love, or search with queries.", true);
+        updateState((st) => {
+          if (st.task) (st.task.motion ||= { studied: [], renders: [] }).recommended = recs.map((r) => r.url).filter(Boolean);
+        });
+        return text(
+          `RECOMMENDED FILMS (${recs.length}; matched to ${verbs.length ? `the Book's motion verbs: ${verbs.join(", ")}` : "the kind of film (no Book verbs yet)"}). Show them to the user with AskUserQuestion (multiSelect, pick 1-3) and motion_study the ones they choose; a film they pick counts as theirs.\n` +
+            recs.map((r, i) => `${i + 1}. ${r.title}${r.url ? ` · ${r.url}` : ""}\n   why: ${r.why}\n   study: ${r.move}${r.note ? `\n   (${r.note})` : ""}`).join("\n"),
+        );
+      }
+      if (!queries?.length) return text("Pass queries (1-4 searches), or recommend: true for six films matched to the Book.", true);
       const errs = [];
       const tryIt = (label, p) => p.catch((e) => (errs.push(`${label}: ${e.message}`), []));
       const groups = [];
@@ -256,12 +278,13 @@ export function register(server, ctx) {
       inputSchema: {
         source: z.string().describe("Video URL; YouTube/X/Vimeo/Instagram/TikTok/LinkedIn post URL; local video file; or page URL with a video"),
         role: z.enum(ROLES).optional().describe("What you study it for: moves (choreography, transitions, timing), look (type, colour, composition), story (structure, hook), sound"),
+        given: z.boolean().optional().describe("The user gave you this film (a link or file): it counts as a film they love, which the film task requires"),
         every: z.number().min(0.04).max(10).optional().describe("Seconds between samples (default: ~100 samples over the film; in a close-up, ~36 frames over the window)"),
         from: z.number().min(0).optional().describe("Close-up: start of a stretch to watch densely (seconds), e.g. a transition the full study found. Use with to"),
         to: z.number().min(0).optional().describe("Close-up: end of the stretch (at most 30 s after from)"),
       },
     },
-    safe(async ({ source, role, every, from, to }) => {
+    safe(async ({ source, role, every, from, to, given }) => {
       const config = ctx.config();
       let abs = /^https?:/i.test(source) ? source : path.resolve(projectDir(), source);
       // A Dribbble shot page: play its full video (the listing gives a small teaser).
@@ -320,7 +343,10 @@ export function register(server, ctx) {
         if (st.task) {
           const mo = (st.task.motion ||= { studied: [], renders: [] });
           const prev = (mo.studied || []).find((s) => s.source === source);
-          mo.studied = [...(mo.studied || []).filter((s) => s.source !== source), { ...studied, ...(prev?.closeups ? { closeups: prev.closeups } : {}) }].slice(-20);
+          // by: who chose it. A film the user gave, or one picked from motion_refs({ recommend: true }), opens the motion gate.
+          const norm = (u) => String(u).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+          const by = prev?.by || (given ? "user" : (mo.recommended || []).some((u) => norm(u) === norm(source)) ? "recommended" : undefined);
+          mo.studied = [...(mo.studied || []).filter((s) => s.source !== source), { ...studied, ...(by ? { by } : {}), ...(prev?.closeups ? { closeups: prev.closeups } : {}) }].slice(-20);
         }
       });
       // Per-second energy for the rhythm line.

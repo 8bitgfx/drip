@@ -449,16 +449,27 @@ export function reworkMissing(task) {
   return missing;
 }
 
+/** The Book gate (pure: hooks import this file). drip_book sets task.book = { path, muse, signature, at }. */
+export function bookMissing(task) {
+  if (task?.book) return [];
+  return [{ need: "book", how: "drip_book({ muse, idea, signature, refuse, ... }): who this design follows and what it refuses, before any UI" }];
+}
+
 export function missingBeforeUi(task, config) {
   if (!task) return [{ need: "task", how: "call drip_start with what you are designing" }];
   if (task.skipped || !config.gates.enforce) return [];
   const g = config.gates;
   const missing = [];
-  // A film: one look at real motion work, then the storyboard, then the composition.
+  // Art: the Muse and references, then the Book; the sheet, the lint and the critic are its other checks.
+  if (task.mode === "art") return bookMissing(task);
+  // A film: films the user loves (given, or picked from the recommendation), then the Book, the storyboard, the composition.
   if (task.mode === "motion") {
     const mo = task.motion || {};
-    if (!(mo.studied || []).length && !(mo.storyboard?.references || []).some((r) => r.given))
-      missing.push({ need: "a motion reference", how: 'motion_refs({ queries: [<the moves you need>, <the look>] }), then motion_study the 1-3 that fit (one for MOVES at least)' });
+    const studied = mo.studied || [];
+    const chosen = studied.some((s) => s.by) || (task.noAsk && studied.length > 0) || (mo.storyboard?.references || []).some((r) => r.given);
+    if (!chosen)
+      missing.push({ need: "a motion reference", how: 'the first question: 1-3 films the user loves ("I\'ll paste links" / "Recommend some"). motion_study what they give (given: true), or motion_refs({ recommend: true }) and motion_study the ones they pick' });
+    missing.push(...bookMissing(task));
     if (!mo.storyboard) missing.push({ need: "storyboard", how: "motion_storyboard({ concept, hook, motif, format, look, moves, beats, references }): the plan, checked, before any composition file" });
     return missing;
   }
@@ -466,6 +477,7 @@ export function missingBeforeUi(task, config) {
     // A look is pictures of real work: shipped sites, a gallery, references opened. A search listing alone isn't one.
     const looked = (task.refs?.viewed || []).length + (task.refs?.studied || []).length + Object.keys(task.toolUse || {}).filter((k) => /^refs_(site|gallery|view|zoom)$/.test(k)).length;
     if (!looked) missing.push({ need: "look", how: "one look at proven work first: refs_gallery (the pattern you'll build, e.g. 'saas dashboard hero') or refs_site on 3-4 shipped sites, in ONE call" });
+    missing.push(...bookMissing(task));
     if (!task.deal && !task.board?.chosen && !task.board?.adopted && !task.memory?.styleRevision)
       missing.push({ need: "deal", how: 'layout_deal({ kind, trade }) for the hero layout, palette, type and sections (or board_choose / an approved direction)' });
     if (task.noAsk === false && task.brief?.assumed)
@@ -518,6 +530,7 @@ export function missingBeforeUi(task, config) {
         need: "references",
         how: `study ${Math.max(0, g.minRefsStudied - studied)} more references from at least ${g.minDesigners} designers or sites (now ${studied} studied, ${designers}): refs_site for shipped sites, or refs_tag -> refs_view -> refs_study; batch them`,
       });
+    if (["design", "logo"].includes(task.mode || "design")) missing.push(...bookMissing(task));
     const adoptedStale = task.board?.adopted && task.board.adopted.styleRevision !== currentStyleRevision(task);
     if (adoptedStale)
       missing.push({ need: "direction", how: `the project's approved direction changed since this task adopted it (${task.board.adopted.direction} -> ${currentStyleRevision(task) || "none"}): board_attach({ adopt: true }) again, or board_choose a direction of this task's own` });
@@ -629,13 +642,26 @@ export function checklist(task, config) {
   if (!task) return "No Drip task is active. Call drip_start first.";
   const tick = (ok) => (ok ? "[x]" : "[ ]");
   const g = config.gates;
+  if (task.mode === "art") {
+    const rec = lastCritique(task, "art");
+    const used = task.toolUse || {};
+    return [
+      `Task: ${task.title}  (art, ${task.art?.kind || "art"})`,
+      `${tick(!!task.book)} the Book: muse + signature + refuse list${task.book ? ` (${task.book.muse})` : " (drip_book, after the Muse and 3 references)"}`,
+      `${tick(!!used.art_sheet)} thumbnails and sheets (art_sheet)`,
+      `${tick(!!used.art_lint)} art_lint clean`,
+      `${tick(!!rec && rec.verdict === "pass")} critic once (kind art)${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : ""}`,
+      `${tick(!!used.art_export)} exported (art_export)`,
+    ].join("\n");
+  }
   if (task.mode === "motion") {
     const mo = task.motion || {};
     const fc = task.fitcheck || {};
     const rec = lastCritique(task, "motion");
     return [
       `Task: ${task.title}  (motion film)`,
-      `${tick((mo.studied || []).length > 0)} studied motion references${(mo.studied || []).length ? ` (${mo.studied.length})` : ""}`,
+      `${tick((mo.studied || []).some((x) => x.by) || ((mo.studied || []).length > 0 && !!task.noAsk))} studied films the user gave or picked${(mo.studied || []).length ? ` (${mo.studied.length} studied)` : ""}`,
+      `${tick(!!task.book)} the Book${task.book ? ` (${task.book.muse})` : " (drip_book)"}`,
       `${tick(!!mo.storyboard)} storyboard${mo.storyboard ? `: ${mo.storyboard.concept} (${(mo.storyboard.beats || []).length} beats, ${mo.storyboard.format?.duration}s)` : ""}`,
       `${tick(task.uiWrites.length > 0)} composition built (${task.uiWrites.length} writes)`,
       `${tick(!!fc.doneAt && !needsFitcheck(task, config))} clean motion_frames sweep and a smooth motion_trace speed curve on the current version`,
@@ -649,6 +675,7 @@ export function checklist(task, config) {
     return [
       `Task: ${task.title}  (fast loop, ${task.surface})`,
       `${tick((task.refs?.viewed || []).length + (task.refs?.studied || []).length > 0 || Object.keys(task.toolUse || {}).some((k) => /^refs_/.test(k)))} looked at proven work`,
+      `${tick(!!task.book)} the Book${task.book ? `: ${task.book.muse}, signature ${String(task.book.signature || "").slice(0, 60)}` : " (drip_book: muse, idea, signature, refuse)"}`,
       `${tick(!!task.deal || !!task.board?.chosen)} dealt a set${task.deal ? `: ${task.deal.summary}` : ""}`,
       `${tick(!!fc.heroPassedAt)} hero shot`,
       `${tick(task.uiWrites.length > 0)} built (${task.uiWrites.length} UI writes)`,
@@ -671,6 +698,7 @@ export function checklist(task, config) {
     lines.push(`${tick(rc.style >= (g.minStyle ?? 2) && rc.competitor >= (g.minCompetitors ?? 2) && rc.page >= (g.minPage ?? 2))} references by role: style ${rc.style}/${g.minStyle ?? 2} · competitors ${rc.competitor}/${g.minCompetitors ?? 2} · same page ${rc.page}/${g.minPage ?? 2}${rc.competitor > 0 && competitorsShareType(task) === false && task.surface !== "readme" ? ` · none of the competitors is the same product type as "${productTypeWords(task).slice(0, 3).join(" ")}": add a same-type rival` : ""}`);
     lines.push(`${tick(st >= g.minRefsStudied && studiedDesigners(task) >= g.minDesigners)} references studied: ${st}/${g.minRefsStudied} from ${studiedDesigners(task)}/${g.minDesigners} designers (picked ${(task.refs.picked || []).length}, viewed ${task.refs.viewed.length}, scanned ${task.refs.seen}, searches ${task.refs.searches})`);
     if (task.components?.count) lines.push(`${tick(!!task.components.search)} searched the project's own ${task.components.count} components first (components_local_find)`);
+    if (["design", "logo"].includes(task.mode || "design")) lines.push(`${tick(!!task.book)} the Book${task.book ? `: ${task.book.muse}` : " (drip_book: muse, idea, signature, refuse)"}`);
     lines.push(`${tick(!!task.board)} moodboard${task.board ? `: ${task.board.items} items, ${task.board.directions || 0} directions` : ""}`);
     const dc = lastCritique(task, "directions");
     if (dc) lines.push(`${tick(dc.verdict === "pass")} critic on the directions (optional): ${dc.verdict.toUpperCase()} (${dc.summary})${dc.verdict === "pass" ? "" : ` NOT PASSED: rework ${reworkNames(dc) || "the weak directions"}`}`);

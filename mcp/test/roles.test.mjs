@@ -38,7 +38,10 @@ test("a software page gets pieces for every section; places get no shaders; the 
   const hist = path.join(project, ".drip", "deal", "pieces-history.json");
   const a = dealPieces({ kind: "software", stack: "react", historyFile: hist, rnd: seq([0.1, 0.7, 0.3, 0.9]) });
   const roles = a.map((r) => r.role);
-  for (const r of ["nav", "ground", "headline", "showcase", "features", "proof", "footer"]) assert.ok(roles.includes(r), `no ${r}`);
+  for (const r of ["nav", "ground", "headline", "showcase", "features", "footer"]) assert.ok(roles.includes(r), `no ${r}`);
+  for (const r of ["logos", "numbers", "proof"]) assert.ok(!roles.includes(r), `${r} is dealt only when the user gave real ones`);
+  const withReal = dealPieces({ kind: "software", stack: "react", real: { logos: true, numbers: true, proof: true } }).map((r) => r.role);
+  for (const r of ["logos", "numbers", "proof"]) assert.ok(withReal.includes(r), `real ${r} given: ${r} is on offer`);
   for (const r of a) for (const p of r.options) assert.match(p.url, /^https:\/\//);
   const b = dealPieces({ kind: "software", stack: "react", historyFile: hist, rnd: seq([0.1, 0.7, 0.3, 0.9]) });
   const pick = (d) => d.find((r) => r.role === "ground").options.map((p) => p.name).join();

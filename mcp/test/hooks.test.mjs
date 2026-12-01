@@ -89,6 +89,9 @@ test("full task blocks until guides, references and direction are done", () => {
   const tasteOnly = runHook("pre-write.mjs", { tool_name: "Write", tool_input: { file_path: path.join(p, "src/Pricing.tsx"), content: "<div/>" } }, p);
   assert.ok(deny(tasteOnly), "a landing page needs competitors and the same kind of page, not only style");
   assert.match(tasteOnly.hookSpecificOutput.permissionDecisionReason, /competitor references/);
+  const noBook = runHook("pre-write.mjs", { tool_name: "Write", tool_input: { file_path: path.join(p, "src/Pricing.tsx"), content: "<div/>" } }, p);
+  assert.match(noBook.hookSpecificOutput.permissionDecisionReason, /book: drip_book/, "no Book, no UI");
+  task.book = { path: "BOOK.md", muse: "saul-bass", signature: "a diagonal cut", at: new Date().toISOString() };
   task.refs.studied.push({ key: "site:linear.app", role: "competitor", designer: "linear.app", onSurface: true }, { key: "site:height.app", role: "competitor", designer: "height.app", onSurface: true });
   task.refs.studied.push({ key: "site:stripe.com", role: "page", designer: "stripe.com", onSurface: true }, { key: "site:vercel.com", role: "page", designer: "vercel.com", onSurface: true });
   task.toolUse = { components_find: 1, images_search: 1 }; // the parts' sources were searched

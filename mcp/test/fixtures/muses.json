@@ -1,0 +1,7 @@
+{
+  "muses": [
+    { "id": "saul-bass", "name": "Saul Bass", "kind": ["brand", "logo", "motion"], "style": "One idea cut to its sharpest shape, carried from the logo to the title sequence.", "signature": ["a hard cut shape", "flat colour blocks", "a diagonal that leads the eye"], "see": "https://www.saulbass.com/", "avoid": "Copying the 1960s palette without the one idea." },
+    { "id": "paula-scher", "name": "Paula Scher", "kind": ["brand", "type"], "style": "Type as image at a scale that becomes the picture.", "signature": ["type filling the frame", "map-like layering", "a loud flat ground"], "see": "https://www.pentagram.com/about/paula-scher", "avoid": "Big type with no idea behind it." },
+    { "id": "buck", "name": "Buck", "kind": ["motion"], "style": "Design-led motion with a morph and a transform on every beat.", "signature": ["shape morph transitions", "a match cut between scenes", "fluid type reveals"], "see": "https://buck.co/", "avoid": "Morphs with no story between them." }
+  ]
+}
