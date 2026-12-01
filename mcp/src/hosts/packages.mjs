@@ -6,12 +6,11 @@ import { adaptText } from "./adapt.mjs";
 import { copyTree } from "./common.mjs";
 import { hooksJson as codexHooksJson } from "./codex.mjs";
 import { readJson } from "../core/jsonstore.mjs";
+import { pluginVersion as pluginVersionOf } from "../core/paths.mjs";
 
 const SKIP = new Set(["node_modules", ".git", ".DS_Store", "Thumbs.db", ".drip"]);
 
-export function pluginVersion(root) {
-  return readJson(path.join(root, ".claude-plugin", "plugin.json"), {}).version || "0.0.0";
-}
+export const pluginVersion = (root) => pluginVersionOf(root, "0.0.0");
 
 export function pluginDescription(root) {
   return readJson(path.join(root, ".claude-plugin", "plugin.json"), {}).description || "Drip: design process and tools for coding agents.";

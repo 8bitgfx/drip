@@ -3,53 +3,17 @@
 // argument array; the spec is data (JSON), never spliced into code. Without Blender the tool says where to get it.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { Jimp } from "jimp";
 import { z } from "zod";
 import { fetchImage, imageBlock, textBlock, toJpeg } from "../../core/images.mjs";
 import { blocks, safe, text } from "../../core/result.mjs";
+import { blenderCandidates, findBlender } from "../../core/doctor.mjs";
 import { cleanDir, projectPath, saveFile, tempDir } from "./raster.mjs";
 import { hdrBuffer } from "./assets3d.mjs";
 import { findPbrMaps, MOCKUPS, mockupScene, sceneSchema } from "./scene.mjs";
 
-/** Highest version folder first, for names like "Blender 4.2" / "Blender 5.1". */
-const byVersionDesc = (a, b) => b.localeCompare(a, undefined, { numeric: true });
-
-function listDir(dir) {
-  try {
-    return fs.readdirSync(dir);
-  } catch {
-    return [];
-  }
-}
-
-/** Where a Blender executable might be on this machine, best first. Pure: the file system is read, nothing is run. */
-export function blenderCandidates(env = process.env, platform = process.platform) {
-  const out = [];
-  if (env.DRIP_BLENDER) out.push(env.DRIP_BLENDER);
-  const exe = platform === "win32" ? "blender.exe" : "blender";
-  for (const dir of (env.PATH || "").split(path.delimiter).filter(Boolean)) out.push(path.join(dir, exe));
-  if (platform === "win32") {
-    for (const base of [env.ProgramFiles || "C:\\Program Files", env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, "Programs")].filter(Boolean)) {
-      const root = path.join(base, "Blender Foundation");
-      for (const d of listDir(root).filter((n) => /^Blender/i.test(n)).sort(byVersionDesc)) out.push(path.join(root, d, "blender.exe"));
-    }
-    out.push("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Blender\\blender.exe");
-  } else if (platform === "darwin") {
-    out.push("/Applications/Blender.app/Contents/MacOS/Blender", path.join(os.homedir(), "Applications/Blender.app/Contents/MacOS/Blender"));
-  } else {
-    out.push("/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender", "/var/lib/flatpak/exports/bin/org.blender.Blender");
-    for (const d of listDir("/opt").filter((n) => /^blender/i.test(n)).sort(byVersionDesc)) out.push(path.join("/opt", d, "blender"));
-  }
-  return out;
-}
-
-export function findBlender(config, env = process.env, platform = process.platform) {
-  const configured = config?.blender?.path;
-  const list = [...(configured ? [configured] : []), ...blenderCandidates(env, platform)];
-  return list.find((p) => p && fs.existsSync(p)) || null;
-}
+export { blenderCandidates, findBlender };
 
 // Python run inside Blender. Values come from the JSON spec only. Written without backslashes (embedded as text).
 const BLENDER_SCRIPT = `

@@ -23,7 +23,7 @@ const tools = collectTools();
 const run = async (name, args) => (await tools.get(name).handler(args, {})).content[0].text;
 
 test("agents have their model in the frontmatter", () => {
-  const want = { scout: "haiku", builder: "sonnet", checker: "haiku" };
+  const want = { builder: "sonnet", helper: "haiku" };
   for (const [name, model] of Object.entries(want)) {
     const head = fs.readFileSync(path.join(root, "agents", `${name}.md`), "utf8").split("---")[1];
     assert.match(head, new RegExp(`name:\\s*${name}\\b`));
@@ -32,14 +32,9 @@ test("agents have their model in the frontmatter", () => {
   }
 });
 
-test("the three brief tools exist and return a launchable prompt", async () => {
-  for (const n of ["scout_prepare", "build_prepare", "checker_prepare"]) assert.ok(tools.has(n), n);
-  const scout = await run("scout_prepare", { role: "competitor", subject: "modular baby stroller", style: "warm, playful" });
-  assert.match(scout, /subagent_type: "drip:scout"/);
-  assert.match(scout, /role: competitor/);
-  assert.match(scout, /modular baby stroller/);
-  assert.match(scout, /warm, playful/);
-  assert.match(scout, /refs_study/);
+test("the brief tool exists and returns a launchable prompt", async () => {
+  for (const n of ["build_prepare", "page_stitch"]) assert.ok(tools.has(n), n);
+  for (const n of ["scout_prepare", "checker_prepare"]) assert.ok(!tools.has(n), `${n} is gone`);
 
   fs.writeFileSync(path.join(proj, "DESIGN.md"), "# Direction\nOne accent: #FF4D00. Display 127px.\n");
   const launchText = await run("build_prepare", { section: "hero", spec: "h1 at the Display role in cols 1-7, product photo bleeding right, one button Pre-order", files: ["index.html"], url: "http://localhost:3000" });
@@ -49,12 +44,6 @@ test("the three brief tools exist and return a launchable prompt", async () => {
   assert.match(build, /One accent: #FF4D00/);
   assert.match(build, /YOU MAY TOUCH ONLY: index\.html/);
   assert.match(build, /section/);
-
-  const check = await run("checker_prepare", { url: "http://localhost:3000", sections: ["#hero", "#pricing"] });
-  assert.match(check, /subagent_type: "drip:checker"/);
-  assert.match(check, /numbersOnly: true/);
-  assert.match(check, /#pricing/);
-  assert.match((await tools.get("checker_prepare").handler({}, {})).content[0].text, /No page URL/);
 });
 
 test("swarmInstructions: full crew on Claude Code, single-agent fallback elsewhere", () => {

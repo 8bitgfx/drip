@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { adaptText, criticMarkdown, hostRules } from "./adapt.mjs";
 import { baseChecks, check, requireBuilt, summarize } from "./checks.mjs";
-import { Changes, fwd, hookFile, installSkills, isDripServer, readConfig, serverFile, setOwned, undoManifest, writeConfig, removeJsonEntry } from "./common.mjs";
+import { Changes, fwd, hookFile, installSkills, isDripServer, mergeHooks as mergeHooksWith, readConfig, serverFile, setOwned, stripHooks as stripHooksWith, undoManifest, writeConfig, removeJsonEntry } from "./common.mjs";
 
 export const meta = {
   id: "cursor",
@@ -42,23 +42,8 @@ export function hooksJson(o) {
 
 export const isDripHook = (h) => /hooks[\\/]hosts[\\/]cursor\.mjs/.test(h?.command || "");
 
-export function mergeHooks(cfg, ours) {
-  cfg.version = cfg.version || 1;
-  cfg.hooks = cfg.hooks || {};
-  for (const [ev, list] of Object.entries(ours.hooks)) cfg.hooks[ev] = [...(cfg.hooks[ev] || []).filter((h) => !isDripHook(h)), ...list];
-  return cfg;
-}
-
-export function stripHooks(cfg) {
-  let removed = false;
-  for (const [ev, list] of Object.entries(cfg.hooks || {})) {
-    const keep = list.filter((h) => !isDripHook(h));
-    if (keep.length !== list.length) removed = true;
-    if (keep.length) cfg.hooks[ev] = keep;
-    else delete cfg.hooks[ev];
-  }
-  return removed;
-}
+export const mergeHooks = (cfg, ours) => mergeHooksWith(cfg, ours, isDripHook, { version: 1 });
+export const stripHooks = (cfg) => stripHooksWith(cfg, isDripHook);
 
 export const ruleFile = (hostRulesText) => `---\ndescription: Drip, the design-process toolset (opt-in; start with drip_start when the user asks for Drip or a real design process)\nalwaysApply: true\n---\n\n${hostRulesText}`;
 

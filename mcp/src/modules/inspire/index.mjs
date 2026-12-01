@@ -12,7 +12,6 @@ import { mixNote, subjectWords } from "./contract.mjs";
 import { filmRecord } from "../film/record.mjs";
 import { allProviders, getProvider, NOT_USABLE } from "./providers/index.mjs";
 import { token as arenaToken } from "./providers/arena.mjs";
-import { loadEntries, rankEntries } from "./rank.mjs";
 
 const KINDS = ["site", "section", "component", "motion", "image"];
 const recent = new Map(); // provider id -> { ok, at, n, error }
@@ -206,32 +205,6 @@ Problems: ${notes.join(" · ")}` : ""}`, true);
       });
       const blocked = NOT_USABLE.map((b) => `- ${b.id} — ${b.label}: ${b.why}`);
       return text(`Sources for refs_gallery (source: "<id>"):\n${rows.join("\n")}\n\nTried, not usable from here:\n${blocked.join("\n")}\n\nAlso: Dribbble (refs_search, refs_tag, refs_feed, refs_designer) and any shipped site (refs_site).`);
-    }),
-  );
-
-  server.registerTool(
-    "catalogue_rank",
-    {
-      title: "Rank the curated libraries for this project",
-      description:
-        "Ranks Drip's curated component and animation libraries by the project's stack, the design fit you need (saas, dashboard, editorial, playful, dark, motion, accessible, minimal, landing...) and quality. " +
-        "Use it before components_find when you are choosing a foundation, not hunting one component. " +
-        'Example: catalogue_rank({ stack: ["react", "tailwind"], fit: ["saas", "dashboard"], limit: 8 })',
-      inputSchema: {
-        stack: z.array(z.string()).optional().describe("react, vue, svelte, tailwind, html, motion..."),
-        fit: z.array(z.string()).optional().describe("Design-fit words, e.g. editorial, dark, playful, data, accessible"),
-        category: z.string().optional().describe("foundation, complex, motion, micro, blocks, charts, animation-lib, texture"),
-        limit: z.number().int().min(3).max(25).optional(),
-      },
-    },
-    safe(async ({ stack = [], fit = [], category, limit = 10 }) => {
-      const ranked = rankEntries(loadEntries(), { stack, fit, category }).slice(0, limit);
-      if (!ranked.length) return text("Nothing in the catalogue matches that stack and category. Loosen stack or category.", true);
-      return text(
-        `Ranked for ${stack.join("+") || "any stack"} / ${fit.join(", ") || "any fit"}:\n` +
-          ranked.map(({ entry: e, why }, i) => `${i + 1}. ${e.name} (${e.category}) — ${e.what} ${why}. ${e.install ? `Install: ${e.install}` : e.url}`).join("\n") +
-          "\n\nThen components_find for the specific component, components_get to read its code.",
-      );
     }),
   );
 }

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { adaptText, criticToml, hostRules } from "./adapt.mjs";
 import { baseChecks, check, requireBuilt, summarize } from "./checks.mjs";
-import { Changes, fwd, hasBlock, hookFile, installSkills, readConfig, readText, removeBlock, serverFile, undoManifest, writeBlockFile, writeConfig } from "./common.mjs";
+import { Changes, fwd, hasBlock, hookFile, installSkills, mergeHooks as mergeHooksWith, readConfig, readText, removeBlock, serverFile, stripHooks as stripHooksWith, undoManifest, writeBlockFile, writeConfig } from "./common.mjs";
 
 export const meta = {
   id: "codex",
@@ -65,25 +65,8 @@ export function hooksJson(o, { plugin = false } = {}) {
 
 export const isDripHookGroup = (g) => (g?.hooks || []).some((h) => /hooks[\\/]hosts[\\/]codex\.mjs/.test(`${h.command || ""} ${h.commandWindows || ""}`));
 
-export function mergeHooks(cfg, ours) {
-  cfg.hooks = cfg.hooks || {};
-  for (const [ev, groups] of Object.entries(ours.hooks)) {
-    cfg.hooks[ev] = [...(cfg.hooks[ev] || []).filter((g) => !isDripHookGroup(g)), ...groups];
-  }
-  return cfg;
-}
-
-export function stripHooks(cfg) {
-  let removed = false;
-  for (const [ev, groups] of Object.entries(cfg.hooks || {})) {
-    const keep = groups.filter((g) => !isDripHookGroup(g));
-    if (keep.length !== groups.length) removed = true;
-    if (keep.length) cfg.hooks[ev] = keep;
-    else delete cfg.hooks[ev];
-  }
-  if (cfg.hooks && !Object.keys(cfg.hooks).length) delete cfg.hooks;
-  return removed;
-}
+export const mergeHooks = (cfg, ours) => mergeHooksWith(cfg, ours, isDripHookGroup);
+export const stripHooks = (cfg) => stripHooksWith(cfg, isDripHookGroup);
 
 export async function install(o) {
   requireBuilt(o);

@@ -7,7 +7,7 @@ user-invocable: false
 # Drip
 
 1. **Load the tools in one call.** ToolSearch `select:mcp__plugin_drip_drip__drip_start,mcp__plugin_drip_drip__drip_status,mcp__plugin_drip_drip__drip_guide`. `drip_start` names the rest for the loop it picks. Nothing loads: tell the user to reconnect `plugin:drip:drip` in `/mcp`, and stop.
-2. **`drip_start({ task })`** with the request in the user's words. It returns the task, the first calls, and two guides: `taste.md` (what good looks like) and the loop (`fast.md` for pages; the full playbook for brand work, logos or when asked). Read both; they are the instructions. Before any UI you write the Book (`drip_book`): the Muse you follow, the one idea, the Signature, what the design refuses.
+2. **`drip_start({ task })`** with the request in the user's words. It returns the task, the first calls, and two guides: `taste.md` (what good looks like) and the loop (`fast.md` for pages; the full playbook for brand work or when asked; a logo gets the logo guide). Read both; they are the instructions. Before any UI you write the Book (`drip_book`): the Muse you follow, the one idea, the Signature, what the design refuses.
 3. **Follow the first calls.** Lost at any point: `drip_status` shows what is done and the exact next call.
 4. **Finish with `drip_end`.**
 

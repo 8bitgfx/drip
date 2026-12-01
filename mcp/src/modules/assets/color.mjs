@@ -2,7 +2,7 @@
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-export function hexToRgb(hex) {
+export function hexToRgb01(hex) {
   let h = hex.replace("#", "").trim();
   if (h.length === 3) h = [...h].map((c) => c + c).join("");
   const n = parseInt(h.slice(0, 6), 16);
@@ -32,7 +32,7 @@ export function oklabToRgb([L, a, b]) {
 }
 
 export function hexToOklch(hex) {
-  const [L, a, b] = rgbToOklab(hexToRgb(hex));
+  const [L, a, b] = rgbToOklab(hexToRgb01(hex));
   const C = Math.hypot(a, b);
   const H = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
   return { l: L, c: C, h: H };
@@ -59,7 +59,7 @@ export function oklchCss({ l, c, h }) {
 }
 
 export function luminance(hex) {
-  const [r, g, b] = hexToRgb(hex).map(toLinear);
+  const [r, g, b] = hexToRgb01(hex).map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 

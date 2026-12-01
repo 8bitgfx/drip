@@ -11,6 +11,7 @@ import { projectDir } from "../../core/paths.mjs";
 import { serveDir } from "../../core/serve.mjs";
 import { blocks, safe, text } from "../../core/result.mjs";
 import { loadState, updateState } from "../../core/state.mjs";
+import { escHtml as esc } from "../../core/util.mjs";
 import { fmtT } from "./capture.mjs";
 import { alignToMusic, analyseMusic, energyLines } from "./music.mjs";
 import { checkCues, feelFor, loadCatalogue, motionFit, musicQueries, queryFit, placeCue, searchCatalogue, searchJamendo, searchOpenverse } from "./sound.mjs";
@@ -97,7 +98,6 @@ const soundOf = (task) => task?.motion?.sound || { cues: [], voice: [] };
  * link usually downloads instead of playing (a user had to ask for "proper links in the browser to play"). Pure (tested).
  */
 export function listenPage(tracks) {
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Music for the film</title>
 <style>body{margin:0;background:#0D0E12;color:#F5F2EC;font:16px/1.5 system-ui,sans-serif;padding:40px 16px}main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}p{color:#9A9EAD;margin:0 0 24px}
 .t{background:#16181F;border:1px solid #262934;border-radius:14px;padding:16px 18px 12px;margin-bottom:12px}.t h2{margin:0;font-size:19px}.t .m{color:#9A9EAD;font-size:14px;margin:2px 0 10px}audio{width:100%}</style></head>

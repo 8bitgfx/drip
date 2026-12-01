@@ -73,7 +73,7 @@ export const DEFAULTS = {
 
   board: { port: 4567 },
 
-  // Swarm Mode: the main agent directs; cheap subagents scout, build and re-check (drip_start swarm: true per task).
+  // Swarm Mode: the main agent directs; cheap subagents build the sections (drip_start swarm: true per task).
   swarm: true,
   // fast: look, deal, build, check once, critic once. full: the old process (intake, roles, comps, plan) for big brand work.
   loop: "fast",

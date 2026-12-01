@@ -11,7 +11,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first (the tree: where every f
 
 ## Rules
 
-- **Skills**: `skills/drip-<topic>/SKILL.md` stays short (first-screen rules + "call drip_guide"); depth goes in `guide.md` and `reference/*.md`. Every reference file must be listed in its SKILL.md table. Reference other guides by topic name, never by path. Only mention MCP tools that exist (list in SKILL_FORMAT.md).
+- **Skills**: `skills/drip-<topic>/SKILL.md` stays short (first-screen rules + "call drip_guide"); depth goes in `guide.md` and `reference/*.md`. Every reference file must be listed in its SKILL.md table. Reference other guides by topic name, never by path. Only mention MCP tools that exist (the core list in SKILL_FORMAT.md is generated: `node mcp/scripts/tool-list.mjs`; a tool a served prompt requires goes in `CORE`).
 - **Enforcement lives in tools and hooks, not prose.** If agents keep skipping something, add a gate (`missingBeforeUi` in `mcp/src/core/state.mjs`) or a tool error that names the right call, not another paragraph.
 - **Server**: plain ESM JavaScript in `mcp/src`. Files hooks import must stay on Node built-ins only: `core/paths`, `config`, `state`, `evidence`, `skills`, `film`, `jsonstore`, `util`, and `modules/fitcheck/lint.mjs`.
 - **Always lint, rebuild and test** after server changes: `cd mcp && npm run check` (lint + build + tests, the same as CI in `.github/workflows/ci.yml`; CI also fails when the committed `mcp/dist` bundle is stale). Run `npm run smoke` for network paths (it calls Dribbble, Iconify, Fontsource, registries; it never calls paid APIs).

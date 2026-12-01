@@ -134,21 +134,6 @@ export function register(server, ctx) {
   );
 
   server.registerTool(
-    "refs_sheet",
-    {
-      title: "Contact sheet of chosen shots",
-      description: "A bigger contact sheet of specific shots (numbers from the last listing like '3', or ids), to compare a shortlist side by side.",
-      inputSchema: { shots: z.array(z.string()).min(1).max(24) },
-    },
-    safe(async ({ shots }) => {
-      const items = shots.map((s) => lookup(resolve(s))).filter(Boolean);
-      if (!items.length) return text("None of those shots are known yet. Use numbers from the last listing or ids from a listing.", true);
-      const sheetBuf = await sheetFor(items, { cols: items.length > 9 ? 4 : 3, tileW: 480, tileH: 360 });
-      return blocks([textBlock(items.map((it, i) => `${i + 1}. ${it.title} — ${it.designer} · id ${it.id}`).join("\n")), imageBlock(sheetBuf)]);
-    }),
-  );
-
-  server.registerTool(
     "refs_view",
     {
       title: "View the originals of 1-4 shots",

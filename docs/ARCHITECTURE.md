@@ -17,7 +17,7 @@ drip/
   .github/workflows/   ci.yml: lint, build, stale-bundle check, tests on Linux + Windows; manifest versions agree
 
   skills/              drip (director) + drip-<craft>; each SKILL.md + guide.md + reference/ (served by drip_guide)
-  agents/              builder, critic, helper, checker, scout (Claude Code subagents; model in the frontmatter)
+  agents/              builder, critic, helper (Claude Code subagents; model in the frontmatter)
   commands/            /drip:ui, /drip:logo, /drip:motion, /drip:critic, /drip:adapt, /drip:settings
   hooks/               hooks.json + Node scripts (gate, recorder + lint, stop guard, prompt nudge, claims, film)
     hosts/             hook adapters: translate Codex / Cursor / OpenCode payloads to the hooks above
@@ -62,7 +62,7 @@ drip/
       gen/             providers/ (openai, gemini, template), keypage, settings page
       fitcheck/        lint (slop rules; hook-safe), drift (DESIGN.md vs CSS), compare (drip_compare, board_brand), readme
       critic/          critic_prepare / critic_record
-      swarm/           build_prepare, scout/checker briefs, builder grouping
+      swarm/           build_prepare, page_stitch, builder grouping
       motion/          Drip Motion: capture (seek + shoot + render), trace (dopesheet, onion skins), story (storyboard check),
                        sheets, music (analysis), sound (CC0 catalogues, cues, mix graph), audio + voice (music, effects, ElevenLabs)
       logo/  packs/  project/  studio/  film/  codemode/
@@ -137,19 +137,17 @@ and contact sheets work unchanged.
 ## Roles: the director and its crew (Swarm Mode)
 
 Swarm Mode is the same design loop with the work split by cost. The director (the session's own model) keeps the decisions and a small
-context; cheap subagents do the reading, building and measuring. Gates, state and evidence are unchanged: the crew uses the same tools.
+context; cheap subagents do the building. Gates, state and evidence are unchanged: the crew uses the same tools.
 
 | Agent | File | Model | Does | Returns |
 |---|---|---|---|---|
-| Scout | `agents/scout.md` | Haiku | `refs_site` / `refs_search` / `refs_gallery` for ONE role, drops cookie and bot pages, calls `refs_study` with the role | top 3, five-line study each |
 | Builder | `agents/builder.md` | Sonnet | builds the sections in its brief (one to a few) from the director's specs on the named library pieces | changed files |
 | Helper | `agents/helper.md` | Haiku | one small mechanical job (install pieces, save images, swap copy, run one check) | what it changed |
-| Checker | `agents/checker.md` | Haiku | `fitcheck_shot` with `numbersOnly` (or `section`), per section | blockers and numbers only |
 | Critic | `agents/critic.md` | Sonnet | independent review (not part of this module) | verdict, scores, fixes |
 
 ### Tools (module `mcp/src/modules/swarm`)
 - `build_prepare` and `critic_prepare` write each brief to `.drip/briefs/` (`core/briefs.mjs`) and return a two-line `Agent({ subagent_type: "drip:<agent>", ... })` call that names the file. At most two builders: `groupSections` gives one builder up to three sections, two beyond.
-- `scout_prepare` and `checker_prepare` still exist (reachable through `drip_search` / `drip_execute`) but the fast loop uses no scouts or checkers.
+- The fast loop uses no scouts or checkers; `fitcheck_shot` with `numbersOnly` is the cheap measurement.
 - `swarmInstructions(task, { env })` is the short block `drip_start` shows in swarm mode. It says so when the host does not launch Drip's named subagents.
 - `swarmOn(config, task)`: builders are on unless the config has `swarm: false` (default true, the Builders switch on the settings page) or the task says otherwise.
 
