@@ -22,6 +22,7 @@ import { hostHasSubagents, swarmInstructions, swarmOn } from "../swarm/index.mjs
 import { ownedKits } from "../parts/pieces.mjs";
 import { finishFilm, openLiveFilm } from "../film/index.mjs";
 import { startRendererSetup } from "../motion/index.mjs";
+import { startArt } from "../art/start.mjs";
 
 const SURFACE_WORDS = {
   readme: /\b(readme|github page|repo page|repository page|github profile)\b/i,
@@ -61,6 +62,7 @@ export function guess(task) {
 // A film, not a page: only clear video words ("add motion to the hero" is a page task).
 const MOTION_WORDS = /\b((launch|promo|product|brand|explainer|marketing|motion|animated|intro|social|demo|teaser|announcement|hype) (video|film|ad|clip)|motion graphics|motion design|mograph|showreel|sizzle reel|trailer|logo (animation|reveal|sting)|animated (logo|intro|explainer|ad)|intro animation|title sequence|kinetic typography)\b/i;
 const PAGE_WORDS = /\b(landing page|website|web site|homepage|site for|app screen|dashboard|web app|component|pricing page)\b/i;
+const ART_WORDS = /\b(illustrations?|vector art|corporate art|spot art|scenes?)\b/i;
 const LOGO_WORDS = /\b(logo|logotype|wordmark|lettermark|monogram|brand mark|brandmark|icon for|app icon|identity|branding)\b/i;
 const REFS_ONLY = /\b(just|only)\b.{0,20}\b(refs|references|inspiration)\b|^\s*(find|show|get)\b.{0,30}\b(references|inspiration)\b/i;
 const BOARD_ONLY = /\b(just|only)\b.{0,20}\bmood ?board\b|^\s*(make|build|create)\b.{0,15}\bmood ?board\b/i;
@@ -70,6 +72,7 @@ function guessMode(task) {
   if (REFS_ONLY.test(task)) return "refs";
   if (MOTION_WORDS.test(task) && !PAGE_WORDS.test(task)) return "motion";
   if (LOGO_WORDS.test(task)) return "logo";
+  if (ART_WORDS.test(task) && !PAGE_WORDS.test(task) && !/\b(3d|render|film|video)\b/i.test(task)) return "art";
   return null;
 }
 
@@ -291,7 +294,7 @@ export function register(server, ctx) {
         "While the task is open, the plugin blocks writing UI files until its requirements are met; close it with drip_end.",
       inputSchema: {
         task: z.string().describe("What you are designing, in the user's words plus context. e.g. 'portfolio site for Claude', 'logo for a bakery called Crumb', 'polish the pricing cards'"),
-        mode: z.enum(["design", "logo", "motion", "refs", "board", "polish"]).optional().describe("design = new UI/redesign; logo = logo/wordmark/icon/identity; motion = a motion-design film (launch film, brand film, explainer, ad, logo animation, loop) made in code and rendered to video; refs = references only; board = moodboard only; polish = tweak existing UI. Omit to let Drip decide."),
+        mode: z.enum(["design", "logo", "motion", "art", "refs", "board", "polish"]).optional().describe("design = new UI/redesign; art = vector illustration or a drawn icon set built in code; logo = logo/wordmark/icon/identity; motion = a motion-design film (launch film, brand film, explainer, ad, logo animation, loop) made in code and rendered to video; refs = references only; board = moodboard only; polish = tweak existing UI. Omit to let Drip decide."),
         size: z.enum(["full", "quick"]).optional().describe("Overrides the loop size. Omit normally."),
         surface: z.enum(["landing", "app", "mobile", "component", "brand", "other"]).optional(),
         packs: z.array(z.string()).optional().describe("Niche pack ids to use (pack_list). Omit: packs matching the task are picked automatically."),
@@ -314,6 +317,7 @@ export function register(server, ctx) {
       const sf = surface || (m === "logo" ? "brand" : m === "motion" ? "other" : g.surface);
       const pk = packs || matchPacks(task).map((p) => p.id);
       if (m === "motion") return startMotion({ task, pk, memory, ctx });
+      if (m === "art") return startArt({ task, pk, memory, ctx });
       const fast = m === "design" && s === "full" && (loop || process.env.DRIP_LOOP || ctx.config().loop || "fast") === "fast" && !/\b(full (process|loop)|moodboard|three directions|3 directions|brand (book|system|identity))\b/i.test(task);
       const guides = fast ? ["taste", "fast", ...pk.filter((p) => !isProjectPack(p)).map((p) => `pack:${p}`)] : requiredGuides(s, sf, task, m, pk);
       const t = newTask({ title: task, size: s, surface: sf, guides, mode: m, packs: pk });

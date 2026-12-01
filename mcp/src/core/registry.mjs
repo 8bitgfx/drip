@@ -24,11 +24,12 @@ import * as swarm from "../modules/swarm/index.mjs";
 import * as parts from "../modules/parts/index.mjs";
 import * as film from "../modules/film/index.mjs";
 import * as motion from "../modules/motion/index.mjs";
+import * as art from "../modules/art/index.mjs";
 
 export const ctx = { config: () => loadConfig() };
 
 // Order matters only for listings. A module can be turned off in .drip/config.json ("modules": { "<name>": false }).
-export const MODULES = { refs, board, components, assets, gen, fitcheck, critic, logo, packs, codemode, patterns, project, inspire, studio, swarm, parts, film, motion };
+export const MODULES = { refs, board, components, assets, gen, fitcheck, critic, logo, packs, codemode, patterns, project, inspire, studio, swarm, parts, film, motion, art };
 
 // Which tools a task used (task.toolUse): lets gates ask for steps no prose can enforce, such as searching
 // components and picture sources before building. Counting never fails a call.
