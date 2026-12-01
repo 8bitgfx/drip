@@ -1,5 +1,5 @@
 // Drip Film: a record of a task at work (who did what, when, where on the page) and frames of the whole page as it was
-// built, so the user can watch the agents live and get a montage at the end, in any IDE (a static viewer on localhost).
+// built, so the user can watch the agents live and get the reel (an MP4) at the end, in any IDE (a static viewer on localhost).
 // Hooks append events (events.jsonl, append-only, no locks); the MCP server adds the process events (references,
 // assets, pieces, with thumbnails), takes the frames and writes film.json, the one file the viewer reads.
 // The format is in docs/FILM.md. No dependencies: hooks import this file.
@@ -14,6 +14,15 @@ const JOB = { director: "plans, picks pieces, writes specs, checks", builder: "w
 export const PROCESS_KINDS = ["ref", "asset", "piece"];
 /** How many frames a write's place is looked for before it counts as not on the page. */
 export const TARGET_TRIES = 3;
+/** The recorder shoots only once no write or stitch has happened for SETTLE_MS, and at most every MIN_GAP_MS. */
+export const SETTLE_MS = 8000;
+export const MIN_GAP_MS = 12000;
+/** Without `round` events (old films, hosts without hooks) a round starts after this long with no writes. */
+export const ROUND_GAP_MS = 3 * 60 * 1000;
+/** Two sections are the same picture when their 16x16 average hashes differ in at most this many of 256 bits. */
+export const HASH_DIST = 6;
+/** A section that moved this many frame pixels (or more) without changing is `moved`. */
+export const MOVE_PX = 4;
 
 export const filmDir = (taskId, dir) => path.join(projectDripDir(dir), "film", String(taskId || "none"));
 
@@ -146,6 +155,121 @@ function attributeProcess(raw) {
   }
 }
 
+/** Bits that differ between two hex hashes (0 when either is missing). */
+export function hamming(a, b) {
+  if (!a || !b || a.length !== b.length) return 0;
+  let n = 0;
+  for (let i = 0; i < a.length; i++) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x) {
+      n += x & 1;
+      x >>= 1;
+    }
+  }
+  return n;
+}
+
+const sameSection = (p, s) => p.textHash === s.textHash && hamming(p.pxHash, s.pxHash) <= HASH_DIST;
+
+/** What happened to each section between two frames: added | removed | changed | moved | same, with `area` (the share of
+ *  the section's pixels that changed, 0..1; `areas[id]` from the recorder when known: a hash that moved while under 1% of
+ *  the pixels did is JPEG noise on a flat band, not a change) and its place (a removed section's
+ *  place is in the older frame). Sections match by id; a section whose id changed (a `<tag>-<nth>` id shifted by an
+ *  insertion) matches by its text. Sorted top to bottom. */
+export function diffSections(prev = [], cur = [], areas = {}) {
+  const byId = new Map(prev.map((p) => [p.id, p]));
+  const matched = new Map();
+  for (const s of cur) if (byId.has(s.id)) matched.set(s.id, byId.get(s.id));
+  const free = prev.filter((p) => !cur.some((s) => s.id === p.id));
+  for (const s of cur) {
+    if (matched.has(s.id)) continue;
+    const i = s.textHash ? free.findIndex((p) => p.textHash === s.textHash) : -1;
+    if (i >= 0) matched.set(s.id, free.splice(i, 1)[0]);
+  }
+  const out = [];
+  for (const s of cur) {
+    const p = matched.get(s.id);
+    if (!p) out.push({ id: s.id, status: "added", area: 1, y: s.y, h: s.h });
+    else if (p.textHash !== s.textHash || (hamming(p.pxHash, s.pxHash) > HASH_DIST && (areas[s.id] == null || areas[s.id] >= 0.01))) out.push({ id: s.id, status: "changed", area: Math.min(1, areas[s.id] ?? 0.2), y: s.y, h: s.h });
+    else out.push({ id: s.id, status: Math.abs(p.y - s.y) > MOVE_PX ? "moved" : "same", area: 0, y: s.y, h: s.h });
+  }
+  const kept = new Set([...matched.values()].map((p) => p.id));
+  for (const p of prev) if (!kept.has(p.id)) out.push({ id: p.id, status: "removed", area: 1, y: p.y, h: p.h });
+  return out.sort((a, b) => a.y - b.y);
+}
+
+/** Round starts from `round` events (the prompt hook), else after ROUND_GAP_MS with no writes once a frame exists.
+ *  Round 1 is the initial build and starts with the task. Returns [{ n, label, startMs, endMs }]. */
+export function buildRounds(raw, frameMs, startMs, endMs) {
+  const evMs = (e) => (Number.isFinite(e.ms) && e.ms > 1e12 ? e.ms : Date.parse(e.t));
+  const marks = [];
+  const seen = new Set();
+  for (const e of raw.filter((x) => x.kind === "round" && Number.isFinite(+x.n)).sort((a, b) => evMs(a) - evMs(b))) {
+    if (seen.has(+e.n) || !Number.isFinite(evMs(e))) continue;
+    seen.add(+e.n);
+    marks.push({ n: +e.n, label: String(e.label || "").trim(), startMs: evMs(e) });
+  }
+  if (marks.length) {
+    const one = marks.find((m) => m.n === 1);
+    if (one) {
+      one.startMs = Math.min(one.startMs, startMs);
+      marks.sort((a, b) => a.startMs - b.startMs);
+    } else marks.unshift({ n: 1, label: "", startMs });
+  } else {
+    marks.push({ n: 1, label: "", startMs });
+    const ms = (kinds) => raw.filter((e) => kinds.includes(e.kind)).map((e) => Date.parse(e.t)).filter(Number.isFinite).sort((a, b) => a - b);
+    const acts = ms(["write", "stitch"]);
+    const into = ms(["write", "stitch", "ref", "piece", "asset"]);
+    for (let i = 0; i + 1 < acts.length; i++) {
+      if (acts[i + 1] - acts[i] <= ROUND_GAP_MS || !frameMs.some((m) => m <= acts[i])) continue;
+      marks.push({ n: marks.length + 1, label: "", startMs: into.find((m) => m > acts[i] + ROUND_GAP_MS) ?? acts[i + 1] });
+    }
+  }
+  return marks.map((m, i) => ({ ...m, endMs: marks[i + 1] ? marks[i + 1].startMs : Math.max(endMs, m.startMs) }));
+}
+
+/** Within each round drop a frame that went backwards: fewer of its sections equal the round's final frame's than the
+ *  previous kept frame's (a half-written edit). The round's first and final frames stay. Frames without sections stay.
+ *  Then every kept frame is diffed against the one before it (across rounds). Returns the kept frames. */
+export function collapseFrames(frames, rounds) {
+  const roundOf = (m) => {
+    let r = rounds[0];
+    for (const x of rounds) if (m >= x.startMs) r = x;
+    return r;
+  };
+  for (const f of frames) f.round = roundOf(f.ms).n;
+  const kept = [];
+  const chain = []; // dropped frames since the last kept one: their areas still count
+  for (const r of rounds) {
+    const mine = frames.filter((f) => f.round === r.n);
+    const final = mine.at(-1);
+    let best = -1;
+    for (const f of mine) {
+      const eq = final?.sections && f.sections ? f.sections.filter((s) => final.sections.some((q) => q.id === s.id && sameSection(q, s))).length : null;
+      const back = f !== final && f !== mine[0] && eq != null && best >= 0 && eq < best;
+      if (back) {
+        chain.push(f);
+        continue;
+      }
+      if (eq != null) best = eq;
+      f.chain = chain.splice(0);
+      kept.push(f);
+    }
+    chain.length = 0;
+  }
+  let prev = null;
+  for (const f of kept) {
+    if (f.sections && prev?.sections) {
+      const areas = {};
+      for (const c of [...(f.chain || []), f]) for (const [id, a] of Object.entries(c.areas || {})) areas[id] = Math.max(areas[id] || 0, a);
+      f.diff = diffSections(prev.sections, f.sections, areas);
+    }
+    delete f.chain;
+    prev = f;
+  }
+  return kept;
+}
+
 const slugOf = (s) =>
   String(s || "")
     .replace(/\.json$/i, "")
@@ -200,7 +324,13 @@ export function buildFilm(task, { url = null, dir } = {}) {
     }
     const a = e.agent && e.agent !== "main" ? attach(e.agent, e.type, e.t) : agents[0];
     const ev = { t: e.t, agent: a?.id || "main", kind: e.kind || "tool", ...(e.tool ? { tool: e.tool } : {}), ...(e.file ? { file: e.file } : {}), summary: e.summary || "" };
+    if (e.kind === "round") {
+      events.push({ t: e.t, agent: "main", kind: "round", n: +e.n || 0, label: String(e.label || ""), summary: `revision ${e.n}: ${e.label || ""}`.trim() });
+      continue;
+    }
     if (e.kind === "write") {
+      if (e.changes) ev.changes = e.changes;
+      if (e.hints?.length) ev.hints = e.hints;
       const tg = targets[writeKey(e)];
       if (tg?.selector) ev.target = { selector: tg.selector, x: tg.x, y: tg.y, w: tg.w, h: tg.h, ...(tg.frame ? { frame: tg.frame } : {}) };
     } else if (e.kind === "ref") {
@@ -225,7 +355,15 @@ export function buildFilm(task, { url = null, dir } = {}) {
       if (ev.kind === "stop") ev.agent = ev.ref.id;
       delete ev.ref;
     }
-  const frames = readFrames(d);
+  const all = readFrames(d).map((f) => ({ ...f, ms: Date.parse(f.t) }));
+  const startMs = Date.parse(agents[0].startedAt);
+  const lastMs = Math.max(startMs, ...raw.map((e) => Date.parse(e.t) || 0), ...all.map((f) => f.ms || 0));
+  const rounds = buildRounds(raw, all.map((f) => f.ms), startMs, task.endedAt ? Date.parse(task.endedAt) : lastMs);
+  const frames = collapseFrames(all, rounds);
+  for (const r of rounds) {
+    const idx = frames.map((f, i) => (f.round === r.n ? i : -1)).filter((i) => i >= 0);
+    r.frames = idx.length ? [idx[0], idx.at(-1)] : null;
+  }
   // Who was working when each frame was taken.
   for (const f of frames) {
     f.agents = agents.filter((a) => a.startedAt <= f.t && (!a.endedAt || a.endedAt >= f.t)).map((a) => a.id);
@@ -233,10 +371,14 @@ export function buildFilm(task, { url = null, dir } = {}) {
     f.image = f.file;
     f.url ??= url || task.filmUrl || null;
     events.push({ t: f.t, at: f.t, agent: "main", kind: "frame", image: f.file, url: f.url, width: f.width, height: f.height, ...(f.scale ? { scale: f.scale } : {}), summary: "" });
+    // the viewer needs the sections' places, not their hashes
+    if (f.sections) f.sections = f.sections.map(({ id, y, h }) => ({ id, y, h }));
+    delete f.areas;
+    delete f.ms;
   }
   if (task.endedAt) events.push({ t: task.endedAt, at: task.endedAt, agent: "main", kind: "done", summary: "done" });
   events.sort((p, q) => (p.t < q.t ? -1 : p.t > q.t ? 1 : 0));
-  const film = { version: 2, task: { id: task.id, title: task.title, startedAt: agents[0].startedAt, endedAt: task.endedAt || null, page: task.page?.dir || null, url: url || task.filmUrl || null }, agents, events, frames };
+  const film = { version: 2, task: { id: task.id, title: task.title, startedAt: agents[0].startedAt, endedAt: task.endedAt || null, page: task.page?.dir || null, url: url || task.filmUrl || null }, agents, rounds, events, frames };
   const tmp = path.join(d, "film.json.tmp");
   fs.writeFileSync(tmp, JSON.stringify(film, null, 1));
   fs.renameSync(tmp, path.join(d, "film.json"));
@@ -248,13 +390,13 @@ export function readFrames(d) {
 }
 
 /** Save a frame (a JPEG buffer) and index it. A frame is the whole page, top to bottom, at `scale` of its CSS pixels. */
-export function addFrame(task, buf, { caption = "", width = 1440, height = 900, scale, pageHeight, url, dir } = {}) {
+export function addFrame(task, buf, { caption = "", width = 1440, height = 900, scale, pageHeight, url, dir, extra } = {}) {
   const d = filmDir(task.id, dir);
   fs.mkdirSync(path.join(d, "frames"), { recursive: true });
   const frames = readFrames(d);
   const file = `frames/${String(frames.length + 1).padStart(4, "0")}.jpg`;
   fs.writeFileSync(path.join(d, file), buf);
-  frames.push({ t: new Date().toISOString(), file, width, height, caption, ...(scale ? { scale } : {}), ...(pageHeight ? { pageHeight } : {}), ...(url ? { url } : {}) });
+  frames.push({ t: new Date().toISOString(), file, width, height, caption, ...(scale ? { scale } : {}), ...(pageHeight ? { pageHeight } : {}), ...(url ? { url } : {}), ...(extra || {}) });
   fs.writeFileSync(path.join(d, "frames.json"), JSON.stringify(frames));
   return file;
 }

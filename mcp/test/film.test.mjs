@@ -136,7 +136,7 @@ test("the recorder saves thumbnails for references and assets", async () => {
 
   // drip_start's live film: served next to film.json, never opened in tests
   const { url, opened } = await openLiveFilm(task);
-  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/index\.html$/);
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/index\.html\?k=[0-9a-f]{32}$/, "the viewer's link carries the film server's token (Download MP4 needs it)");
   assert.equal(opened, false);
   assert.ok(fs.existsSync(path.join(film.filmDir(task.id), "index.html")));
   assert.ok(!state.loadState().task.filmOpened);

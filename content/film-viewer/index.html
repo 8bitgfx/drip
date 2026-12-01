@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Drip Film</title>
+<title>Drip Reel</title>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0D0E12">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -24,14 +24,19 @@
 
 <div class="app" id="app">
   <header class="top">
-    <a class="brand" href="?" aria-label="Drip Film"><img src="wordmark-dark.svg" alt="drip" width="66" height="32"></a>
-    <h1 class="title" id="title">Drip Film</h1>
-    <button class="live" id="liveBtn" hidden aria-pressed="true"><i></i>Live</button>
+    <a class="brand" href="?" aria-label="Drip Reel"><img src="wordmark-dark.svg" alt="drip" width="66" height="32"></a>
+    <h1 class="title" id="title">Drip Reel</h1>
+    <span class="livedot" id="liveDot" hidden><i></i>live</span>
+    <span class="grow"></span>
+    <span class="dlnote" id="dlNote" role="status" aria-live="polite"></span>
+    <a class="dlshow" id="dlShow" href="#" hidden>Show in folder</a>
+    <button class="dl" id="dlBtn" disabled aria-label="Download the reel as an MP4"><svg aria-hidden="true"><use href="#i-down"/></svg>Download MP4</button>
   </header>
 
   <main class="stage" id="stage" aria-label="The build, played back">
     <div class="ground" aria-hidden="true"></div>
     <p class="intro" id="intro"></p>
+    <p class="rev" id="rev"></p>
     <p class="line" id="line" aria-live="polite"></p>
     <div class="who" id="who" aria-label="Working now"><span class="clock" id="realClock"></span></div>
     <div class="wall" id="wall"></div>
@@ -40,9 +45,8 @@
       <div class="bar"><i></i><i></i><i></i><span class="url" id="url"></span></div>
       <div class="view" id="view">
         <div class="paper" id="paper"></div>
-        <img id="imgA" alt="" decoding="async">
         <img id="imgB" alt="" decoding="async">
-        <div class="band" id="band"><i></i><i></i><i></i><i></i></div>
+        <div class="masks" id="masks"></div>
         <div class="marks" id="marks"></div>
         <div class="cursors" id="cursors"></div>
       </div>
@@ -58,7 +62,7 @@
         <p class="end-sub" id="endSub"></p>
         <div class="end-act">
           <button class="btn primary" id="replayBtn"><svg aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
-          <button class="btn" id="saveBtn"><svg aria-hidden="true"><use href="#i-down"/></svg>Download video</button>
+          <button class="btn" id="saveBtn"><svg aria-hidden="true"><use href="#i-down"/></svg>Download MP4</button>
           <a class="btn" id="openBtn" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-out"/></svg>Open the page</a>
         </div>
       </div>
@@ -76,7 +80,6 @@
     </div>
     <span class="time dim" id="dur">00:00</span>
     <button class="speed" id="speedBtn" aria-label="Playback speed">1×</button>
-    <button class="speed save" id="saveBtn2" aria-label="Download the film as a video" title="Download video"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
   </footer>
 </div>
 <script src="model.js"></script>

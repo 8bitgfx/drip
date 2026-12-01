@@ -89,7 +89,7 @@ test("story: sampling is a pure function of t (seeking lands exactly)", () => {
   const c = F.cursorsAt(s, w.t).find((x) => x.id === "b1");
   assert.ok(c.x >= w.target.x && c.x <= w.target.x + w.target.w && c.y >= w.target.y && c.y <= w.target.y + w.target.h);
   assert.equal(c.writing.file, w.file);
-  assert.ok(F.marksAt(s, w.t + 0.1).some((m) => m.w === w));
+  assert.ok(F.marksAt(s, w.t + 0.1).some((m) => m.w.target && m.w.target.y === w.target.y), "the write's box is outlined");
 });
 
 test("story: real time maps onto story time in order, and live films end at their head", () => {

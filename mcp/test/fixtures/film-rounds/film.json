@@ -1,0 +1,795 @@
+{
+ "version": 2,
+ "task": {
+  "id": "rounds",
+  "title": "Landing page for Kiln, a ceramics studio",
+  "startedAt": "2026-11-25T10:00:00.000Z",
+  "endedAt": "2026-11-25T10:12:00.000Z",
+  "page": "kiln",
+  "url": "http://127.0.0.1:5173/"
+ },
+ "agents": [
+  {
+   "id": "main",
+   "type": "director",
+   "model": "opus",
+   "label": "Director",
+   "job": "plans, picks pieces, writes specs, checks",
+   "startedAt": "2026-11-25T10:00:00.000Z",
+   "endedAt": "2026-11-25T10:12:00.000Z",
+   "status": "done"
+  },
+  {
+   "id": "b1",
+   "type": "builder",
+   "model": "sonnet",
+   "label": "Build the page",
+   "job": "section nav, hero, features, pricing, footer",
+   "startedAt": "2026-11-25T10:01:40.000Z",
+   "endedAt": "2026-11-25T10:05:40.000Z",
+   "status": "done"
+  }
+ ],
+ "rounds": [
+  {
+   "n": 1,
+   "label": "build the landing page",
+   "startMs": 1795600800000,
+   "endMs": 1795601400000,
+   "frames": [
+    0,
+    2
+   ]
+  },
+  {
+   "n": 2,
+   "label": "make the hero bolder",
+   "startMs": 1795601400000,
+   "endMs": 1795601520000,
+   "frames": [
+    3,
+    4
+   ]
+  }
+ ],
+ "events": [
+  {
+   "t": "2026-11-25T10:00:00.000Z",
+   "agent": "main",
+   "kind": "round",
+   "n": 1,
+   "label": "build the landing page",
+   "summary": "revision 1: build the landing page"
+  },
+  {
+   "t": "2026-11-25T10:00:01.000Z",
+   "agent": "main",
+   "kind": "tool",
+   "tool": "drip_start",
+   "summary": "drip start"
+  },
+  {
+   "t": "2026-11-25T10:00:20.000Z",
+   "agent": "main",
+   "kind": "ref",
+   "tool": "refs_site",
+   "summary": "looked at Ceramic studio, warm editorial",
+   "title": "Ceramic studio, warm editorial",
+   "url": "https://www.ceramicstudio.example/",
+   "image": "thumbs/ref-1.jpg",
+   "from": "refs_site"
+  },
+  {
+   "t": "2026-11-25T10:00:30.000Z",
+   "agent": "main",
+   "kind": "ref",
+   "tool": "refs_site",
+   "summary": "looked at Workshop booking, calm grid",
+   "title": "Workshop booking, calm grid",
+   "url": "https://www.workshops.example/",
+   "image": "thumbs/ref-2.jpg",
+   "from": "refs_site"
+  },
+  {
+   "t": "2026-11-25T10:00:40.000Z",
+   "agent": "main",
+   "kind": "ref",
+   "tool": "refs_site",
+   "summary": "looked at Craft shop, product first",
+   "title": "Craft shop, product first",
+   "url": "https://www.craftshop.example/",
+   "image": "thumbs/ref-3.jpg",
+   "from": "refs_site"
+  },
+  {
+   "t": "2026-11-25T10:00:50.000Z",
+   "agent": "main",
+   "kind": "ref",
+   "tool": "refs_site",
+   "summary": "looked at Pottery school, dark hero",
+   "title": "Pottery school, dark hero",
+   "url": "https://www.potteryschool.example/",
+   "image": "thumbs/ref-4.jpg",
+   "from": "refs_site"
+  },
+  {
+   "t": "2026-11-25T10:01:10.000Z",
+   "agent": "main",
+   "kind": "piece",
+   "tool": "pieces_preview",
+   "summary": "previewed bento-grid",
+   "name": "bento-grid",
+   "url": "https://magicui.design/r/bento-grid.json",
+   "image": "thumbs/piece-1.jpg"
+  },
+  {
+   "t": "2026-11-25T10:01:15.000Z",
+   "agent": "main",
+   "kind": "piece",
+   "tool": "pieces_install",
+   "summary": "picked pricing-cards",
+   "name": "pricing-cards",
+   "url": "https://ui.example/r/pricing-cards.json",
+   "image": "thumbs/piece-2.jpg",
+   "picked": true
+  },
+  {
+   "t": "2026-11-25T10:01:20.000Z",
+   "agent": "main",
+   "kind": "asset",
+   "tool": "images_save",
+   "file": "public/img/hero.webp",
+   "summary": "saved hero.webp",
+   "assetKind": "photo",
+   "src": "https://unsplash.com/x",
+   "image": "thumbs/asset-1.jpg"
+  },
+  {
+   "t": "2026-11-25T10:01:40.000Z",
+   "agent": "main",
+   "kind": "start",
+   "type": "builder",
+   "label": "Build the page",
+   "summary": "launched builder: Build the page",
+   "id": "b1"
+  },
+  {
+   "t": "2026-11-25T10:01:55.000Z",
+   "agent": "b1",
+   "kind": "write",
+   "tool": "Write",
+   "file": "src/components/Nav.tsx",
+   "summary": "wrote Nav.tsx",
+   "changes": {
+    "added": 20,
+    "removed": 0,
+    "rewrite": true
+   },
+   "hints": [
+    "nav"
+   ],
+   "target": {
+    "selector": "header",
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 40,
+    "frame": "frames/0001.jpg"
+   }
+  },
+  {
+   "t": "2026-11-25T10:02:05.000Z",
+   "agent": "b1",
+   "kind": "write",
+   "tool": "Write",
+   "file": "src/components/Hero.tsx",
+   "summary": "wrote Hero.tsx",
+   "changes": {
+    "added": 40,
+    "removed": 0,
+    "rewrite": true
+   },
+   "hints": [
+    "hero"
+   ],
+   "target": {
+    "selector": "#hero",
+    "x": 0,
+    "y": 40,
+    "w": 720,
+    "h": 410,
+    "frame": "frames/0001.jpg"
+   }
+  },
+  {
+   "t": "2026-11-25T10:02:30.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:02:30.000Z",
+   "at": "2026-11-25T10:02:30.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "image": "frames/0001.jpg",
+   "url": "http://127.0.0.1:5173/",
+   "width": 720,
+   "height": 450,
+   "scale": 0.5,
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:03:20.000Z",
+   "agent": "b1",
+   "kind": "write",
+   "tool": "Write",
+   "file": "src/components/Features.tsx",
+   "summary": "wrote Features.tsx",
+   "changes": {
+    "added": 60,
+    "removed": 0,
+    "rewrite": true
+   },
+   "hints": [
+    "features"
+   ],
+   "target": {
+    "selector": "#features",
+    "x": 0,
+    "y": 450,
+    "w": 720,
+    "h": 400,
+    "frame": "frames/0002.jpg"
+   }
+  },
+  {
+   "t": "2026-11-25T10:04:00.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:04:00.000Z",
+   "at": "2026-11-25T10:04:00.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "image": "frames/0002.jpg",
+   "url": "http://127.0.0.1:5173/",
+   "width": 720,
+   "height": 850,
+   "scale": 0.5,
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:04:50.000Z",
+   "agent": "b1",
+   "kind": "write",
+   "tool": "Write",
+   "file": "src/components/Pricing.tsx",
+   "summary": "wrote Pricing.tsx",
+   "changes": {
+    "added": 70,
+    "removed": 0,
+    "rewrite": true
+   },
+   "hints": [
+    "pricing"
+   ],
+   "target": {
+    "selector": "#pricing",
+    "x": 0,
+    "y": 850,
+    "w": 720,
+    "h": 400,
+    "frame": "frames/0003.jpg"
+   }
+  },
+  {
+   "t": "2026-11-25T10:05:00.000Z",
+   "agent": "b1",
+   "kind": "write",
+   "tool": "Write",
+   "file": "src/components/Footer.tsx",
+   "summary": "wrote Footer.tsx",
+   "changes": {
+    "added": 14,
+    "removed": 0,
+    "rewrite": true
+   },
+   "hints": [
+    "footer"
+   ]
+  },
+  {
+   "t": "2026-11-25T10:05:30.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:05:30.000Z",
+   "at": "2026-11-25T10:05:30.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "image": "frames/0003.jpg",
+   "url": "http://127.0.0.1:5173/",
+   "width": 720,
+   "height": 1350,
+   "scale": 0.5,
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:05:40.000Z",
+   "agent": "b1",
+   "kind": "stop",
+   "type": "builder",
+   "label": "Build the page",
+   "summary": "Build the page finished",
+   "id": "b1"
+  },
+  {
+   "t": "2026-11-25T10:10:00.000Z",
+   "agent": "main",
+   "kind": "round",
+   "n": 2,
+   "label": "make the hero bolder",
+   "summary": "revision 2: make the hero bolder"
+  },
+  {
+   "t": "2026-11-25T10:10:10.000Z",
+   "agent": "main",
+   "kind": "ref",
+   "tool": "refs_site",
+   "summary": "looked at Bold serif hero, tight crop",
+   "title": "Bold serif hero, tight crop",
+   "url": "https://www.boldhero.example/",
+   "image": "thumbs/ref-5.jpg",
+   "from": "refs_site"
+  },
+  {
+   "t": "2026-11-25T10:10:20.000Z",
+   "agent": "main",
+   "kind": "ref",
+   "tool": "refs_site",
+   "summary": "looked at Poster type on clay",
+   "title": "Poster type on clay",
+   "url": "https://www.posterclay.example/",
+   "image": "thumbs/ref-6.jpg",
+   "from": "refs_site"
+  },
+  {
+   "t": "2026-11-25T10:10:30.000Z",
+   "agent": "main",
+   "kind": "piece",
+   "tool": "pieces_preview",
+   "summary": "previewed marquee",
+   "name": "marquee",
+   "url": "https://magicui.design/r/marquee.json",
+   "image": "thumbs/piece-3.jpg"
+  },
+  {
+   "t": "2026-11-25T10:10:50.000Z",
+   "agent": "main",
+   "kind": "write",
+   "tool": "Write",
+   "file": "src/App.tsx",
+   "summary": "wrote App.tsx (240 lines)",
+   "changes": {
+    "added": 31,
+    "removed": 29,
+    "rewrite": true
+   },
+   "hints": [
+    "hero"
+   ]
+  },
+  {
+   "t": "2026-11-25T10:10:55.000Z",
+   "agent": "main",
+   "kind": "write",
+   "tool": "Edit",
+   "file": "src/lib/utils.ts",
+   "summary": "edited utils.ts",
+   "changes": {
+    "added": 1,
+    "removed": 0,
+    "rewrite": false
+   }
+  },
+  {
+   "t": "2026-11-25T10:11:00.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:11:00.000Z",
+   "at": "2026-11-25T10:11:00.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "image": "frames/0004.jpg",
+   "url": "http://127.0.0.1:5173/",
+   "width": 720,
+   "height": 1350,
+   "scale": 0.5,
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:11:20.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:11:40.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:11:40.000Z",
+   "at": "2026-11-25T10:11:40.000Z",
+   "agent": "main",
+   "kind": "frame",
+   "image": "frames/0006.jpg",
+   "url": "http://127.0.0.1:5173/",
+   "width": 720,
+   "height": 1350,
+   "scale": 0.5,
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:12:00.000Z",
+   "agent": "main",
+   "kind": "done",
+   "summary": ""
+  },
+  {
+   "t": "2026-11-25T10:12:00.000Z",
+   "at": "2026-11-25T10:12:00.000Z",
+   "agent": "main",
+   "kind": "done",
+   "summary": "done"
+  }
+ ],
+ "frames": [
+  {
+   "t": "2026-11-25T10:02:30.000Z",
+   "file": "frames/0001.jpg",
+   "width": 720,
+   "height": 450,
+   "caption": "",
+   "scale": 0.5,
+   "pageHeight": 900,
+   "url": "http://127.0.0.1:5173/",
+   "hash": "f1",
+   "sections": [
+    {
+     "id": "nav",
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "y": 40,
+     "h": 410
+    }
+   ],
+   "mask": [],
+   "round": 1,
+   "agents": [
+    "main",
+    "b1"
+   ],
+   "at": "2026-11-25T10:02:30.000Z",
+   "image": "frames/0001.jpg"
+  },
+  {
+   "t": "2026-11-25T10:04:00.000Z",
+   "file": "frames/0002.jpg",
+   "width": 720,
+   "height": 850,
+   "caption": "",
+   "scale": 0.5,
+   "pageHeight": 1700,
+   "url": "http://127.0.0.1:5173/",
+   "hash": "f2",
+   "sections": [
+    {
+     "id": "nav",
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "y": 450,
+     "h": 400
+    }
+   ],
+   "mask": [],
+   "round": 1,
+   "diff": [
+    {
+     "id": "nav",
+     "status": "same",
+     "area": 0,
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "status": "same",
+     "area": 0,
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "status": "added",
+     "area": 1,
+     "y": 450,
+     "h": 400
+    }
+   ],
+   "agents": [
+    "main",
+    "b1"
+   ],
+   "at": "2026-11-25T10:04:00.000Z",
+   "image": "frames/0002.jpg"
+  },
+  {
+   "t": "2026-11-25T10:05:30.000Z",
+   "file": "frames/0003.jpg",
+   "width": 720,
+   "height": 1350,
+   "caption": "",
+   "scale": 0.5,
+   "pageHeight": 2700,
+   "url": "http://127.0.0.1:5173/",
+   "hash": "f3",
+   "sections": [
+    {
+     "id": "nav",
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "y": 450,
+     "h": 400
+    },
+    {
+     "id": "pricing",
+     "y": 850,
+     "h": 400
+    },
+    {
+     "id": "footer",
+     "y": 1250,
+     "h": 100
+    }
+   ],
+   "mask": [],
+   "round": 1,
+   "diff": [
+    {
+     "id": "nav",
+     "status": "same",
+     "area": 0,
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "status": "same",
+     "area": 0,
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "status": "same",
+     "area": 0,
+     "y": 450,
+     "h": 400
+    },
+    {
+     "id": "pricing",
+     "status": "added",
+     "area": 1,
+     "y": 850,
+     "h": 400
+    },
+    {
+     "id": "footer",
+     "status": "added",
+     "area": 1,
+     "y": 1250,
+     "h": 100
+    }
+   ],
+   "agents": [
+    "main",
+    "b1"
+   ],
+   "at": "2026-11-25T10:05:30.000Z",
+   "image": "frames/0003.jpg"
+  },
+  {
+   "t": "2026-11-25T10:11:00.000Z",
+   "file": "frames/0004.jpg",
+   "width": 720,
+   "height": 1350,
+   "caption": "",
+   "scale": 0.5,
+   "pageHeight": 2700,
+   "url": "http://127.0.0.1:5173/",
+   "hash": "g1",
+   "sections": [
+    {
+     "id": "nav",
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "y": 450,
+     "h": 400
+    },
+    {
+     "id": "pricing",
+     "y": 850,
+     "h": 400
+    },
+    {
+     "id": "footer",
+     "y": 1250,
+     "h": 100
+    }
+   ],
+   "mask": [],
+   "round": 2,
+   "diff": [
+    {
+     "id": "nav",
+     "status": "same",
+     "area": 0,
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "status": "changed",
+     "area": 0.274,
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "status": "same",
+     "area": 0,
+     "y": 450,
+     "h": 400
+    },
+    {
+     "id": "pricing",
+     "status": "same",
+     "area": 0,
+     "y": 850,
+     "h": 400
+    },
+    {
+     "id": "footer",
+     "status": "same",
+     "area": 0,
+     "y": 1250,
+     "h": 100
+    }
+   ],
+   "agents": [
+    "main"
+   ],
+   "at": "2026-11-25T10:11:00.000Z",
+   "image": "frames/0004.jpg"
+  },
+  {
+   "t": "2026-11-25T10:11:40.000Z",
+   "file": "frames/0006.jpg",
+   "width": 720,
+   "height": 1350,
+   "caption": "",
+   "scale": 0.5,
+   "pageHeight": 2700,
+   "url": "http://127.0.0.1:5173/",
+   "hash": "g3",
+   "sections": [
+    {
+     "id": "nav",
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "y": 450,
+     "h": 400
+    },
+    {
+     "id": "pricing",
+     "y": 850,
+     "h": 400
+    },
+    {
+     "id": "footer",
+     "y": 1250,
+     "h": 100
+    }
+   ],
+   "mask": [],
+   "round": 2,
+   "diff": [
+    {
+     "id": "nav",
+     "status": "same",
+     "area": 0,
+     "y": 0,
+     "h": 40
+    },
+    {
+     "id": "hero",
+     "status": "same",
+     "area": 0,
+     "y": 40,
+     "h": 410
+    },
+    {
+     "id": "features",
+     "status": "same",
+     "area": 0,
+     "y": 450,
+     "h": 400
+    },
+    {
+     "id": "pricing",
+     "status": "same",
+     "area": 0,
+     "y": 850,
+     "h": 400
+    },
+    {
+     "id": "footer",
+     "status": "same",
+     "area": 0,
+     "y": 1250,
+     "h": 100
+    }
+   ],
+   "agents": [
+    "main"
+   ],
+   "at": "2026-11-25T10:11:40.000Z",
+   "image": "frames/0006.jpg"
+  }
+ ]
+}

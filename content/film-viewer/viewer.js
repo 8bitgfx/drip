@@ -4,7 +4,10 @@
    Plain JS, no build step. URL options:
      ?film=path/film.json   which film to read (pictures are relative to it)
      ?t=<seconds>           start paused at this story time
-     ?end=1                 start on the finished card                                                        */
+     ?end=1                 start on the finished card
+     ?k=<token>             the film server's token (Download MP4 needs it)
+     ?render=1              the hidden render mode: a clean 1920x1080 stage that the server steps frame by frame
+                            (window.__drip.seek) to make the MP4                                              */
 (() => {
   'use strict';
   const F = window.DripFilm;
@@ -16,12 +19,15 @@
   const STALE_MS = 5 * 60e3; // a run with no news for this long and no end counts as finished at its last news
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const app = $('app'), stage = $('stage'), win = $('win'), view = $('view');
-  const imgA = $('imgA'), imgB = $('imgB');
+  const imgB = $('imgB');
+  const RENDER = Q.has('render');
+  const KEY = Q.get('k') || '';
+  if (RENDER) document.body.classList.add('render');
 
   let film = null, norm = null, story = null, sig = '';
   const info = new Map(); // frame src -> {pageH, bad, rows, ...}
   const loading = new Set();
-  let t = 0, playing = false, speed = 1, follow = false, started = false, dragging = false, finishedShown = false;
+  let t = 0, playing = false, speed = 1, started = false, dragging = false, finishedShown = false;
   let L = null; // layout (sizes in px)
 
   const src = (p) => (!p ? '' : /^(https?:|data:|\/)/.test(p) ? p : BASE + p);
@@ -39,16 +45,20 @@
       if (!film) showEmpty(e);
       return;
     }
-    const s = JSON.stringify([next.task && next.task.endedAt, (next.events || []).length, (next.frames || []).length, (next.agents || []).length]);
+    // The story is rebuilt only when what it is made of changes: the frames, the rounds, the references, pieces and assets,
+    // the agents, how many writes have a place. Not on every event (a tool call, a write between two frames).
+    const evs = next.events || [];
+    const s = JSON.stringify([next.task && next.task.endedAt, (next.frames || []).map((f) => f.image || f.file), (next.rounds || []).map((r) => [r.n, r.label, r.startMs]), ['ref', 'piece', 'asset'].map((k) => evs.filter((e) => e.kind === k).length), (next.agents || []).length, evs.filter((e) => e.kind === 'write' && e.target).length]);
     if (s === sig) return;
     sig = s;
     film = next;
     norm = F.normalize(film);
-    const lastNews = Math.max(norm.start, ...((film.events || []).map((e) => Date.parse(e.t || e.at) || 0)));
-    if (norm.live && Date.now() - lastNews > STALE_MS) { norm.end = lastNews; norm.live = false; }
+    const lastNews = Math.max(norm.start, ...(evs.map((e) => Date.parse(e.t || e.at) || 0)));
+    if (norm.live && (RENDER || Date.now() - lastNews > STALE_MS)) { norm.end = lastNews; norm.live = false; }
     $('empty').hidden = true;
     $('title').textContent = norm.title;
-    document.title = norm.title + ' · Drip Film';
+    document.title = norm.title + ' · Drip Reel';
+    $('dlBtn').disabled = !norm.frames.length;
     norm.frames.forEach(measure);
     [...norm.refs, ...norm.pieces, ...norm.assets].forEach((c) => { if (c.image) { const i = new Image(); i.src = src(c.image); } });
     rebuild();
@@ -96,15 +106,16 @@
 
   /** Changes between good frames (for the camera and the glow), duplicates dropped. */
   function compare() {
-    let prev = null;
+    let prev = null, prevF = null;
     for (const f of norm.frames) {
       const i = info.get(f.src);
       if (!i || i.bad || f.bad) continue;
       i.dup = false;
-      if (!prev) { i.band = null; prev = i; continue; }
-      i.band = i.rows && prev.rows ? F.changeBand(prev.rows, prev.pageH, i.rows, i.pageH) : null;
+      if (!prev) { i.band = null; prev = i; prevF = f; continue; }
+      i.band = i.rows && prev.rows ? F.changeBand(prev.rows, prev.pageH, i.rows, i.pageH, f.mask, prevF.mask) : null;
       if (i.rows && prev.rows && !i.band) { i.dup = true; continue; }
       prev = i;
+      prevF = f;
     }
   }
 
@@ -115,9 +126,12 @@
     if (loading.size && !story) { rebuildT = setTimeout(rebuild, 150); return; }
     compare();
     const was = story;
+    // the playhead keeps its place in the story: the same frame, the same distance into it
+    const anchor = was ? (() => { const fa = F.frameAt(was, t); return fa.cur >= 0 ? { i: fa.cur, off: t - was.frames[fa.cur].start } : { t }; })() : null;
+    const atHead = !!(was && norm.live && was.total - t <= 4);
     story = F.buildStory(norm, info, { live: norm.live });
-    $('liveBtn').hidden = !norm.live;
-    $('saveBtn2').hidden = norm.live;
+    $('liveDot').hidden = !norm.live || RENDER;
+    if (anchor) t = anchor.i != null && story.frames[anchor.i] ? Math.min(story.frames[anchor.i].start + anchor.off, story.total) : Math.min(anchor.t != null ? anchor.t : t, story.total);
     buildWall();
     buildTrack();
     layout();
@@ -125,10 +139,15 @@
       started = true;
       if (Q.has('end')) t = story.total;
       else if (Q.has('t')) t = Math.min(story.total, +Q.get('t') || 0);
-      else if (norm.live) { follow = true; t = Math.max(0, story.total - 4); setPlaying(true); }
+      else if (norm.live) { t = Math.max(0, story.total - 4); setPlaying(true); }
       else { t = 0; setTimeout(() => setPlaying(true), RM ? 0 : 500); }
-    } else if (was && t > story.total) t = story.total;
+    } else {
+      if (t > story.total) t = story.total;
+      // within 4 s of the head: playback keeps following it as the run grows
+      if (atHead && story.total > was.total + 0.01) setPlaying(true);
+    }
     render();
+    if (RENDER) renderReady();
   }
 
   function showEmpty(e) {
@@ -179,7 +198,7 @@
     const pct = (v) => (v / tot) * 100 + '%';
     const segs = [];
     let a = 0;
-    const cuts = story.chapters.map((c) => c.start).filter((v) => v > 0.5);
+    const cuts = story.chapters.filter((c) => c.cut !== false).map((c) => c.start).filter((v) => v > 0.5);
     cuts.concat([tot]).forEach((b) => { if (b - a > 0.05) segs.push([a, b]); a = b; });
     $('track').innerHTML = segs.map(([x, y], i) => '<div class="seg" style="left:calc(' + pct(x) + ' + ' + (i ? 2 : 0) + 'px);width:calc(' + pct(y - x) + ' - ' + (i ? 2 : 0) + 'px)" data-a="' + x + '" data-b="' + y + '"><b></b></div>').join('');
     const colour = new Map(story.agents.map((g) => [g.id, g.color]));
@@ -192,6 +211,7 @@
 
   const curEls = new Map();
   const markEls = [];
+  const maskEls = [];
   const set = (el, k, v) => { if (el.style[k] !== v) el.style[k] = v; };
 
   function render() {
@@ -205,6 +225,13 @@
     set(intro, 'opacity', String(ii));
     set(intro, 'filter', 'blur(' + ((1 - ii) * 12).toFixed(1) + 'px)');
     set(intro, 'transform', 'translate(-50%, calc(-50% + ' + ((t < 0.8 ? 1 - ii : -(1 - ii)) * 18).toFixed(1) + 'px))');
+
+    // a revision's title card
+    const rv = F.titleAt(s, t);
+    const rev = $('rev');
+    if (rv && rev.textContent !== rv.text) rev.textContent = rv.text;
+    set(rev, 'opacity', String(rv ? rv.o.toFixed(3) : 0));
+    set(rev, 'filter', 'blur(' + ((1 - (rv ? rv.o : 0)) * 10).toFixed(1) + 'px)');
 
     // chapter line
     const ch = F.chapterAt(s, t);
@@ -236,11 +263,11 @@
 
     // window
     const wi = s.windowIn == null ? 0 : F.easeOut((t - s.windowIn) / 0.9);
-    set(win, 'opacity', wi.toFixed(3));
+    set(win, 'opacity', (wi * F.dimAt(s, t)).toFixed(3));
     set(win, 'transform', 'translate3d(' + L.win.x.toFixed(1) + 'px,' + (L.win.y + (1 - wi) * 36).toFixed(1) + 'px,0) scale(' + (0.96 + 0.04 * wi).toFixed(4) + ')');
 
     const fa = F.frameAt(s, t);
-    const cur = s.frames[fa.cur], prev = s.frames[fa.prev];
+    const cur = s.frames[fa.cur];
     const pageW = cur ? cur.pageW : 1440;
     const k = L.vw / pageW; // page px -> screen px
     const vhPage = L.vh / k;
@@ -250,27 +277,38 @@
     const urlText = (cur && cur.url) || s.url || '';
     if ($('url').textContent !== urlText) $('url').textContent = urlText.replace(/^https?:\/\//, '');
     setImg(imgB, cur ? cur.src : '');
-    setImg(imgA, prev && fa.mix < 1 ? prev.src : '');
     set(imgB, 'opacity', cur ? fa.mix.toFixed(3) : '0');
-    set(imgA, 'opacity', prev && fa.mix < 1 ? '1' : '0');
-    const ty = 'translate3d(0,' + (-scroll * k).toFixed(1) + 'px,0)';
-    set(imgA, 'transform', ty);
-    set(imgB, 'transform', ty);
+    set(imgB, 'transform', 'translate3d(0,' + (-scroll * k).toFixed(1) + 'px,0)');
 
-    // the glow on what changed
-    const band = $('band');
-    const bk = cur && cur.band ? (t - cur.start) / 1.6 : 1;
-    if (bk >= 0 && bk < 1) {
-      const y0 = cur.band.y0, y1 = cur.band.y1;
-      set(band, 'opacity', (Math.sin(Math.PI * Math.min(1, bk * 1.4)) * 0.9).toFixed(3));
-      set(band, 'transform', 'translate3d(10px,' + ((y0 - scroll) * k + 6).toFixed(1) + 'px,0)');
-      set(band, 'width', (L.vw - 20) + 'px');
-      set(band, 'height', Math.max(12, (y1 - y0) * k - 8) + 'px');
-    } else set(band, 'opacity', '0');
+    // beats: the new frame is the picture; in a section's band the old one stays until its beat reveals the new one
+    const bs = F.beatsAt(s, t).filter((x) => x.state !== 'done');
+    while (maskEls.length < bs.length) {
+      const m = document.createElement('div');
+      m.className = 'bm';
+      m.innerHTML = '<img alt="" decoding="async">';
+      $('masks').appendChild(m);
+      maskEls.push(m);
+    }
+    maskEls.forEach((m, i) => {
+      const it = bs[i];
+      if (!it) { set(m, 'display', 'none'); return; }
+      const b = it.b;
+      const old = b.kind === 'added' ? '' : cur.prevSrc || '';
+      const img = m.firstChild;
+      set(m, 'display', 'block');
+      m.classList.toggle('blank', !old);
+      if (old) { setImg(img, old); set(img, 'display', 'block'); set(img, 'width', L.vw + 'px'); set(img, 'transform', 'translate3d(0,' + (-b.y0 * k).toFixed(1) + 'px,0)'); } else set(img, 'display', 'none');
+      set(m, 'transform', 'translate3d(0,' + ((b.y0 - scroll) * k).toFixed(1) + 'px,0)');
+      set(m, 'height', Math.max(2, (b.y1 - b.y0) * k) + 'px');
+      // a section wipes in in the direction the cursor goes; a rebuilt or removed one fades from the old to the new
+      const fade = b.rebuilt || b.kind === 'removed';
+      set(m, 'opacity', fade ? (1 - it.p).toFixed(3) : '1');
+      set(m, 'clip-path', fade ? 'none' : b.dir === 'up' ? 'inset(0 0 ' + (it.p * 100).toFixed(2) + '% 0)' : 'inset(' + (it.p * 100).toFixed(2) + '% 0 0 0)');
+    });
 
     // write marks
     const ms = F.marksAt(s, t);
-    const colour = (id) => (s.agents.find((a) => a.id === id) || {}).color || '#fff';
+    const colour = (id) => (s.agents.find((a) => a.id === id) || {}).color || '#93A2FF';
     while (markEls.length < ms.length) { const m = document.createElement('div'); m.className = 'mark'; m.innerHTML = '<i></i><i></i><i></i><i></i>'; $('marks').appendChild(m); markEls.push(m); }
     markEls.forEach((m, i) => {
       const it = ms[i];
@@ -316,7 +354,7 @@
     const note = $('note');
     if (n) {
       const a = s.agents.find((x) => x.id === n.agent) || {};
-      const html = '<i style="background:' + a.color + '"></i><b>' + esc(a.name) + '</b><code>' + esc(n.file) + '</code>';
+      const html = '<i style="background:' + (a.color || '#93A2FF') + '"></i><b>' + esc(a.name || '') + '</b>' + (n.verb ? '<span>' + esc(n.verb) + '</span>' : '') + '<code>' + esc(n.file) + '</code>';
       if (note.dataset.h !== html) { note.innerHTML = html; note.dataset.h = html; }
     }
     note.classList.toggle('on', !!n);
@@ -393,8 +431,7 @@
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
     if (playing && story && !dragging) {
-      const rate = follow && story.total - t > 10 ? 3 : speed;
-      t = Math.min(story.total, t + dt * rate);
+      t = Math.min(story.total, t + dt * speed);
       if (t >= story.total && !norm.live) setPlaying(false);
       render();
     }
@@ -407,20 +444,14 @@
     $('playBtn').setAttribute('aria-label', on ? 'Pause' : 'Play');
     app.classList.toggle('playing', on);
   }
-  function setFollow(on) {
-    follow = on && norm && norm.live;
-    $('liveBtn').setAttribute('aria-pressed', String(!!follow));
-  }
-  function seek(v, keepFollow) {
+  function seek(v) {
     if (!story) return;
     t = F.clamp(v, 0, story.total);
-    if (!keepFollow) setFollow(false);
     render();
   }
 
-  $('playBtn').addEventListener('click', () => { setPlaying(!playing); if (!playing) setFollow(false); });
+  $('playBtn').addEventListener('click', () => setPlaying(!playing));
   $('replayBtn').addEventListener('click', () => { seek(0); setPlaying(true); });
-  $('liveBtn').addEventListener('click', () => { setFollow(true); if (story) t = Math.max(t, story.total - 4); setPlaying(true); });
   const SPEEDS = [1, 2, 4];
   $('speedBtn').addEventListener('click', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $('speedBtn').textContent = speed + '×'; });
 
@@ -456,19 +487,18 @@
 
   const beat = (dir) => {
     if (!story) return;
-    const bs = story.beats.concat([story.total]);
+    const bs = story.stops.concat([story.total]);
     const nx = dir > 0 ? bs.find((b) => b > t + 0.05) : [...bs].reverse().find((b) => b < t - 0.4);
     seek(nx == null ? (dir > 0 ? story.total : 0) : nx);
   };
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
     const k = e.key;
-    if (k === ' ' || k === 'k') { e.preventDefault(); setPlaying(!playing); if (!playing) setFollow(false); }
+    if (k === ' ' || k === 'k') { e.preventDefault(); setPlaying(!playing); }
     else if (k === 'ArrowRight') { e.preventDefault(); e.shiftKey ? seek(t + 5) : beat(1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); e.shiftKey ? seek(t - 5) : beat(-1); }
     else if (k === 'Home') { e.preventDefault(); seek(0); }
     else if (k === 'End') { e.preventDefault(); seek(story ? story.total : 0); }
-    else if (k === 'l' || k === 'L') { if (norm && norm.live) $('liveBtn').click(); }
   });
 
   /* ---------- download the film as a video ----------
@@ -483,7 +513,7 @@
     return types.find((x) => MediaRecorder.isTypeSupported(x)) || '';
   }
   async function recordVideo() {
-    if (recording || !story || norm.live) return;
+    if (recording || !story) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) {
       alert('Saving a video needs Chrome or Edge on a computer.');
       return;
@@ -504,7 +534,6 @@
     try {
       layout();
       setPlaying(false);
-      setFollow(false);
       seek(0);
       await wait(500);
       if (window.CropTarget && track.cropTo) { try { await track.cropTo(await CropTarget.fromElement(app)); } catch (e) { /* the whole tab, then */ } }
@@ -550,13 +579,69 @@
     }
     if (saved === 'webm') alert('Saved as WebM: this browser cannot record MP4. Convert it before posting on X, or record again in a current Chrome or Edge.');
   }
-  $('saveBtn').addEventListener('click', recordVideo);
-  $('saveBtn2').addEventListener('click', recordVideo);
+  $('saveBtn').addEventListener('click', download);
+  $('dlBtn').addEventListener('click', download);
+
+  /* ---------- download MP4: the film server renders the story (POST /render) ----------
+     Progress comes from GET /render; without a server or ffmpeg the tab recorder above is the fallback, with a note. */
+  const dlNote = (msg, show) => {
+    $('dlNote').textContent = msg || '';
+    $('dlShow').hidden = !show;
+  };
+  let rendering = false;
+  async function download() {
+    if (rendering || recording || !story) return;
+    rendering = true;
+    $('dlBtn').disabled = true;
+    dlNote('rendering 0%');
+    const hdr = { 'x-drip-token': KEY };
+    try {
+      const r = await fetch('render', { method: 'POST', headers: hdr });
+      if (!(r.status === 202 || r.status === 200)) throw new Error(r.status === 501 ? 'no ffmpeg' : 'no render server');
+      let j = await r.json();
+      while (j.state === 'rendering') {
+        dlNote('rendering ' + Math.round((j.pct || 0) * 100) + '%');
+        await wait(800);
+        j = await (await fetch('render', { headers: hdr })).json();
+      }
+      if (j.state !== 'done') throw new Error(j.error || 'render failed');
+      dlNote('Saved to ' + (j.downloaded ? 'Downloads/' : '') + j.name, true);
+    } catch (e) {
+      rendering = false;
+      $('dlBtn').disabled = !norm.frames.length;
+      const noServer = /ffmpeg|server|Failed to fetch|NetworkError/i.test(e.message);
+      dlNote(noServer ? 'No ffmpeg or render server here: recording this tab instead.' : 'Render failed: ' + e.message + ' Recording this tab instead.');
+      await recordVideo();
+      return;
+    }
+    rendering = false;
+    $('dlBtn').disabled = !norm.frames.length;
+  }
+  $('dlShow').addEventListener('click', (e) => { e.preventDefault(); fetch('open-folder', { method: 'POST', headers: { 'x-drip-token': KEY } }).catch(() => {}); });
+
+  /* ---------- render mode (?render=1): the server steps the story frame by frame ---------- */
+  let renderReady = () => {};
+  const REEL_HOLD = 2.5; // seconds on the finished card
+  if (RENDER) {
+    const ready = new Promise((r) => { renderReady = () => { renderReady = () => {}; Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((d) => { i.onload = i.onerror = d; setTimeout(d, 8000); }))).then(r); }; });
+    window.__drip = {
+      ready, fps: 30, width: 1920, height: 1080,
+      get duration() { return story ? story.total + REEL_HOLD : 0; },
+      seek: async (v) => {
+        t = Math.max(0, v);
+        render();
+        // the pictures this moment shows must be decoded before the shot
+        const pending = [...document.images].filter((i) => i.getAttribute('src') && (!i.complete || !i.naturalWidth)).map((i) => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
+        if (pending.length) await Promise.race([Promise.all(pending), wait(4000)]);
+      },
+    };
+  }
 
   let rz = 0;
   addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { layout(); render(); }); });
 
   load().then(() => {
+    if (RENDER) return; // a snapshot: no polling, no playback
     requestAnimationFrame(loop);
     setInterval(() => { if (!film || norm.live) load(); }, POLL_MS);
   });
