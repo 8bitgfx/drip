@@ -237,3 +237,22 @@ test("fitcheck_shot carries the craft numbers; fitcheck_done refuses a craft err
     await client.close();
   }
 });
+
+test("slop.json: motion and material rules (transition-layout-props, no-press-feedback, blur-without-reduced-transparency)", () => {
+  const rules = loadRules(os.tmpdir());
+  const ids = (src) => lintText(src, rules).map((i) => i.id);
+  assert.ok(ids(".card { transition: width 0.3s ease; }").includes("transition-layout-props"));
+  assert.ok(ids(".a { transition-property: margin-left, opacity; }").includes("transition-layout-props"));
+  assert.ok(ids(".a { animation: grow 1s; width: 10px; }").includes("transition-layout-props") === false, "a width elsewhere in the rule is not an animation of it");
+  assert.ok(!ids(".card { transition: transform 0.3s, opacity 0.3s; }").includes("transition-layout-props"));
+  const hover = ".btn-primary { background: #123; }\n.btn-primary:hover { background: #234; }\n";
+  assert.ok(ids(hover).includes("no-press-feedback"));
+  assert.ok(!ids(`${hover}.btn-primary:active { transform: scale(0.97); }`).includes("no-press-feedback"), "an :active anywhere in the file satisfies it");
+  assert.ok(!ids("p { color: #111; }").includes("no-press-feedback"));
+  const blur = ".bar { backdrop-filter: blur(12px); }";
+  const found = lintText(blur, rules).find((i) => i.id === "blur-without-reduced-transparency");
+  assert.ok(found && /per file/.test(found.message));
+  assert.ok(!ids(`${blur}\n@media (prefers-reduced-transparency: reduce) { .bar { backdrop-filter: none; } }`).includes("blur-without-reduced-transparency"));
+  assert.ok(!ids(".bar { backdrop-filter: none; }").includes("blur-without-reduced-transparency"));
+  for (const id of ["transition-layout-props", "no-press-feedback", "blur-without-reduced-transparency"]) assert.equal(rules.find((r) => r.id === id).severity, "warn");
+});

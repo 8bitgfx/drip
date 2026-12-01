@@ -11,6 +11,7 @@ import { inputJsonSchema } from "./codemode/signatures.mjs";
 import { homeDripDir, pluginRoot, projectDir, projectDripDir } from "./paths.mjs";
 import { collectTools } from "./registry.mjs";
 import { bindSession, loadState, setIdentity } from "./state.mjs";
+import { runCheck } from "./check.mjs";
 import { doctorFix, formatDoctor, formatFix, installPreflight, runDoctor } from "./doctor.mjs";
 import { installVendor } from "./vendor.mjs";
 import { openSettingsPage } from "../modules/gen/settings.mjs";
@@ -21,7 +22,7 @@ import { toolSignature } from "./codemode/signatures.mjs";
 
 export const EXIT = { OK: 0, TOOL: 1, USAGE: 2, PREREQ: 3 };
 
-const VALUE_FLAGS = new Set(["project", "session", "task", "out", "input", "input-file", "install", "agent", "file", "max-chars", "code", "ttl"]);
+const VALUE_FLAGS = new Set(["project", "session", "task", "out", "input", "input-file", "install", "agent", "file", "max-chars", "code", "ttl", "only"]);
 const BOOL_FLAGS = new Set(["json", "changed", "full", "dry-run", "help", "no-wait", "no-open", "stdin", "version", "fix", "yes"]);
 const DEFAULT_MAX_CHARS = 20000;
 
@@ -176,8 +177,9 @@ const COMMANDS = [
   ["board open [--no-wait]", "Open the moodboard (keeps running while the preview server is up)."],
   ["components index|audit [--changed] [--json]", "Index or audit the project's components."],
   ["check [--changed|--full] [--json]", "Lint, typecheck, tests, fit-check lint and component audit in one pass."],
+  ["lint [--only shadcn|react-doctor|design.md|drip] [--json]", "UI lint: shadcn/lint, react-doctor and @google/design.md when installed, Drip's token drift, and the craft findings of the last fitcheck_shot, as one list."],
   ["run --file workflow.js [--json]", "Run a Code Mode script: await drip.<tool>(args), return a value."],
-  ["install --agent <codex|cursor|opencode|claude-desktop|chatgpt> [--dry-run]", "Add Drip to another agent host."],
+  ["install --agent <codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini> [--dry-run]", "Add Drip to another agent host."],
   ["uninstall --agent <host> [--dry-run]", "Remove only what install added."],
   ["hosts [--json]", "Which hosts Drip supports and their state (hosts doctor <host> for one)."],
 ];
@@ -210,7 +212,7 @@ const oneLine = (d) => (d || "").split(". ")[0].slice(0, 110);
 async function cmdDoctor(flags) {
   if (flags.fix) {
     try {
-      const r = await doctorFix({ confirm: !!flags.yes, log });
+      const r = await doctorFix({ confirm: !!flags.yes, log, uilint: true });
       return finish({ ok: r.ok, tool: "doctor", ...(flags.json ? { result: r } : { text: formatFix(r) }), images: [], ...(r.ok ? {} : { error: { code: "install_failed", message: r.failed.join("; "), exit: EXIT.TOOL } }) }, flags);
     } catch (e) {
       return finish(failure("doctor", EXIT.TOOL, "install_failed", e.message), flags);
@@ -329,6 +331,19 @@ async function cmdCheck(flags) {
     return finish(await invokeTool("fitcheck_lint", {}, flags), flags);
   }
   return finish(failure("check", EXIT.PREREQ, "not_available", "drip_check is not available in this build."), flags);
+}
+
+async function cmdLint(flags) {
+  const SOURCES = ["shadcn", "react-doctor", "design.md", "drip"];
+  const sources = flags.only ? String(flags.only).split(",").map((x) => x.trim()).filter(Boolean) : undefined;
+  const bad = (sources || []).filter((x) => !SOURCES.includes(x));
+  if (bad.length) throw new UsageError(`Unknown --only ${bad.join(", ")}. Use: ${SOURCES.join(", ")}.`);
+  const r = await runCheck({ full: true, only: ["uilint"], sources });
+  const c = r.checks.find((x) => x.name === "uilint") || { status: "skipped", findings: [], summary: "uilint is turned off in .drip/config.json" };
+  const lines = [`${c.status.toUpperCase()} uilint: ${c.summary}`];
+  for (const f of c.findings) lines.push(`  ${f.file ? `${f.file}:${f.line ?? 1} ` : ""}[${f.severity}] ${f.rule.startsWith(`${f.source}/`) ? "" : `${f.source}/`}${f.rule}: ${f.message}${f.fix ? `\n    fix: ${f.fix}` : ""}`);
+  const failed = c.status === "fail";
+  return finish({ ok: !failed, tool: "lint", ...(flags.json ? { result: { status: c.status, summary: c.summary, findings: c.findings } } : { text: lines.join("\n") }), images: [], ...(failed ? { error: { code: "lint_errors", message: c.summary, exit: EXIT.TOOL } } : {}) }, flags);
 }
 
 async function cmdRun(flags) {
@@ -460,6 +475,8 @@ Schema: drip tools schema ${cmd}`);
         return await cmdComponents(pos, flags);
       case "check":
         return await cmdCheck(flags);
+      case "lint":
+        return await cmdLint(flags);
       case "run":
         return await cmdRun(flags);
       case "install":

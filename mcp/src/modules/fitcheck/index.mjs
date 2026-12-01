@@ -10,7 +10,7 @@ import { thumbUrl } from "../refs/dribbble.mjs";
 import { loadBoard } from "../board/store.mjs";
 import fs from "node:fs";
 import { capture, captureStates, formatAudit, judgeAudit, STEP } from "../../core/cdp.mjs";
-import { craftCapture, craftIssues, splitLine } from "../../core/craftaudit.mjs";
+import { craftIssues, splitLine } from "../../core/craftaudit.mjs";
 import { runUiLint } from "../../core/uilint.mjs";
 import { designDoc } from "../../core/skills.mjs";
 import { designDrift } from "./drift.mjs";
@@ -128,12 +128,10 @@ export function register(server, ctx) {
       const content = [];
       const audits = [];
       const files = [];
-      // The craft probe measures the whole page at every width, beside the capture (its own tab): spacing, corners, icons, colour split.
+      // The craft probe (spacing, corners, icons, colour split) runs inside capture(): one page load per width.
       const wantCraft = !hero && !section;
-      const [caps, crafts] = await Promise.all([
-        Promise.all(list.map((s) => capture(url, { width: s.width, height: s.height, maxSlices: hero ? 1 : section ? 3 : maxSlices || (s.width < 600 ? 4 : 5), scale: s.width > 1200 ? 1200 / s.width : 1, shots: !numbersOnly, section: section || null, config }))),
-        wantCraft ? Promise.all(list.map((s) => craftCapture(url, { width: s.width, height: s.height, config }).catch(() => null))) : [],
-      ]);
+      const caps = await Promise.all(list.map((s) => capture(url, { width: s.width, height: s.height, maxSlices: hero ? 1 : section ? 3 : maxSlices || (s.width < 600 ? 4 : 5), scale: s.width > 1200 ? 1200 / s.width : 1, shots: !numbersOnly, section: section || null, craft: wantCraft, config })));
+      const crafts = caps.map((c) => (wantCraft ? c.audit?.craftRaw || null : null));
       if (section && caps.every((c) => c.audit?.section?.missing)) return text(`No element matches ${section} on ${url}. Check the selector (an id, class or \"main > section:nth-of-type(2)\").`, true);
       for (const [k, s] of list.entries()) {
         const r = caps[k];

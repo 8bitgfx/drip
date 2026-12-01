@@ -10,35 +10,11 @@ import path from "node:path";
 import { openPage, settle, withTab } from "./browser.mjs";
 import { CLEAR_OVERLAYS } from "./cdp.mjs";
 import { opticalCenter } from "./imaging.mjs";
+import { CRAFT_DEFAULTS } from "./config.mjs";
 import { dataDir } from "./paths.mjs";
 import { oklabToRgb, rgbToHex, rgbToOklab } from "../modules/assets/color.mjs";
 
-export const CRAFT_DEFAULTS = {
-  paddingTol: 2, // px: siblings of one kind may differ by this much
-  scaleBase: 4, // px: the spacing scale is multiples of this (plus --space-* tokens)
-  offScalePct: 15, // % of measured spacing values allowed off the scale
-  lopsidedTol: 2, // px: left vs right padding of a centred container
-  rhythmPct: 25, // %: top vs bottom padding of a section
-  concentricTol: 4, // px: inner radius vs outer radius minus padding
-  accentMax: 12, // % of the page
-  dominantMin: 50, // % of the page
-  neutralChroma: 0.035, // OKLCH chroma under which a colour is a neutral
-  mergeDeltaE: 6, // OKLab distance x100 under which two clusters are one colour
-  hueGapDeg: 30,
-  hueMinPct: 2,
-  maxHues: 3,
-  iconSize: [0.9, 1.3], // icon height / label cap height
-  baselineTol: 1.5, // px: icon centre vs the label's x-height centre
-  opticalPct: 6, // % of the icon box
-  strokeTol: 0.5, // px
-  measure: [45, 80], // characters per line
-  bodyLeadingMin: 1.3,
-  displayLeadingMax: 1.25,
-  displayPx: 48, // display type is bigger than this
-  target: 44, // px, at the phone width
-  colorWidth: 1200, // the colour split is measured at desktop widths only
-  photoLedMax: 40, // % of the page covered by img/video/canvas: the colour split is skipped
-};
+export { CRAFT_DEFAULTS };
 
 export const craftConfig = (config) => ({ ...CRAFT_DEFAULTS, ...(config?.craft || {}) });
 
@@ -441,12 +417,48 @@ export function splitLine(c) {
 }
 
 /**
- * Open the page at one width and measure it: the probe, the optical centre of icon-only buttons (rasterised) and, at
- * desktop widths, the colour split of a downscaled full-page screenshot. Runs in its own tab so it never disturbs capture().
+ * Measure the loaded page in an open tab session (`s` sends CDP commands, `run` evaluates an expression): the probe, the
+ * optical centre of icon-only buttons (rasterised) and, at desktop widths, the colour split of a downscaled full-page
+ * screenshot. capture() calls this in its own session, so the page loads once.
  * Returns { width, probe, optical: [{ sel, w, h, dx, dy }], color }.
  */
-export async function craftCapture(url, { width = 1440, height = 900, config, colour } = {}) {
+export async function craftMeasure({ s, run }, { width = 1440, config, colour } = {}) {
   const cfg = craftConfig(config);
+  const probe = await run(CRAFT_PROBE);
+  if (!probe) return { width, probe: null, optical: [], color: null };
+  const optical = [];
+  const seen = new Set();
+  for (const ic of probe.icons.filter((i) => i.iconOnly)) {
+    const key = `${ic.sig}|${ic.w}x${ic.h}`;
+    if (seen.has(key) || seen.size >= 6) continue;
+    seen.add(key);
+    try {
+      const { data } = await s("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: ic.rect.x, y: ic.rect.y, width: ic.rect.w, height: ic.rect.h, scale: Math.max(2, Math.round(96 / Math.max(ic.rect.w, ic.rect.h))) } });
+      const oc = await opticalCenter(Buffer.from(data, "base64"), { config });
+      if (!oc.empty && oc.body) optical.push({ sel: ic.sel, w: ic.w, h: ic.h, dx: oc.body.x - 0.5, dy: oc.body.y - 0.5 });
+    } catch {
+      /* an icon that can't be rasterised is simply not measured */
+    }
+  }
+  let color = null;
+  if ((colour ?? width >= cfg.colorWidth) && probe.pageH > 0) {
+    const total = Math.min(probe.pageH, 30000);
+    const scale = Math.min(0.25, 260 / width);
+    const { data } = await s("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: total, scale } });
+    const masks = probe.media;
+    const area = masks.reduce((a, m) => a + m[2] * m[3], 0) / (width * total);
+    if (area * 100 > cfg.photoLedMax) color = { skipped: "photo-led" };
+    else {
+      const hist = await run(`(${histogramInPage.toString()})(${JSON.stringify(data)}, ${JSON.stringify(masks)}, ${scale})`, true);
+      color = hist?.bins?.length ? colorSplit(hist, cfg) : null;
+    }
+    await run("scrollTo(0, 0)");
+  }
+  return { width, probe, optical, color };
+}
+
+/** The same measurement in a tab of its own (tests, tools that don't call capture()). */
+export async function craftCapture(url, { width = 1440, height = 900, config, colour } = {}) {
   return withTab(config, async (tab) => {
     const { s } = tab;
     const run = async (expression, awaitPromise = false) => (await s("Runtime.evaluate", { expression, awaitPromise, returnByValue: true })).result?.value;
@@ -455,37 +467,7 @@ export async function craftCapture(url, { width = 1440, height = 900, config, co
     if (cleared.blocked) return { width, probe: null, optical: [], color: null, blocked: cleared.blocked };
     await s("Runtime.evaluate", { expression: "(async()=>{const h=document.documentElement.scrollHeight;const step=Math.max(innerHeight,h/24);for(let y=0;y<h;y+=step){scrollTo(0,y);await new Promise(r=>setTimeout(r,60));}scrollTo(0,0);})()", awaitPromise: true });
     await settle(s, 600);
-    const probe = await run(CRAFT_PROBE);
-    if (!probe) return { width, probe: null, optical: [], color: null };
-    const optical = [];
-    const seen = new Set();
-    for (const ic of probe.icons.filter((i) => i.iconOnly)) {
-      const key = `${ic.sig}|${ic.w}x${ic.h}`;
-      if (seen.has(key) || seen.size >= 6) continue;
-      seen.add(key);
-      try {
-        const { data } = await s("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: ic.rect.x, y: ic.rect.y, width: ic.rect.w, height: ic.rect.h, scale: Math.max(2, Math.round(96 / Math.max(ic.rect.w, ic.rect.h))) } });
-        const oc = await opticalCenter(Buffer.from(data, "base64"), { config });
-        if (!oc.empty && oc.body) optical.push({ sel: ic.sel, w: ic.w, h: ic.h, dx: oc.body.x - 0.5, dy: oc.body.y - 0.5 });
-      } catch {
-        /* an icon that can't be rasterised is simply not measured */
-      }
-    }
-    let color = null;
-    if ((colour ?? width >= cfg.colorWidth) && probe.pageH > 0) {
-      const total = Math.min(probe.pageH, 30000);
-      const scale = Math.min(0.25, 260 / width);
-      const { data } = await s("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: total, scale } });
-      const masks = probe.media;
-      const area = masks.reduce((a, m) => a + m[2] * m[3], 0) / (width * total);
-      if (area * 100 > cfg.photoLedMax) color = { skipped: "photo-led" };
-      else {
-        const hist = await run(`(${histogramInPage.toString()})(${JSON.stringify(data)}, ${JSON.stringify(masks)}, ${scale})`, true);
-        color = hist?.bins?.length ? colorSplit(hist, cfg) : null;
-      }
-      await run("scrollTo(0, 0)");
-    }
-    return { width, probe, optical, color };
+    return craftMeasure({ s, run }, { width, config, colour });
   });
 }
 

@@ -3,6 +3,7 @@
 // judgements see the WHOLE page and rest on measured facts, not just the first screen.
 import { z } from "zod";
 import { openPage, settle, withTab } from "./browser.mjs";
+import { craftMeasure } from "./craftaudit.mjs";
 import { aiTellsInPage, blankVisuals, canvasBoxes, deadCanvases, heroVisualBoxes, judgeTells } from "./ai-tells.mjs";
 
 // Sent to the page as source: real functions (linted, testable) instead of more escaped template strings.
@@ -426,7 +427,7 @@ export function sectionSlices({ total, height, sections = [], maxSlices = 6, har
  * down: what a reference study wants). shots: false returns the audit only (no pictures). section: a CSS selector: shoot just
  * that element (up to `maxSlices` viewport-high pieces) instead of the page; audit.section says where it is.
  */
-export async function capture(url, { width = 1440, height = 900, maxSlices = 6, quality = 78, scale = 1, idle = false, brand = false, slicing = "sections", shots = true, section = null, config } = {}) {
+export async function capture(url, { width = 1440, height = 900, maxSlices = 6, quality = 78, scale = 1, idle = false, brand = false, slicing = "sections", shots = true, section = null, craft = false, config } = {}) {
   return withTab(config, async (tab) => {
     const { s } = tab;
     const run = async (expression, awaitPromise = false) => (await s("Runtime.evaluate", { expression, awaitPromise, returnByValue: true })).result?.value;
@@ -448,6 +449,8 @@ export async function capture(url, { width = 1440, height = 900, maxSlices = 6, 
     audit.type = (await run(TYPE_CHECK)) || [];
     audit.tells = (await run(TELLS)) || [];
     if (brand) audit.brand = await run(BRAND);
+    // The craft probe (spacing, corners, icons, colour split) measured in this same session: the page loads once. Never throws into the audit.
+    if (craft && !section) audit.craftRaw = await craftMeasure({ s, run }, { width, config }).catch(() => null);
     // The audit scrolled the page and came back: let headers that hide on scroll slide back before anything is shot.
     if (shots) await new Promise((r) => setTimeout(r, 150));
     const total = Math.min(audit.height, 30000);
