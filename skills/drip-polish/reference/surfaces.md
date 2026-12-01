@@ -37,6 +37,56 @@ Pick a base and derive the rest; personality comes from the base, consistency fr
 .card > img { border-radius: var(--inner); }
 ```
 
+### Concentric corners, measured
+
+The same rule read from the outside in: **inner = outer - padding**, floor at 0. `craft/concentric` (warn) measures every rounded child inside a rounded parent and fires when the inner radius is more than 4 px from that value.
+
+| Outer | Padding | Inner should be | Bad (typical) |
+|---|---|---|---|
+| 24 | 8 | 16 | 24 (pinched corners) |
+| 20 | 12 | 8 | 20 |
+| 16 | 16 | 0 (padding eats the radius; square or use its own scale step) | 16 |
+
+```css
+.panel { --r: 20px; --p: 12px; border-radius: var(--r); padding: var(--p); }
+.panel > .row { border-radius: max(0px, calc(var(--r) - var(--p))); }
+```
+
+### Continuous corners
+
+A circular arc meets a straight edge with a sudden change in curvature; a continuous (squircle) corner eases in over a longer run and looks machined. It is visible on surfaces over 12 px radius; below that, skip it.
+
+```css
+.surface { border-radius: 28px; }                       /* fallback */
+@supports (corner-shape: squircle) {
+  .surface { corner-shape: squircle; border-radius: 34px; } /* about 20% more, it reads smaller */
+}
+```
+
+- For a logo tile or hero shape on engines without `corner-shape`, use an SVG path as `clip-path: path(...)` or a mask image.
+- Keep one corner style per system: do not mix squircle cards with circular-arc buttons of a similar radius.
+- Concentric maths still applies; compute radii as if circular, then add the squircle bump to both.
+
+## Materials
+
+A material is a translucent surface that blurs what is behind it. It suits **chrome** that floats over content: a top bar, tab bar, sheet, popover, sidebar. It does not suit content cards, which should be solid.
+
+```css
+.bar {
+  background: oklch(0.98 0.005 255 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 1px 0 oklch(0 0 0 / 0.08); /* hairline, not a border */
+}
+@supports not (backdrop-filter: blur(1px)) { .bar { background: oklch(0.98 0.005 255); } }
+:root[data-theme="dark"] .bar { background: oklch(0.2 0.006 255 / 0.7); box-shadow: 0 1px 0 oklch(1 0 0 / 0.08); }
+```
+
+- Blur 16-24 px, tint alpha 0.6-0.8, saturate 1.4-1.8 so colour behind stays lively.
+- Text on a material passes 4.5:1 against the worst content that can scroll beneath it, so test with a busy image behind.
+- At most one material layer in view; stacked glass turns to mud. Skip `backdrop-filter` on large animated areas (it is costly).
+- **Bad** every card translucent over a gradient. **Good** a solid page and cards, one translucent top bar.
+
 ## Elevation
 
 Borders are structure; shadows are height. Choose one per surface.
@@ -139,7 +189,9 @@ The ring is part of the surface language: same width, colour and offset everywhe
 
 ## Checks
 
-- [ ] Every nested pair of rounded surfaces checked with the formula.
+- [ ] Every nested pair of rounded surfaces checked with the formula (`craft/concentric` clean).
+- [ ] Surfaces over 12px radius use continuous corners where supported.
+- [ ] Translucent material only on chrome, one layer, with a solid fallback.
 - [ ] Every raised surface uses one level of the scale; no border + shadow + tint stacking.
 - [ ] All shadows fall downward; no coloured glows.
 - [ ] Dark mode screenshots: elevation readable by surface lightness, rings visible, no black shadows doing nothing.

@@ -144,11 +144,13 @@ Pointer capture, multi-touch guard, velocity-based dismissal (about 0.11 px/ms a
 - `drip_guide interaction/overlays` — tooltip, popover, menu, dialog, sheet and toast behaviour.
 - `drip_guide interaction/forms` — forms that feel good, from labels to submit.
 - `drip_guide interaction/gestures` — drag, swipe, sliders and sheets.
+- `drip_guide interaction/fluid-interfaces` — springs, velocity handoff, momentum, rubber-banding, materials, reduced motion and transparency.
 
 Related: `drip_guide motion`, `drip_guide polish`, `drip_guide a11y`, `drip_guide mobile`.
 
 ## Sources
 
+- Emil Kowalski, *apple-design* (MIT; `reference/LICENSE-emil-skills`): the fluid-interfaces reference.
 - Emil Kowalski, *emil-design-eng* (MIT): press scale, tooltip skip-delay, popover origin, drag velocity, damping, pointer capture, multi-touch guard, keyboard actions without animation.
 - *Make Interfaces Feel Better* (MIT): hit areas via pseudo-elements, icon states via `currentColor`, motion restraint.
 - Impeccable (Apache-2.0), *harden* and *polish*: the full state set, interrupted gestures, error and permission states, double-submit.
