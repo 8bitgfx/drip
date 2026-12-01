@@ -32,6 +32,12 @@ export const examplesDir = path.join(contentDir, "examples");
 export const kitDir = path.join(contentDir, "kit");
 export const filmViewerDir = path.join(contentDir, "film-viewer");
 
+/** How long a task stays "live" without being touched (config.taskTtlMs overrides): hooks ignore older ones. */
+export const DEFAULT_TASK_TTL_MS = 6 * 3600e3;
+
+/** The names of Drip's MCP tools as a host shows them: standalone server (mcp__drip__x) or inside the plugin (mcp__plugin_drip_drip__x). */
+export const DRIP_TOOL_RE = /^mcp__(plugin_)?drip(_drip)?__/;
+
 /** The installed Drip version, from the plugin manifest ("" when it can't be read). */
 export function pluginVersion() {
   try {
@@ -72,7 +78,8 @@ export function findProjectRoot(start = process.cwd()) {
 
 function baseProjectDir(cwd) {
   if (cwd) return cwd;
-  for (const v of HOST_PROJECT_VARS) if (process.env[v]) return process.env[v];
+  // A value still holding "${...}" was never expanded by the host (plugin env): not a folder, skip it.
+  for (const v of HOST_PROJECT_VARS) if (process.env[v] && !/\$\{/.test(process.env[v])) return process.env[v];
   return findProjectRoot(process.cwd());
 }
 
@@ -120,17 +127,85 @@ export function setWorkspace(from, dir) {
   }
   if (entry.dir || entry.sessions) map[key] = entry;
   else delete map[key];
+  // Expired redirects go on every write.
+  for (const [k, e] of Object.entries(map)) {
+    if (e.sessions) for (const [sid, v] of Object.entries(e.sessions)) if (!freshRedirect(v)) delete e.sessions[sid];
+    if (e.sessions && !Object.keys(e.sessions).length) delete e.sessions;
+    if (e.dir && !freshRedirect(e)) {
+      delete e.dir;
+      delete e.at;
+    }
+    if (!e.dir && !e.sessions) delete map[k];
+  }
   fs.mkdirSync(path.dirname(wsFile()), { recursive: true });
   fs.writeFileSync(wsFile(), JSON.stringify(map, null, 2));
   wsCache = { at: Date.now(), map };
 }
 
+// A redirect that nobody renewed within the task TTL is dead: its session ended without drip_end.
+const freshRedirect = (v) => !!v?.dir && Date.now() - Date.parse(v.at || 0) < DEFAULT_TASK_TTL_MS;
+
 /** The folder this one's Drip work is redirected to, or null. */
 export function workspaceFor(from) {
   const w = workspaces()[norm(from)];
   if (!w) return null;
-  const d = wsSession ? w.sessions?.[wsSession]?.dir : w.dir;
-  return d && fs.existsSync(d) ? d : null;
+  const v = wsSession ? w.sessions?.[wsSession] : w;
+  return freshRedirect(v) && fs.existsSync(v.dir) ? v.dir : null;
+}
+
+/** The server's heartbeat: keep this session's redirect from expiring while the session lives. */
+export function renewWorkspace(from) {
+  try {
+    const map = { ...workspaces() };
+    const entry = map[norm(from)];
+    const v = wsSession ? entry?.sessions?.[wsSession] : entry;
+    if (!freshRedirect(v)) return;
+    v.at = new Date().toISOString();
+    fs.writeFileSync(wsFile(), JSON.stringify(map, null, 2));
+    wsCache = { at: Date.now(), map };
+  } catch {
+    /* a heartbeat never fails the server */
+  }
+}
+
+// ---- per-session record: which folder a session's task lives in (~/.drip/sessions/<session id>.json) ----
+// drip_start writes it, so the hooks of that session work in the folder the server works in, however each finds its own
+// project; drip_end and the task TTL remove it.
+const sessionsDir = () => path.join(process.env.DRIP_HOME || homeDripDir, "sessions");
+const sessionFile = (sid) => path.join(sessionsDir(), `${String(sid).replace(/[^\w.-]/g, "_")}.json`);
+
+export function writeSessionFile(sid, rec) {
+  if (!sid) return;
+  try {
+    fs.mkdirSync(sessionsDir(), { recursive: true });
+    fs.writeFileSync(sessionFile(sid), JSON.stringify({ ...rec, at: Date.now() }));
+  } catch {
+    /* read-only home: the hooks fall back to CLAUDE_PROJECT_DIR */
+  }
+}
+
+export function deleteSessionFile(sid) {
+  if (!sid) return;
+  try {
+    fs.rmSync(sessionFile(sid), { force: true });
+  } catch {
+    /* gone */
+  }
+}
+
+/** { project, taskId, at } of a session, or null (none, or older than the TTL: removed). */
+export function readSessionFile(sid) {
+  if (!sid) return null;
+  try {
+    const rec = JSON.parse(fs.readFileSync(sessionFile(sid), "utf8"));
+    if (Date.now() - Number(rec.at || 0) > DEFAULT_TASK_TTL_MS) {
+      deleteSessionFile(sid);
+      return null;
+    }
+    return rec;
+  } catch {
+    return null;
+  }
 }
 
 /** The folder Drip works in: the session's project, or where a drip_start({ project }) sent it. */

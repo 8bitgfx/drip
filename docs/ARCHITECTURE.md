@@ -80,20 +80,39 @@ drip/
    required guides and which were read, references studied, the board and chosen direction, UI writes, fit-check
    results. The server (one per Claude session) remembers its task and its `CLAUDE_CODE_SESSION_ID`; hooks get
    `session_id` from Claude Code; `hooks/bind.mjs` binds a session to the task its `drip_start` created. A session
-   never sees, gates on, records into or closes another live session's task; a task whose session is gone is
-   picked up by the next one.
+   sees, gates on, records into and closes only the task it started or bound: nothing is adopted (an ownerless task,
+   or one a session left behind, belongs to nobody until `drip_status({ resume })`; the CLI names its task with
+   `--task` or `DRIP_TASK`). `state.json` is written under a lock (`withLock`, 2 s, three jittered retries, then the
+   write is skipped: a hook never crashes). `drip_end({ abandon: true })` drops a task without checks,
+   `drip_status({ list: true })` lists every task in the folder and `drip_status({ discard })` removes an expired or
+   an own one.
+   **Liveness.** `touchedAt` (ms) is refreshed by every state write of the owning session and by the server's
+   heartbeat (every 5 min while it lives). A task is *live* for `config.taskTtlMs` (6 h) after it; hooks ignore
+   tasks that aren't live (SessionStart mentions an expired task in one line, only to its own session). Tasks
+   untouched for 7 days are pruned on every write. No pid check: Windows reuses pids.
+   **One folder.** `drip_start` writes `~/.drip/sessions/<session id>.json` (`{ project, taskId, at }`); hooks work in
+   that folder, else in `CLAUDE_PROJECT_DIR`, else in the project root found from the hook's `cwd`. The plugin passes
+   `DRIP_PROJECT_DIR=${CLAUDE_PROJECT_DIR}` to the server; the session record is the fallback when the host doesn't
+   expand it. The file goes at `drip_end` and when it outlives the TTL; `workspaces.json` redirects expire the same way.
 2. **Guides through a tool.** `drip_guide` returns a guide and records the read. Skill files hold only the
    first-screen rules; the depth lives behind the tool call, so "I read the skill" can be checked.
-0. **Opt-in.** With `gates.mode: "task"` (default) every hook is silent unless a Drip task is open
-   (`/drip:ui` → `drip_start` … `drip_end`). `"always"` makes the gate apply to every UI write.
+0. **Opt-in.** With `gates.mode: "task"` (default) every hook is silent unless this session has a live Drip task
+   (`/drip:ui` → `drip_start` … `drip_end`). `"always"` makes the gate apply to every UI write. A subagent that
+   isn't Drip's (`agent_type` set, not `drip:*`) is never gated and records nothing.
 3. **Gates in hooks.** `hooks/pre-write.mjs` runs before Write/Edit. For UI files it computes what is missing
-   (`missingBeforeUi` in `core/state.mjs`) and denies with the exact next call. Logic-only edits pass.
+   (`missingBeforeUi` in `core/state.mjs`) and denies with the exact next call. Logic-only files and edits pass
+   (a file counts as visual only with two different signals: classes, styles, colours, tokens; `#123` is an issue,
+   not a colour). `pre-shell.mjs` denies a shell write to UI only while something is missing.
 4. **Recording + lint.** `hooks/post-write.mjs` records UI writes and lints the file (rules in `content/data/slop.json`),
-   feeding problems back to Claude immediately.
+   feeding problems back to Claude immediately. For the film it writes what changed (`changes`, `hints` from the
+   changed lines only); `prompt.mjs` writes a `round` event for each user prompt.
 5. **No finishing without looking.** `hooks/stop.mjs` blocks the end of a turn when UI changed after the last
-   fit check (max 3 blocks in a row, then it lets go).
-6. **Nudges.** `hooks/prompt.mjs` and `hooks/session-start.mjs` add one line of context so Claude calls
-   `drip_start` without being told.
+   fit check: at most twice per turn (counted per prompt, never reset within it), never in a continuation it caused
+   (`stop_hook_active`), only for the session that owns a live task. It folds in UI edits no hook saw, but only in the
+   folders the task snapshotted at `drip_start`, files changed since it began, within 800 files and 300 ms.
+6. **Nudges.** `hooks/prompt.mjs` sends the checklist while the task was worked on in the last 30 minutes, else one
+   line, once. A rework request ("redo the pricing page") needs a rework word and a design word from the user's own words.
+   `session-start.mjs` adds no checklist. Hooks warn once per session when their version differs from the server's.
 
 Hooks import the dependency-free parts of `mcp/src/core` directly (`paths`, `config`, `state`, `evidence`, `skills`, `film`, `jsonstore`, `util`, and `modules/fitcheck/lint.mjs`), so the server and hooks share one source of truth. Keep those files on Node built-ins only.
 

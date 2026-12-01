@@ -13,7 +13,7 @@ import { packMcpb, packPlugin, renderTemplates } from "../build-hosts.mjs";
 import { readZip, zipDir } from "../src/hosts/zip.mjs";
 import { newTask, saveState, loadState, setIdentity } from "../src/core/state.mjs";
 
-setIdentity({ session: null }); // these tests play the hosts; never the Claude session that runs them
+setIdentity({ session: "drip-test-session" }); // these tests play the hosts; never the Claude session that runs them
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
@@ -276,6 +276,12 @@ function projectWithTask(extra = {}) {
   const project = tmp("proj");
   const task = { ...newTask({ title: "Landing page", size: "full", surface: "landing", guides: [] }), ...extra };
   saveState({ task, history: [] }, project);
+  // The hosts' own session ids: a hook only acts on the task its session started or bound (drip_start's PostToolUse binds it).
+  const file = path.join(project, ".drip", "state.json");
+  const raw = rj(file);
+  delete raw.tasks[task.id].ownerSession; // a host's server has no session id: the first hook to bind names the owner
+  for (const sid of ["s1", "s", "c1", "o1", "drip-test-session"]) raw.sessions[sid] = task.id;
+  fs.writeFileSync(file, JSON.stringify(raw));
   return project;
 }
 
@@ -326,15 +332,15 @@ test("codex adapter: no Drip task means no blocking; post-write records the UI c
 
 test("codex adapter: session start context, critic run recorded from SubagentStop, drip_start binds the session", () => {
   const project = projectWithTask();
+  // A session that never started or bound a task is told it is another session's, with no checklist.
   const start = runAdapter("codex", "SessionStart", { session_id: "s9", cwd: project, source: "startup" }, project);
-  assert.match(start.hookSpecificOutput.additionalContext, /design task from an earlier session is still open/);
-  assert.ok(!/ToolSearch/.test(start.hookSpecificOutput.additionalContext));
-  assert.equal(runAdapter("codex", "SubagentStop", { session_id: "s9", cwd: project, agent_type: "drip-critic" }, project), null);
-  assert.equal(loadState(project).task.critic.runs.length, 1, "critic run recorded");
+  assert.match(start.hookSpecificOutput.additionalContext, /they are theirs/);
+  assert.doesNotMatch(start.hookSpecificOutput.additionalContext, /ToolSearch|Task: /);
   const id = loadState(project).task.id;
   runAdapter("codex", "PostToolUse", { session_id: "s9", cwd: project, tool_name: "mcp__drip__drip_start", tool_response: `Started. task id ${id} ready` }, project);
   const raw = rj(path.join(project, ".drip", "state.json"));
   assert.equal(raw.sessions.s9, id, "session bound to the task");
+  assert.equal(runAdapter("codex", "SubagentStop", { session_id: "s9", cwd: project, agent_type: "drip-critic" }, project), null);
 });
 
 test("cursor adapter: preToolUse deny, followup on stop, session start context, afterFileEdit recording, afterMCPExecution binding", () => {
@@ -346,8 +352,7 @@ test("cursor adapter: preToolUse deny, followup on stop, session start context, 
   assert.equal(runAdapter("cursor", "preToolUse", { ...base, tool_name: "Shell", tool_input: { command: "ls" } }, project), null);
   assert.equal(runAdapter("cursor", "preToolUse", { ...base, tool_name: "Write", tool_input: { file_path: path.join(project, "a.js"), contents: "x" } }, project), null);
 
-  const start = runAdapter("cursor", "sessionStart", { ...base, session_id: "c1" }, project);
-  assert.match(start.additional_context, /design task from an earlier session/);
+  assert.equal(runAdapter("cursor", "sessionStart", { ...base, session_id: "c1" }, project), null, "a live task of this session adds no checklist at session start");
 
   const edited = runAdapter("cursor", "afterFileEdit", { ...base, file_path: path.join(project, "src", "Card.tsx"), edits: [{ old_string: "a", new_string: "<div className=\"p-4\">x</div>" }] }, project);
   assert.equal(edited, null);

@@ -1,43 +1,52 @@
 // Stop: Claude may not end its turn after changing UI until a fit check was recorded
 // (full loop: fitcheck_shot + fitcheck_done; quick loop: fitcheck_done or at least fitcheck_lint).
-// Gives up after 3 blocks in a row so a session can never get stuck.
+// It blocks at most twice per turn and never in a continuation the hook itself caused (stop_hook_active), and only for
+// the session that owns a live task.
 import { agentsRunning, allow, evidenceStale, loadConfig, loadState, needsFitcheck, out, readInput, reconcileWorkspace, run, updateState, hookDir } from "./lib.mjs";
 import { lastAssistantText, waitingOnUser } from "./transcript.mjs";
 
-const MAX_BLOCKS = 3;
+const MAX_BLOCKS = 2; // per turn (a turn is what one user prompt started)
 
 run(async () => {
   const input = await readInput();
+  if (input.stop_hook_active) return allow(); // this Stop is the answer to our own block: never block twice in a row
   const dir = hookDir(input);
   const config = loadConfig(dir);
-  // UI files changed without any hook seeing it (a shell edit, another tool) are folded in as UI writes first.
-  const unseen = loadState(dir).task && config.gates.enforce ? reconcileWorkspace(dir) : [];
+  const first = loadState(dir).task; // live only
+  if (!first || (first.ownerSession && input.session_id && first.ownerSession !== input.session_id)) return allow();
+  // UI files changed without any hook seeing it (a shell edit, another tool) are folded in as UI writes first, within the
+  // task's own folders and a small time budget.
+  const unseen = config.gates.enforce ? reconcileWorkspace(dir, { quick: true }) : [];
   const { task } = loadState(dir);
-  if (!task || !needsFitcheck(task, config)) {
-    if (task?.stopBlocks) updateState((st) => st.task && (st.task.stopBlocks = 0), dir);
-    return allow();
-  }
+  if (!task || !needsFitcheck(task, config)) return allow();
   // The critic (or any subagent) is still running in the background: the agent is waiting for it, not skipping the check.
   // Don't block and don't count it; the Stop after it finishes is judged as usual (a subagent that never reports expires after 10 minutes).
   if (agentsRunning(task).length) return allow();
   // The agent asked the user something (a plan to approve, a direction to pick): the turn ends so they can answer.
   // Re-prompting it only makes it repeat "still waiting" (the user saw that three times in a row on a film plan).
-  if (waitingOnUser(lastAssistantText(input))) {
-    if (task.stopBlocks) updateState((st) => st.task && (st.task.stopBlocks = 0), dir);
-    return allow();
-  }
-  const blocks = task.stopBlocks || 0;
+  if (waitingOnUser(lastAssistantText(input))) return allow();
+  const turn = task.turnAt || 0;
+  const blocks = task.stopTurn === turn ? task.stopBlocks || 0 : 0; // a new prompt starts a new count; within a turn it never resets
   if (blocks >= MAX_BLOCKS) {
-    // Never stuck, never silent: the turn may end, but the user is told, in Drip's words, what wasn't checked.
-    const why = task.mode === "motion" ? "the latest version of the film wasn't looked at (no clean motion_frames sweep and motion_trace speed curve of it, or a critic REVISE the user hasn't ruled on)" : needsFitcheck(task, config) ? "the latest UI changes weren't checked (no fit check of this version, or a critic REVISE the user hasn't ruled on)" : "the checks weren't finished";
+    // The turn may end, but the user is told once, in Drip's words, what wasn't checked.
+    if (task.endedUncheckedTurn === turn) return allow();
+    const why = task.mode === "motion" ? "the latest version of the film wasn't looked at (no clean motion_frames sweep and motion_trace speed curve of it, or a critic REVISE the user hasn't ruled on)" : "the latest UI changes weren't checked (no fit check of this version, or a critic REVISE the user hasn't ruled on)";
     updateState((st) => {
       if (!st.task) return;
-      st.task.stopBlocks = 0;
+      st.task.endedUncheckedTurn = turn;
       st.task.endedUnchecked = [...(st.task.endedUnchecked || []), { at: new Date().toISOString(), why }].slice(-10);
     }, dir);
     return out({ systemMessage: `[Drip] This turn ended unchecked: ${why}. Don't take this version as reviewed; ask Claude to finish the check, or say you accept it as it is.` });
   }
-  updateState((st) => st.task && (st.task.stopBlocks = blocks + 1), dir);
+  const counted = updateState(
+    (st) => {
+      if (!st.task) return;
+      st.task.stopTurn = turn;
+      st.task.stopBlocks = blocks + 1;
+    },
+    dir,
+  );
+  if (counted.skipped) return allow(); // the count couldn't be saved: a block nobody counts could repeat for ever
   const files = [...new Set(task.uiWrites.map((w) => w.file))].slice(-8).join(", ");
   const fcDone = task.fitcheck?.doneAt && task.fitcheck.doneAt >= task.lastUiWriteAt;
   const critic = (task.critic?.records || []).filter((r) => r.kind === "build").at(-1);

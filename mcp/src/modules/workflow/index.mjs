@@ -2,7 +2,7 @@
 // These are what make Drip enforce the designer loop instead of hoping Claude reads a skill.
 import { z } from "zod";
 import { listGuides, normalizeTopic, readGuide, subTopics } from "../../core/guides.mjs";
-import { checklist, evidenceStale, lastCritique, loadState, missingBeforeUi, needsFitcheck, newTask, orphanTasks, otherTasks, reconcileWorkspace, resumeOrphan, updateState } from "../../core/state.mjs";
+import { checklist, discardTask, evidenceStale, lastCritique, listTasks, liveTask, loadState, missingBeforeUi, needsFitcheck, newTask, orphanTasks, otherTasks, reconcileWorkspace, resumeOrphan, touchTask, updateState } from "../../core/state.mjs";
 import { takeSnapshot } from "../../core/evidence.mjs";
 import { graphOf, indexProject } from "../../core/indexer/index.mjs";
 import { subjectWords } from "../inspire/contract.mjs";
@@ -560,10 +560,20 @@ export function register(server, ctx) {
     "drip_status",
     {
       title: "What is done and what is next",
-      description: "Shows the active task's checklist (guides read, references studied, board, direction, system, fit check) and the exact next call. Use it whenever you are unsure what to do next, or when a hook blocked you.",
-      inputSchema: { resume: z.union([z.boolean(), z.string()]).optional().describe("Continue a task an earlier session left open (true, or its id), when the user wants to carry on with it. Never needed for this session's own task.") },
+      description: "Shows the active task's checklist (guides read, references studied, board, direction, system, fit check) and the exact next call. Use it whenever you are unsure what to do next, or when a hook blocked you. list: true shows every task in this folder (age, owner, live or expired); discard: <id> removes an expired task or your own.",
+      inputSchema: {
+        resume: z.union([z.boolean(), z.string()]).optional().describe("Continue a task an earlier session left open (true, or its id), when the user wants to carry on with it. Never needed for this session's own task."),
+        list: z.boolean().optional().describe("List every Drip task in this folder with its age, owner and whether it is still live."),
+        discard: z.string().optional().describe("Remove the task with this id: only an expired task, or one this session owns."),
+      },
     },
-    async ({ resume } = {}) => {
+    async ({ resume, list, discard } = {}) => {
+      if (discard) return text(discardTask(discard).why);
+      if (list) {
+        const all = listTasks();
+        const age = (ms) => (ms < 3600e3 ? `${Math.max(1, Math.round(ms / 60e3))} min` : ms < 48 * 3600e3 ? `${Math.round(ms / 3600e3)} h` : `${Math.round(ms / 864e5)} days`);
+        return text(all.length ? all.map((t) => `${t.id}  "${t.title}"  (${t.mode})  last touched ${age(t.ageMs)} ago  owner ${t.owner ? String(t.owner).slice(0, 8) : "none"}  ${t.mine ? "THIS SESSION'S  " : ""}${t.live ? "live" : "expired"}`).join("\n") : "No Drip tasks in this folder.");
+      }
       if (resume && !loadState().task && !resumeOrphan(typeof resume === "string" ? resume : null)) {
         const left = orphanTasks();
         return text(left.length ? `Say which task to continue: ${left.map((t) => `drip_status({ resume: "${t.id}" }) for "${t.title}"`).join("; ")}.` : "No task from an earlier session is open here.", true);
@@ -574,6 +584,8 @@ export function register(server, ctx) {
         return text(`No Drip task is active in this session. Call drip_start with what you are designing.${left.length ? ` An earlier session left ${left.length === 1 ? `"${left[0].title}"` : `${left.length} tasks`} open: continue it only if the user asks (drip_status({ resume: true })).` : ""}`);
       }
       const config = ctx.config();
+      // This session's own task, back after a long pause: asking for it is the continuation.
+      if (!liveTask(task, config)) touchTask(undefined, { revive: true });
       const unseen = reconcileWorkspace();
       const cur = loadState().task;
       const ctxLine = cur.memory || hasMemory() ? `\n\nProject context: ${projectContext({ task: cur, maxChars: 600 }).text.split("\n").join(" | ")}` : "";
@@ -642,10 +654,25 @@ export function register(server, ctx) {
         "Close the active task once the work is done and fit-checked. Starts a clean slate for the next design task. " +
         "It first checks the workspace: UI files changed without Drip seeing it (a shell edit, a host without write hooks) count as changes, and a fit check or critic verdict that reviewed an earlier version is stale; " +
         "either blocks the close until it is reviewed again, unless the user accepts the open points (acceptOpen, their words). Closing a task never deletes its board or the project's memory; it refreshes the project skill.",
-      inputSchema: { summary: z.string().optional(), acceptOpen: z.string().optional().describe("The user's words accepting the open points (stale or missing checks), quoted. Never your own decision.") },
+      inputSchema: {
+        summary: z.string().optional(),
+        acceptOpen: z.string().optional().describe("The user's words accepting the open points (stale or missing checks), quoted. Never your own decision."),
+        abandon: z.boolean().optional().describe("Drop the task without any checks (a task that isn't going anywhere, or one left over): it goes to the history as abandoned. No film, no project-skill update."),
+        reason: z.string().optional().describe("Why the task is abandoned (kept in the history)."),
+      },
     },
-    async ({ summary, acceptOpen }) => {
+    async ({ summary, acceptOpen, abandon, reason }) => {
       const config = ctx.config();
+      if (abandon) {
+        const had = loadState().task;
+        updateState((s) => {
+          if (s.task) s.history.push({ ...s.task, endedAt: new Date().toISOString(), endedBy: "abandoned", ...(reason ? { abandonReason: reason } : {}), ...(summary ? { summary } : {}) });
+          s.task = null;
+          s.history = s.history.slice(-30);
+        });
+        if (workspaceFor(sessionDir())) setWorkspace(sessionDir(), null);
+        return text(had ? `Task "${had.title}" abandoned: no checks, no film. It is in the history as abandoned.` : "No Drip task is active in this session: nothing to abandon.");
+      }
       const unseen = reconcileWorkspace();
       const cur = loadState().task;
       // "Decide for me" is the user's standing acceptance: close with the open points listed rather than ask.

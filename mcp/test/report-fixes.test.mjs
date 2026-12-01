@@ -75,7 +75,7 @@ test("a task an ended session left open never takes over a new session; resuming
   const p = fs.mkdtempSync(path.join(os.tmpdir(), "drip-orphan-"));
   const t = newTask({ title: "Kiln film", size: "full", surface: "landing", guides: [] });
   t.ownerSession = "old-session";
-  t.ownerPid = 999999; // not running
+  t.touchedAt = Date.now() - 20 * 60e3; // quiet for longer than two heartbeats: its session is gone
   fs.mkdirSync(path.join(p, ".drip"), { recursive: true });
   fs.writeFileSync(path.join(p, ".drip", "state.json"), JSON.stringify({ version: 2, tasks: { [t.id]: t }, sessions: { "old-session": t.id }, history: [] }));
   try {
