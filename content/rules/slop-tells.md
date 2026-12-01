@@ -4,7 +4,7 @@ Look for these in code AND in screenshots. Each one is a reason to drop a fit-ch
 static ones are also checked by `fitcheck_lint` (data/slop.json).
 
 ## Colour
-1. Tailwind's default purple-to-pink or indigo-to-cyan, untouched. → Gradients, blobs and glows are welcome; take their colours from the direction, not the framework defaults.
+1. Tailwind's default purple-to-pink or indigo-to-cyan, untouched. → Take colours from the Book's palette story, not the framework defaults. Gradients and glows only when the Book allows them.
 2. Effects with nothing under them: an aurora, a glow or a blob and a headline, and no product, picture or content anywhere. → Keep the effect, put the real thing in front of it.
 3. Hand-drawn imitations of library effects (a CSS blob you guessed, a glow with hard edges, a shimmer that stutters). → Use the library piece: its timing and easing are tuned.
 4. Several accents competing (blue buttons, green badges, purple links). → One accent; semantic colours only for status.
@@ -23,7 +23,7 @@ static ones are also checked by `fitcheck_lint` (data/slop.json).
 
 ## Typography
 15. Inter/system font at one weight everywhere. → A pairing with contrast (display + text), 2-3 weights.
-16. Too many sizes (7+ on a page). → A scale of 4-5 sizes used consistently.
+16. More than 7 sizes on a page. → The 7 roles of `kit/base.css` (apps: 5), used consistently.
 17. Small uppercase tracked "eyebrow" labels over every section. → Rarely; let headings stand.
 18. Huge headline with tiny, low-contrast subtext. → Subtext ≥ 18px on marketing, ≥ 4.5:1.
 19. Proportional numbers in prices, tables and stats. → `font-variant-numeric: tabular-nums`.
@@ -53,7 +53,7 @@ static ones are also checked by `fitcheck_lint` (data/slop.json).
 
 ## Motion
 39. The same fade-up on every element. → Vary it: blur-in for headlines, staggered reveals for grids, scroll-linked motion for the product, live movement in the cells.
-40. `transition: all`, long durations (>400ms for UI), bouncy easing on everything. → Specific properties, 150-300ms, ease-out for entrances.
+40. `transition: all`, long durations (>300ms for UI), bouncy easing on everything. → Specific properties, 120-300ms, ease-out for entrances.
 41. A marquee of made-up logos or fake testimonials. → Marquees are great with real things in them (logos, outputs, quotes).
 42. Tilt and parallax that make product UI hard to read. → Use them on pictures, cards and outputs; keep text and controls steady.
 43. No reduced-motion handling. → `prefers-reduced-motion: reduce`.

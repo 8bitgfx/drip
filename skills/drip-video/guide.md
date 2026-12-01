@@ -19,11 +19,11 @@ DESIGN.md, IDENTITY.md: flat paint, no highlights, one accent) override every vi
 
 ## The procedure
 
-0. **Defaults.** The default is the launch film in `drip_guide video/house-style`: a beat grid, words that land one per
-   beat, real cards flying through depth, one click that changes the UI's state, the brand's motif drawn live and
-   becoming the logo. `drip_kit({ template: "motion" })` writes it as a working film you re-skin. Its section 1 is a
-   table of what a user rejected, in their words; read it before the storyboard. The brief or the project's
-   `IDENTITY.md` overrides it.
+0. **Films first.** Ask for 1-3 films the user loves (YouTube, Vimeo, X or a local file), or offer to recommend
+   (`motion_refs({ recommend: true })` returns six, each with the move to study). Study the ones they pick with
+   `motion_study`. Then write the Book (`drip_book`): its one or two motion verbs (cut, fold, stamp, pour, orbit)
+   come from what you saw in those films. The launch film (`drip_guide video/launch-film`) is one style among the
+   Muse's, never the default; `drip_kit({ template: "motion" })` writes it as a working film if the Book picks it.
 1. **Open the task.** `drip_start` with the request, mode `motion`. Read the project first (README, brand files,
    logo, tokens, existing screenshots, any recorded UI). Collect the real assets: logo, product screens, copy,
    brand fonts. Ask only what the project does not answer: audience, where it plays (site hero, X, Instagram,
@@ -33,7 +33,7 @@ DESIGN.md, IDENTITY.md: flat paint, no highlights, one accent) override every vi
    and WebSearch finds the closest real launches it lacks (the category leader's, the competitors'); `motion_study`
    plays YouTube, X and Vimeo posts. `motion_study` 1-3 films. Give each
    one a role: **moves** (how things enter, transform, connect), **look** (type, colour, composition), **story**
-   (structure, hook), **sound** (how audio lands). A moves reference is required before the storyboard.
+   (structure, hook), **sound** (how audio lands). A moves reference is required before the storyboard (at least one film the user chose or picked from the recommendations).
    `drip_guide video/research` has the ten study questions. Measured (cuts, shot length) is not inferred
    (easing, layers): say which is which.
 3. **Concept.** One sentence, a metaphor for what the product does for the viewer (`drip_guide video/direction`).
@@ -142,13 +142,12 @@ double the holds.
 15. **Never a dead frame, always something to look at, in the brand's own terms.** Every beat names what the eye
     follows and what moves it: the motif transforming, the real UI changing state, type in motion, a number
     rolling, the camera travelling through the product. Something new starts about every 0.8-1.5 s; one rest of
-    1-2 s after a peak. Light (a glow, a sweep) and depth (parallax, a plane) are tools for a brand that has them;
-    a flat-colour brand stays flat and gets its richness from choreography, layered flat shapes and camera moves,
-    never from highlights and gradients the brand forbids. The seekable visuals in `drip_kit({ template:
+    1-2 s after a peak. Light (a glow, a sweep, a blob) and depth (parallax, a plane) are allowed when the Book allows them;
+    a flat-colour Book stays flat and gets its richness from choreography, layered flat shapes and camera moves. The seekable visuals in `drip_kit({ template:
     "motion-visuals" })` are the starting point (`drip_guide video/visuals`). `motion_frames` flags mostly empty
     frames; `motion_trace` flags stretches where nothing new starts.
 16. **Brand rules beat these defaults.** When the brand's files say flat, no highlights, one accent or no 3D, that
-    wins over anything in `video/visuals` and the house style. Read them before the style frames and name them in
+    wins over anything in `video/visuals` and the launch-film style. Read them before the style frames and name them in
     the storyboard's look.
 17. **The product's UI meets Drip's UI bar.** Real screens or rebuilt ones with real content, one system, real
     states, readable at video size (22 px+ at 1080p), and UI feedback at real UI timings (100-300 ms) while the
@@ -202,13 +201,13 @@ rewrite the line. Details in `drip_guide video/direction`.
 | Generic stock music | Music chosen for the brand and audience, with accents on real beats |
 | Abrupt ending | Settle: the motif comes to rest, hold a second, end on the brand |
 | Template composition (centered title on a gradient) | Art-direct the frame: scale contrast, an unexpected crop, a grid |
-| Words blur in, glow, or sit on coloured highlight blocks | Words rise out of a mask, one colour; the emphasis is in the sentence, not a box |
+| Words sit on coloured highlight blocks, or blur in by reflex | Words rise out of a mask, one colour; the emphasis is in the sentence, not a box (blur and glow only when the Book allows them) |
 | Selection boxes snap around things that nothing selected; a lone handle floats | Frames and handles belong to the motif only; a selection is a state change in the UI |
 | A click that changes nothing, a cursor you can't see, the card jolts | A dark cursor with a white edge presses and the UI answers: a chip becomes selected, a badge appears |
 | Cards fly across the words | Cards fly outside the text band |
 | Holds of 3-4 s on one card ("a slideshow") | Something new on almost every beat; the world keeps turning |
 | The end card drifts or scales apart | The lockup lands and holds still |
-| Game, action or "strange/techno" music | Light, bright, steady electronic; the user picks by ear (`motion_music` listen) |
+| Game, action or "strange/techno" music by accident | Music chosen for the Book's feel; the user picks by ear (`motion_music` listen) |
 
 These are contextual tells, not bans. A fade is right when it is the idea. `drip_guide video/critic` has the full
 table and the 12-point checklist.
@@ -216,7 +215,7 @@ table and the 12-point checklist.
 ## Sound (direction, not generation)
 
 Sound is found, chosen and mixed, never composed or synthesised in code. **Find before you make**: music comes
-from licensed libraries or the user's files (`motion_music` search); generated music is a fallback only when the
+from licensed libraries or the user's files (`motion_music` search); generated music never, unless the
 user asks (`motion_music` generate, Eleven Music with a plan timed to the storyboard). Pick music first, and let the
 user choose it by ear (`motion_music` listen serves a page with a player per candidate); then `motion_music` analyse it: tempo, bars, sections, builds and drops. Scene changes go on bar
 lines, the big transformation on the drop, rests in the quiet bars; `from` starts the track so its drop meets your
@@ -266,7 +265,7 @@ its source and licence in `sound/LICENCES.md`. See `drip_guide video/sound`.
 | `drip_guide video/research` | Studying reference films, the ten questions |
 | `drip_guide video/studios` | Studio studies: measured cuts and rests, techniques to take per studio |
 | `drip_guide video/components` | SnapCN video pieces by beat, the seek adapter, finding more pieces |
-| `drip_guide video/house-style` | The default look and pacing: transformation patterns, hooks, copy, rhythm, DEFAULTS |
+| `drip_guide video/launch-film` | One style: the launch film's transformation patterns, hooks, copy, rhythm |
 
 ## Sources
 

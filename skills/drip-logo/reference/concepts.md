@@ -89,7 +89,7 @@ Per direction on the sheet: the wordmark or lockup on light, the same on dark, a
 lockup and the icon as two adjacent concepts with the same number prefix ("3a lockup", "3b icon"). Black only for
 the first sheet: "colour triggers taste debates".
 
-## Scoring and cutting (before the critic)
+## Scoring and cutting (you do it, against the Book)
 
 Score each concept 1-5 on five axes, then cut:
 
@@ -103,15 +103,15 @@ Score each concept 1-5 on five axes, then cut:
 
 - Cut anything with a 1 or 2 on Idea or Small-size strength, whatever the total.
 - Cut duplicates: two concepts with the same idea in different styles keep only the better one.
-- Keep 8 for the sheet. The critic ranks those (`critic_prepare` kind `logo`).
-- **Build the top 3 that differ most.** If the critic's top 3 are two variations of one idea, build the best of
+- Keep 8 for the sheet, from at least two routes (`drip_guide logo`). You rank them against the Book: the swap test and the refuse list first. The critic runs once, later, on the 3 finalists.
+- **Build the top 3 that differ most.** If your top 3 are two variations of one idea, build the best of
   them plus the next distinct idea.
 - For every cut concept that scored well, write one line: what it tested, why it lost, what would bring it back.
   Never graft a loser's feature onto the winner.
 
 ## Showing concepts
 
-Show the user only after the critic ranked them, and only finalists, at equal fidelity (never a polished one
+Show the user only after the one critic pass on the finalists, and only finalists, at equal fidelity (never a polished one
 next to rough ones: polish decides instead of the idea). Format:
 ```
 Logo finalists (greyscale): <sheet>

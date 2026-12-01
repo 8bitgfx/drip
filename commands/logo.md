@@ -5,4 +5,4 @@ model: opus
 ---
 Logo request: $ARGUMENTS
 
-Load the `drip` skill and follow it: `drip_start` with this request and mode "logo", then its guides and first calls (`drip_guide logo`). Concepts first (`logo_sheet`), every finalist through `logo_test`, the critic once on the finalists.
+Load the `drip` skill and follow it: `drip_start` with this request and mode "logo", then its guides and first calls (`drip_guide logo`). The Book first (`drip_book`: Muse, idea, Signature, refuse list), then concepts from at least two routes (`logo_sheet`), every finalist through `logo_test`, the critic once on the finalists.

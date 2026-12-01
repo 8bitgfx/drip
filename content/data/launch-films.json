@@ -1,6 +1,6 @@
 {
-  "about": "Official launch and brand films of AI, SaaS, developer-tool and tech brands, posted by the brands (YouTube, X). Each was checked to play with yt-dlp and looked at by poster. study: moves = made with motion design (study the craft); story = mostly people on camera (study how the product is revealed, not the moves). Add films only after checking they play and who posted them.",
-  "checked": "2026-11-26",
+  "about": "Official launch and brand films of AI, SaaS, developer-tool and tech brands, posted by the brands (YouTube, X). Each was checked to play with yt-dlp and looked at by poster. study: moves = made with motion design (study the craft); story = mostly people on camera (study how the product is revealed, not the moves). Add films only after checking they play and who posted them. Every film has `verbs` (the motion verbs it is built on: cut, fold, stamp, pour, orbit, morph, swap, zoom, type, reveal...); motion_refs recommend matches them to the Book's motion verbs. The added films (checked 2026-12-01) each played with yt-dlp --simulate (exit 0) and were posted by the brand or studio; their `why` lines are written from the film's title and description, so watch before you lean on one.",
+  "checked": "2026-12-01",
   "films": [
     {
       "brand": "Google DeepMind",
@@ -18,7 +18,11 @@
       "seconds": 117,
       "poster": "https://i.ytimg.com/vi_webp/98DcoXwGX6I/maxresdefault.webp",
       "study": "moves",
-      "about": "We’re releasing Gemini 3, our most intelligent model that helps you bring any idea to life. It’s the best model in the world for multimodal understanding and our most powerful agentic and vibe coding model yet — all built on a foundation of state-of-the-art reasoning."
+      "about": "We’re releasing Gemini 3, our most intelligent model that helps you bring any idea to life. It’s the best model in the world for multimodal understanding and our most powerful agentic and vibe coding model yet — all built on a foundation of state-of-the-art reasoning.",
+      "verbs": [
+        "morph",
+        "cut"
+      ]
     },
     {
       "brand": "Cursor",
@@ -37,7 +41,11 @@
       "seconds": 64,
       "poster": "https://i.ytimg.com/vi_webp/An8IM-kPyms/maxresdefault.webp",
       "study": "moves",
-      "about": "Introducing Cursor 2.0. Our first coding model and the best way to code with agents."
+      "about": "Introducing Cursor 2.0. Our first coding model and the best way to code with agents.",
+      "verbs": [
+        "swap",
+        "zoom"
+      ]
     },
     {
       "brand": "Google DeepMind",
@@ -55,7 +63,11 @@
       "seconds": 110,
       "poster": "https://i.ytimg.com/vi_webp/3NxT1kxL1nY/maxresdefault.webp",
       "study": "moves",
-      "about": "Veo 3, Google's cutting-edge AI video generation model, is now available in paid preview via the Gemini API. First seen at Google I/O 2025, Veo 3 generates video with synchronized audio from a single prompt."
+      "about": "Veo 3, Google's cutting-edge AI video generation model, is now available in paid preview via the Gemini API. First seen at Google I/O 2025, Veo 3 generates video with synchronized audio from a single prompt.",
+      "verbs": [
+        "cut",
+        "type"
+      ]
     },
     {
       "brand": "Linear",
@@ -75,7 +87,11 @@
       "seconds": 30,
       "poster": "https://i.ytimg.com/vi_webp/6dIwFoQ0eVg/maxresdefault.webp",
       "study": "moves",
-      "about": "Plan and track your software releases directly from Linear. Linear Releases integrates with your CI/CD tools to precisely track the deployment environment, version, and status of every issue, giving team members and agents your full deployment context."
+      "about": "Plan and track your software releases directly from Linear. Linear Releases integrates with your CI/CD tools to precisely track the deployment environment, version, and status of every issue, giving team members and agents your full deployment context.",
+      "verbs": [
+        "zoom",
+        "slide"
+      ]
     },
     {
       "brand": "Linear",
@@ -94,7 +110,11 @@
       "seconds": 254,
       "poster": "https://i.ytimg.com/vi_webp/FlDVDvzCmn0/maxresdefault.webp",
       "study": "moves",
-      "about": "With Initiatives, you can align projects with larger, strategic product efforts and monitor their progress at scale. Linear's Head of Product, Nan, walks you through the feature and how your organization can use it to plan and execute on their most important streams of work."
+      "about": "With Initiatives, you can align projects with larger, strategic product efforts and monitor their progress at scale. Linear's Head of Product, Nan, walks you through the feature and how your organization can use it to plan and execute on their most important streams of work.",
+      "verbs": [
+        "swap",
+        "slide"
+      ]
     },
     {
       "brand": "Vercel",
@@ -114,7 +134,11 @@
       "seconds": 48,
       "poster": "https://i.ytimg.com/vi/By9wCB9IZp0/maxresdefault.jpg",
       "study": "moves",
-      "about": "v0 is a generative user interface system by Vercel powered by AI. It generates copy-and-paste friendly React code based on shadcn/ui and Tailwind CSS that people can use in their projects."
+      "about": "v0 is a generative user interface system by Vercel powered by AI. It generates copy-and-paste friendly React code based on shadcn/ui and Tailwind CSS that people can use in their projects.",
+      "verbs": [
+        "reveal",
+        "type"
+      ]
     },
     {
       "brand": "Notion",
@@ -134,7 +158,11 @@
       "seconds": 29,
       "poster": "https://i.ytimg.com/vi_webp/a12S4ap6bgw/maxresdefault.webp",
       "study": "moves",
-      "about": "Bring your best ideas, boldest resolutions, and now a custom self-portrait to life in Notion, the workspace shaped by you. Create & share your portrait →"
+      "about": "Bring your best ideas, boldest resolutions, and now a custom self-portrait to life in Notion, the workspace shaped by you. Create & share your portrait →",
+      "verbs": [
+        "draw",
+        "slide"
+      ]
     },
     {
       "brand": "Notion",
@@ -153,7 +181,11 @@
       "seconds": 30,
       "poster": "https://i.ytimg.com/vi_webp/RqC_B-IbVzk/maxresdefault.webp",
       "study": "moves",
-      "about": "AIを搭載したNotionワークスペースで、アイデアを行動に移しましょう。 今すぐ始めよう："
+      "about": "AIを搭載したNotionワークスペースで、アイデアを行動に移しましょう。 今すぐ始めよう：",
+      "verbs": [
+        "draw",
+        "wipe"
+      ]
     },
     {
       "brand": "Notion",
@@ -173,7 +205,11 @@
       "seconds": 90,
       "poster": "https://i.ytimg.com/vi_webp/R1cF4T4lgI4/maxresdefault.webp",
       "study": "moves",
-      "about": "You assign the tasks. Your Agents do the work. The new Notion Agent handles manual work, like a teammate built right into Notion. Share your goals and watch your Agent work. What used to take days now takes minutes."
+      "about": "You assign the tasks. Your Agents do the work. The new Notion Agent handles manual work, like a teammate built right into Notion. Share your goals and watch your Agent work. What used to take days now takes minutes.",
+      "verbs": [
+        "morph",
+        "swap"
+      ]
     },
     {
       "brand": "Raycast",
@@ -193,7 +229,11 @@
       "seconds": 39,
       "poster": "https://i.ytimg.com/vi_webp/Mi173xGb0ZA/maxresdefault.webp",
       "study": "moves",
-      "about": "It's our biggest update yet, and we think you'll love it."
+      "about": "It's our biggest update yet, and we think you'll love it.",
+      "verbs": [
+        "type",
+        "flip"
+      ]
     },
     {
       "brand": "Raycast",
@@ -212,7 +252,11 @@
       "seconds": 161,
       "poster": "https://i.ytimg.com/vi/uJ70iGerYzE/maxresdefault.jpg",
       "study": "moves",
-      "about": ""
+      "about": "",
+      "verbs": [
+        "reveal",
+        "swap"
+      ]
     },
     {
       "brand": "Runway",
@@ -230,7 +274,11 @@
       "seconds": 142,
       "poster": "https://i.ytimg.com/vi_webp/nByslCkykj8/maxresdefault.webp",
       "study": "moves",
-      "about": "Gen-3 Alpha Text to Video is now available to everyone. A new frontier for high-fidelity, fast and controllable video generation."
+      "about": "Gen-3 Alpha Text to Video is now available to everyone. A new frontier for high-fidelity, fast and controllable video generation.",
+      "verbs": [
+        "cut",
+        "reveal"
+      ]
     },
     {
       "brand": "ElevenLabs",
@@ -248,7 +296,11 @@
       "seconds": 106,
       "poster": "https://pbs.twimg.com/amplify_video_thumb/2019040324606107648/img/mJJLGMInGYSOE2tg.jpg?name=orig",
       "study": "moves",
-      "about": "We raised $500M at an $11B valuation to transform how people interact with technology."
+      "about": "We raised $500M at an $11B valuation to transform how people interact with technology.",
+      "verbs": [
+        "type",
+        "pulse"
+      ]
     },
     {
       "brand": "Cognition",
@@ -267,7 +319,11 @@
       "seconds": 109,
       "poster": "https://pbs.twimg.com/ext_tw_video_thumb/1767545515930009601/pu/img/mjItmVhDLslkPZOp.jpg?name=orig",
       "study": "moves",
-      "about": "Today we're excited to introduce Devin, the first AI software engineer. Devin is the new state-of-the-art on the SWE-Bench coding benchmark, has successfully passed practical engineering interviews from leading AI companies, and has even completed real jobs on Upwork. Devin is"
+      "about": "Today we're excited to introduce Devin, the first AI software engineer. Devin is the new state-of-the-art on the SWE-Bench coding benchmark, has successfully passed practical engineering interviews from leading AI companies, and has even completed real jobs on Upwork. Devin is",
+      "verbs": [
+        "swap",
+        "cut"
+      ]
     },
     {
       "brand": "Lovable",
@@ -286,7 +342,11 @@
       "seconds": 80,
       "poster": "https://i.ytimg.com/vi/xDwR1_vrIg8/maxresdefault.jpg",
       "study": "moves",
-      "about": "Lovable lets build you apps and websites by chatting with AI. Today, we're making Lovable smarter with a chat mode agent, adding multiplayer so you can collaborate with your team, and making your projects more secure with security scanning."
+      "about": "Lovable lets build you apps and websites by chatting with AI. Today, we're making Lovable smarter with a chat mode agent, adding multiplayer so you can collaborate with your team, and making your projects more secure with security scanning.",
+      "verbs": [
+        "swap",
+        "zoom"
+      ]
     },
     {
       "brand": "Replit",
@@ -304,7 +364,11 @@
       "seconds": 139,
       "poster": "https://i.ytimg.com/vi_webp/nr6qrQTv7QI/maxresdefault.webp",
       "study": "moves",
-      "about": "Introducing Agent 3, our most autonomous Agent yet 🔥 Tests & fixes the App it builds automatically using a browser- checking buttons, forms, links and APIs. Runs up to 200 mins autonomously as it is building, testing and fixing your app- eliminating the need for manual oversight."
+      "about": "Introducing Agent 3, our most autonomous Agent yet 🔥 Tests & fixes the App it builds automatically using a browser- checking buttons, forms, links and APIs. Runs up to 200 mins autonomously as it is building, testing and fixing your app- eliminating the need for manual oversight.",
+      "verbs": [
+        "zoom",
+        "type"
+      ]
     },
     {
       "brand": "Ramp",
@@ -323,7 +387,11 @@
       "seconds": 158,
       "poster": "https://i.ytimg.com/vi_webp/yazRO0jRTag/maxresdefault.webp",
       "study": "moves",
-      "about": "Welcome to the product tour for Ramp, the first finance automation platform designed to save you time and money. In this video, we'll showcase how Ramp combines the power of expense management, procurement, accounting automation, corporate cards, and more in one simple, scalable spend management solution."
+      "about": "Welcome to the product tour for Ramp, the first finance automation platform designed to save you time and money. In this video, we'll showcase how Ramp combines the power of expense management, procurement, accounting automation, corporate cards, and more in one simple, scalable spend management solution.",
+      "verbs": [
+        "type",
+        "cut"
+      ]
     },
     {
       "brand": "Slack",
@@ -341,7 +409,11 @@
       "seconds": 70,
       "poster": "https://i.ytimg.com/vi/SQsA2oiD_xA/maxresdefault.jpg",
       "study": "moves",
-      "about": "Email had its time. There’s a new way to work—to get more done with less effort. Meet Slack."
+      "about": "Email had its time. There’s a new way to work—to get more done with less effort. Meet Slack.",
+      "verbs": [
+        "morph",
+        "flip"
+      ]
     },
     {
       "brand": "Rive",
@@ -359,7 +431,11 @@
       "seconds": 127,
       "poster": "https://i.ytimg.com/vi_webp/inNaaPYsRCU/maxresdefault.webp",
       "study": "moves",
-      "about": ""
+      "about": "",
+      "verbs": [
+        "morph",
+        "swap"
+      ]
     },
     {
       "brand": "Superhuman",
@@ -377,7 +453,11 @@
       "seconds": 97,
       "poster": "https://i.ytimg.com/vi/hyHvZ-mUpiU/maxresdefault.jpg",
       "study": "moves",
-      "about": "Superhuman is the fastest email experience ever made. Fly through your inbox twice as fast as before ⚡️"
+      "about": "Superhuman is the fastest email experience ever made. Fly through your inbox twice as fast as before ⚡️",
+      "verbs": [
+        "type",
+        "cut"
+      ]
     },
     {
       "brand": "Anthropic",
@@ -396,7 +476,11 @@
       "seconds": 183,
       "poster": "https://i.ytimg.com/vi_webp/vH2f7cjXjKI/maxresdefault.webp",
       "study": "story",
-      "about": "With the upgraded Claude 3.5 Sonnet, we’re introducing a new capability in beta: computer use. Developers can now direct Claude to use computers the way people do—by looking at a screen, moving a cursor, clicking, and typing text."
+      "about": "With the upgraded Claude 3.5 Sonnet, we’re introducing a new capability in beta: computer use. Developers can now direct Claude to use computers the way people do—by looking at a screen, moving a cursor, clicking, and typing text.",
+      "verbs": [
+        "cut",
+        "type"
+      ]
     },
     {
       "brand": "Anthropic",
@@ -416,7 +500,11 @@
       "seconds": 234,
       "poster": "https://i.ytimg.com/vi/AJpK3YTTKZ4/maxresdefault.jpg",
       "study": "story",
-      "about": "We're launching Claude Code, our agentic coding tool, in a limited research preview. Claude Code lets developers delegate substantial engineering tasks to Claude directly from their terminal. Claude Code has already become indispensable for our team."
+      "about": "We're launching Claude Code, our agentic coding tool, in a limited research preview. Claude Code lets developers delegate substantial engineering tasks to Claude directly from their terminal. Claude Code has already become indispensable for our team.",
+      "verbs": [
+        "type",
+        "cut"
+      ]
     },
     {
       "brand": "Google DeepMind",
@@ -435,7 +523,11 @@
       "seconds": 137,
       "poster": "https://i.ytimg.com/vi_webp/nXVvvRhiGjI/maxresdefault.webp",
       "study": "story",
-      "about": "Introducing Project Astra. We created a demo in which a tester interacts with a prototype of AI agents supported by our multimodal foundation model, Gemini. There are two continuous takes: one with the prototype running on a Google Pixel phone and another on a prototype glasses device."
+      "about": "Introducing Project Astra. We created a demo in which a tester interacts with a prototype of AI agents supported by our multimodal foundation model, Gemini. There are two continuous takes: one with the prototype running on a Google Pixel phone and another on a prototype glasses device.",
+      "verbs": [
+        "pan",
+        "reveal"
+      ]
     },
     {
       "brand": "Perplexity",
@@ -455,7 +547,11 @@
       "seconds": 69,
       "poster": "https://i.ytimg.com/vi/hrggcbweDjc/maxresdefault.jpg",
       "study": "story",
-      "about": "Perplexity was founded on the belief that searching for information should be a straightforward, efficient experience, free from the influence of advertising-driven models."
+      "about": "Perplexity was founded on the belief that searching for information should be a straightforward, efficient experience, free from the influence of advertising-driven models.",
+      "verbs": [
+        "type",
+        "swap"
+      ]
     },
     {
       "brand": "Cursor",
@@ -474,7 +570,11 @@
       "seconds": 90,
       "poster": "https://i.ytimg.com/vi_webp/UxbULt_hCdA/maxresdefault.webp",
       "study": "story",
-      "about": "We’re introducing Cursor 3. It is simpler, more powerful, and built for a world where all code is written by agents, while keeping the depth of a development environment."
+      "about": "We’re introducing Cursor 3. It is simpler, more powerful, and built for a world where all code is written by agents, while keeping the depth of a development environment.",
+      "verbs": [
+        "zoom",
+        "reveal"
+      ]
     },
     {
       "brand": "GitHub",
@@ -495,7 +595,11 @@
       "seconds": 163,
       "poster": "https://i.ytimg.com/vi_webp/pBy1zgt0XPc/maxresdefault.webp",
       "study": "story",
-      "about": "So, what is GitHub? It’s where over 100 million developers create, share, and ship the best code possible. It’s a place for anyone, from anywhere, to build anything—it’s where the world builds software."
+      "about": "So, what is GitHub? It’s where over 100 million developers create, share, and ship the best code possible. It’s a place for anyone, from anywhere, to build anything—it’s where the world builds software.",
+      "verbs": [
+        "morph",
+        "draw"
+      ]
     },
     {
       "brand": "bolt.new",
@@ -514,7 +618,11 @@
       "seconds": 210,
       "poster": "https://pbs.twimg.com/media/G2Gq0TvXwAAMLZD.jpg?name=small",
       "study": "story",
-      "about": "Today vibe coding goes pro. Introducing Bolt v2: → World's best agents (Claude Code, Codex) → Built in backend (hosting, DB, storage,...) → No error loops, no setup nightmares Now anyone can build without boundaries."
+      "about": "Today vibe coding goes pro. Introducing Bolt v2: → World's best agents (Claude Code, Codex) → Built in backend (hosting, DB, storage,...) → No error loops, no setup nightmares Now anyone can build without boundaries.",
+      "verbs": [
+        "swap",
+        "zoom"
+      ]
     },
     {
       "brand": "Lovable",
@@ -534,7 +642,11 @@
       "seconds": 113,
       "poster": "https://i.ytimg.com/vi_webp/kcOrTOT7Kko/maxresdefault.webp",
       "study": "story",
-      "about": "Anyone can now build apps with complex AI and backend functionality, just by prompting. 100k+ new ideas, products, and prototypes get built on Lovable every day. Today, we're redefining what's possible. With our new Lovable AI, you can add AI functionality to your apps seamlessly."
+      "about": "Anyone can now build apps with complex AI and backend functionality, just by prompting. 100k+ new ideas, products, and prototypes get built on Lovable every day. Today, we're redefining what's possible. With our new Lovable AI, you can add AI functionality to your apps seamlessly.",
+      "verbs": [
+        "morph",
+        "swap"
+      ]
     },
     {
       "brand": "Supabase",
@@ -553,7 +665,286 @@
       "seconds": 48,
       "poster": "https://i.ytimg.com/vi/e6a4yC3muew/hq720_2.jpg?sqp=-oaymwEoCIAKENAF8quKqQMcGADwAQH4AbYIgAKAD4oCDAgAEAEYOCAvKH8wDw==&rs=AOn4CLCBkVW4Qz78TbI2U0F6-0M99DN8Og",
       "study": "story",
-      "about": "👇 Learn more about Supabase 👇"
+      "about": "👇 Learn more about Supabase 👇",
+      "verbs": [
+        "reveal",
+        "type"
+      ]
+    },
+    {
+      "brand": "Apple",
+      "title": "iPhone 17 Pro: The most powerful iPhone ever",
+      "year": 2026,
+      "url": "https://www.youtube.com/watch?v=TNhX1uR2vO8",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "hardware",
+        "product",
+        "cinematic",
+        "light"
+      ],
+      "why": "Product film where the machined object does the talking: close macro passes, hard cuts on the beat, type kept to a few words.",
+      "seconds": 60,
+      "poster": "https://i.ytimg.com/vi_webp/TNhX1uR2vO8/maxresdefault.webp",
+      "study": "moves",
+      "about": "iPhone 17 Pro features an innovative aluminum unibody design for the ultimate pro performance and battery life. Thanks to the power-efficient A19 Pro chip, iPhone 17 Pro delivers the best battery life of any iPhone, with up to 39 hours of video playback for iPhone 17 Pro Max.",
+      "verbs": [
+        "cut",
+        "pan"
+      ]
+    },
+    {
+      "brand": "Apple",
+      "title": "iPhone Air: Incredibly light and thin with pro-level performance",
+      "year": 2026,
+      "url": "https://www.youtube.com/watch?v=sKJ0_NNcJzI",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "hardware",
+        "product",
+        "cinematic",
+        "minimal"
+      ],
+      "why": "One idea (thin and light) staged as a single gesture: the device floats, rotates and settles; restraint in copy and colour.",
+      "seconds": 54,
+      "poster": "https://i.ytimg.com/vi_webp/sKJ0_NNcJzI/maxresdefault.webp",
+      "study": "moves",
+      "about": "iPhone Air is strikingly light and thin, with a premium titanium frame and Ceramic Shield front and back. It has a 6.5-inch Super Retina XDR display with ProMotion, a 48MP Fusion Main camera with optical-quality 2x Telephoto, a Center Stage front camera, the A19 Pro chip, all-day battery life, and M",
+      "verbs": [
+        "orbit",
+        "reveal"
+      ]
+    },
+    {
+      "brand": "Stripe",
+      "title": "Stripe Sessions 2024",
+      "year": 2024,
+      "url": "https://www.youtube.com/watch?v=KH0_HM6e66w",
+      "platform": "youtube",
+      "kind": "brand",
+      "tags": [
+        "fintech",
+        "saas",
+        "event",
+        "ui-heavy"
+      ],
+      "why": "A conference opener cut as a product reel: dense, fast UI and type sequences resolving into a single brand colour field.",
+      "seconds": 109,
+      "poster": "https://i.ytimg.com/vi_webp/KH0_HM6e66w/maxresdefault.webp",
+      "study": "moves",
+      "about": "Stripe announced the biggest set of product updates ever at Stripe Sessions, its annual user conference that brought together thousands of business leaders and builders who gathered at the Moscone Center in San Francisco in April 2024.",
+      "verbs": [
+        "cut",
+        "swap"
+      ]
+    },
+    {
+      "brand": "Linear",
+      "title": "Introducing Linear Agent",
+      "year": 2026,
+      "url": "https://www.youtube.com/watch?v=mRql2VJ99gM",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "saas",
+        "devtool",
+        "ui-heavy",
+        "dark",
+        "minimal"
+      ],
+      "why": "Quiet, masked UI close-ups with sparse type and subtle easing; the agent appears as a state change inside the real product.",
+      "seconds": 55,
+      "poster": "https://i.ytimg.com/vi_webp/mRql2VJ99gM/maxresdefault.webp",
+      "study": "moves",
+      "about": "As execution accelerates, the bottleneck in product development shifts toward judgment: deciding exactly what to build and where your team's time, attention, and tokens are best spent. Your workspace already contains much of the context needed to drive good product decisions, but getting to it means",
+      "verbs": [
+        "swap",
+        "zoom"
+      ]
+    },
+    {
+      "brand": "The Browser Company",
+      "title": "Dia Browser | Never Explain Yourself Again",
+      "year": 2025,
+      "url": "https://www.youtube.com/watch?v=YVOw0TAO9ok",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "ai",
+        "consumer",
+        "ui-heavy",
+        "playful"
+      ],
+      "why": "A product idea (the browser already knows your tabs) acted out in plain language and a few clean UI moves.",
+      "seconds": 78,
+      "poster": "https://i.ytimg.com/vi_webp/YVOw0TAO9ok/maxresdefault.webp",
+      "study": "moves",
+      "about": "Dia is the AI browser that’s always up to speed. No more attaching or copy pasting — if it’s in your tabs, Dia already knows.",
+      "verbs": [
+        "swap",
+        "type"
+      ]
+    },
+    {
+      "brand": "The Browser Company",
+      "title": "Arc 1.0 | Everything or nothing",
+      "year": 2023,
+      "url": "https://www.youtube.com/watch?v=n5Vwrj1gEWs",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "consumer",
+        "playful",
+        "kinetic-type"
+      ],
+      "why": "A 34 s launch built on one idea about time: a counter and a few decisive cuts carry the whole announcement.",
+      "seconds": 34,
+      "poster": "https://i.ytimg.com/vi_webp/n5Vwrj1gEWs/maxresdefault.webp",
+      "study": "moves",
+      "about": "1.0s could mean everything, or they could mean nothing. Which will it be for Arc, launching today to the world — with no waitlist required!",
+      "verbs": [
+        "cut",
+        "type"
+      ]
+    },
+    {
+      "brand": "Nothing",
+      "title": "Phone (3): Come to Play",
+      "year": 2025,
+      "url": "https://www.youtube.com/watch?v=MHGQRnvE9GQ",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "hardware",
+        "product",
+        "playful",
+        "dark"
+      ],
+      "why": "Hardware teaser with the brand's dot-matrix and red signal: short beats, playful object moves, a hard end card.",
+      "seconds": 30,
+      "poster": "https://i.ytimg.com/vi_webp/MHGQRnvE9GQ/maxresdefault.webp",
+      "study": "moves",
+      "about": "Know more on https://nothing.tech/ ➤ Join our community: https://nothing.community/ ➤ Follow us: https://www.instagram.com/nothing/ https://twitter.com/nothing https://www.tiktok.com/@nothing https://uk.linkedin.com/company/nothingtech",
+      "verbs": [
+        "cut",
+        "flip"
+      ]
+    },
+    {
+      "brand": "teenage engineering",
+      "title": "OP-1 field overview",
+      "year": 2022,
+      "url": "https://www.youtube.com/watch?v=BgUgYuE1oHY",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "hardware",
+        "product",
+        "playful",
+        "light"
+      ],
+      "why": "An instrument shown as a toy and a tool: close hands-on shots, labelled controls and plain, dry captions.",
+      "seconds": 147,
+      "poster": "https://i.ytimg.com/vi_webp/BgUgYuE1oHY/maxresdefault.webp",
+      "study": "story",
+      "about": "introducing OP–1 field. https://teenage.engineering #teenageengineering #op1field #fieldsystem",
+      "verbs": [
+        "cut",
+        "pan"
+      ]
+    },
+    {
+      "brand": "Figma",
+      "title": "All the launches at Config 2025",
+      "year": 2025,
+      "url": "https://www.youtube.com/watch?v=NHodnYFUT_I",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "saas",
+        "ui-heavy",
+        "playful",
+        "kinetic-type"
+      ],
+      "why": "A fast roll-up of a conference's launches, each given one UI move and one line of type.",
+      "seconds": 81,
+      "poster": "https://i.ytimg.com/vi_webp/NHodnYFUT_I/maxresdefault.webp",
+      "study": "moves",
+      "about": "Did you catch them all? Here’s everything we announced at #Config2025 → Figma Sites → CMS in Figma Sites (coming soon) → Grid → Figma Make → Figma Draw → Figma Buzz Watch the full keynote here → https://figma.bot/Config2025Keynote ____________________________________________________ Find us on ⬇️ X ",
+      "verbs": [
+        "swap",
+        "slide"
+      ]
+    },
+    {
+      "brand": "Ordinary Folk",
+      "title": "Introducing Spline",
+      "year": 2022,
+      "url": "https://www.youtube.com/watch?v=sIfP9h-H23s",
+      "platform": "youtube",
+      "kind": "launch",
+      "tags": [
+        "3d",
+        "illustration",
+        "playful",
+        "saas"
+      ],
+      "why": "A studio's own brand piece for a 3D tool: elastic morphs between scenes and a bold colour per beat.",
+      "seconds": 85,
+      "poster": "https://i.ytimg.com/vi_webp/sIfP9h-H23s/maxresdefault.webp",
+      "study": "moves",
+      "about": "3D is great. But creating 3D within your browser, for free and without rendering — that’s 🤯.",
+      "verbs": [
+        "morph",
+        "swap"
+      ]
+    },
+    {
+      "brand": "Ordinary Folk",
+      "title": "Webflow - Welcome to the Age of No-code",
+      "year": 2020,
+      "url": "https://www.youtube.com/watch?v=_qCBg_Wsr8M",
+      "platform": "youtube",
+      "kind": "brand",
+      "tags": [
+        "saas",
+        "illustration",
+        "playful"
+      ],
+      "why": "Conference opener from a motion studio: shapes morph scene to scene with a confident colour and a clear idea.",
+      "seconds": 90,
+      "poster": "https://i.ytimg.com/vi_webp/_qCBg_Wsr8M/maxresdefault.webp",
+      "study": "moves",
+      "about": "Ordinary Folk is a motion design & animation studio based in Vancouver, Canada. See our work and say hi at https://www.ordinaryfolk.co.",
+      "verbs": [
+        "morph",
+        "flip"
+      ]
+    },
+    {
+      "brand": "BUCK",
+      "title": "BUCK Sydney Turns Ten",
+      "year": 2025,
+      "url": "https://www.youtube.com/watch?v=SxYzrzRjfsI",
+      "platform": "youtube",
+      "kind": "brand",
+      "tags": [
+        "reel",
+        "illustration",
+        "3d",
+        "playful"
+      ],
+      "why": "A studio reel in one minute: match cuts across ten years of work, each shot handing its shape to the next.",
+      "seconds": 60,
+      "poster": "https://i.ytimg.com/vi_webp/SxYzrzRjfsI/maxresdefault.webp",
+      "study": "moves",
+      "about": "10 years of BUCK Sydney. A decade of making things that move and move people.",
+      "verbs": [
+        "cut",
+        "morph"
+      ]
     }
   ]
 }

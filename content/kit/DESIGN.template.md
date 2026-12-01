@@ -4,13 +4,15 @@
      file as the LOCKED DIRECTION: write rules it can check. fitcheck_lint compares the colours and fonts
      below with the CSS, so keep them in sync (one source of truth: the tokens). -->
 
+**BOOK** — follow `BOOK.md`: the Muse, the one idea, the Signature, the refuse list. This file records the system that serves it.
+
 **THESIS** — one sentence a competitor could not say. (e.g. "A ceramics studio that shows every glaze test, failed ones first.")
 
 **WORLD** — the material the page is made of. (paper and pencil marks / product UI / photographs of the workshop / ...)
 
 **STORY** — the 6-9 sections in order, one line each, with what each SHOWS (a picture in every section).
 
-**FIRST VIEWPORT** — h1 at the Display role (~127px at 1440) over N columns; picture over N columns, ~N px tall; where the action sits.
+**FIRST VIEWPORT** — h1 at the Display role (size from the Book) over N columns; picture over N columns, ~N px tall; where the action sits.
 
 **SIGNATURE** — the one move people will remember (a drag, a reveal, a scale, a material).
 
@@ -27,7 +29,7 @@
 
 ## Type
 
-- Display: <family> <weight>, the 7 roles from `drip-base.css` (Display 127 · Statement 72 · Section 56 · Item 26 · Lead 21 · Body 18 · Small 14 at 1440)
+- Display: <family from the Book> <weight>, the 7 roles from `drip-base.css` (Display <from the Book> · Statement 72 · Section 56 · Item 26 · Lead 21 · Body 18 · Small 14 at 1440)
 - Text: <family> <weights>
 - Never: an eighth size, mono outside code, tracked caps labels.
 

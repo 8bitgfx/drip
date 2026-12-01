@@ -1,25 +1,26 @@
-/* Drip base kit (playbook P17-P22, P33). Copy into the project (drip_kit), then fill in the faces and colours.
+/* Drip base kit (playbook P17-P22, P33). Copy into the project (drip_kit), then fill in the faces and colours FROM BOOK.md.
    Seven type roles and no eighth. Numbers are at 1440 x 900 and 390 x 844.
    Change the faces, the colours, the weights. Keep the roles, the scale, the grid and the floor. */
 
 :root {
+  /* ===== SET FROM BOOK.md: every face and colour below is a neutral placeholder, not a style. ===== */
   /* ---- Faces: a display face with a point of view + a text face. Never mono as a voice. ---- */
   --font-display: "DISPLAY FACE", ui-serif, Georgia, serif;
   --font-text: "TEXT FACE", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace; /* only inside code, measurements, tables */
 
   /* ---- Colour, by role. Persuade/Experience: commit (one colour on 30-60% of the surface) or drench. ---- */
-  --ground: #ffffff;       /* placeholders: replace every colour from the direction */
+  --ground: #ffffff;       /* SET FROM BOOK.md: replace every colour from the palette story */
   --ink: #0d0d0d;
   --ink-soft: color-mix(in srgb, var(--ink) 72%, var(--ground));
-  --accent: #2b50ff;       /* the action and the signal */
+  --accent: CanvasText;    /* SET FROM BOOK.md: the action and the signal */
   --on-accent: #ffffff;
-  --band: #2b50ff;         /* the contrasting band in the second half (P29) */
+  --band: CanvasText;      /* SET FROM BOOK.md: the contrasting band in the second half (P29) */
   --on-band: #ffffff;
   --line: color-mix(in srgb, var(--ink) 14%, transparent);
 
   /* ---- Type roles: desktop ~ / phone ~ ---- */
-  --t-display: clamp(2.5rem, 1.4rem + 3.9vw, 4.5rem);    /* hero h1: ~72px / ~40px (a hero made of type alone may go bigger) */
+  --t-display: clamp(2.5rem, 1.4rem + 3.9vw, 4.5rem);    /* SET FROM BOOK.md: hero h1 (scale is the voice; raise the clamp when type is the picture) */
   --t-statement: clamp(2.5rem, 1rem + 4vw, 4.5rem);      /* a big line: 72 / 40 */
   --t-section: clamp(2.125rem, 1.2rem + 2.6vw, 3.5rem);  /* h2: 56 / 34 */
   --t-item: clamp(1.375rem, 1.05rem + 0.7vw, 1.625rem);  /* h3: 26 / 22 */

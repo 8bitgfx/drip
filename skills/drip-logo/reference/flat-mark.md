@@ -1,18 +1,18 @@
-# House style: the flat mark and the one-image brand board
+# Route 1: the flat mark and the one-image brand board
 
-This is Drip Logo's default for logos and their presentation. It comes from a real logo job (Nimbus, an AI SaaS
+One of four construction routes (`drip_guide logo`), the one to pick when the Book calls for a clean, friendly, product-grade mark. It is not the default: a Muse that fits another route wins. It comes from a real logo job (Nimbus, an AI SaaS
 named after the rain cloud and the saint's halo) that went through eight rounds with a user who rejected each miss by
 name, and from the single-image brand boards it was finally measured against: Sinline and Roamify by Ashfuq Hridoy,
 Seture by Visvibe, Session by Lucas Fields. `drip_kit({ template: "logo-board" })` writes the board as a working
 page; you re-skin it, you don't start blank.
 
-The brief, the brand's own rules (BRAND.md, DESIGN.md) and the project's identity override any of it.
+The Book, the brand's own rules (BRAND.md, DESIGN.md) and the project's identity override any of it.
 
 ## 1. What the user asked for, in their words, and what it means
 
 | They said | It means | The rule |
 |---|---|---|
-| "they aren't clever, just ugly; a croissant and a basic cloud with a line. The older one was better" | three critic rounds pushed the mark into layered cuts and a separate favicon cut; each round made it busier | the mark is one bold silhouette. Show the user the finalists after the FIRST critic round on them, never after rework rounds they didn't ask for. The user's pick beats the critic's score |
+| "they aren't clever, just ugly; a croissant and a basic cloud with a line. The older one was better" | three critic rounds pushed the mark into layered cuts and a separate favicon cut; each round made it busier | the mark is one bold silhouette. Show the user the finalists after the one critic pass, never after rework rounds they didn't ask for. The user's pick beats the critic's score |
 | "logos are flat white or black... be a proper brand" | the mark only ever appeared as a white or navy silhouette | show the mark in its brand colours: body in the main colour, the idea's part (the ring, the door) in the accent. Mono versions exist, they are not the presentation |
 | "I'm asking for the logo to be flat and good. You keep adding textures and gradients" | the answer to "brand colour" was gradient foil, glows and lit edges | flat = solid fills from the palette. No gradient, foil, bevel, gloss, glow, inner shadow or texture on or behind the mark, anywhere |
 | "ugly and unreadable", "looks like AI slop" | white type and logos on a busy watercolour sky; 12-14px labels | the mark and every word sit on a solid colour. Imagery never sits behind the logo or a sentence |
@@ -67,18 +67,5 @@ type        tagline 80px in the display face, everything else 19-26px; nothing u
    `render_html` at scale 2. Renders for the device and print tiles: `mockup_render` (phone) and `blender_render`
    (cards) from flat art; transparent backgrounds, placed on a palette tile.
 4. Look at the board at 600px wide (how a feed shows it). Every word readable? Mark recognisable? Then show it.
-
-## 5. DEFAULTS (applied unless the brief or the brand says otherwise)
-
-```
-mark:       one bold silhouette, one master for every size; simple over layered
-colour:     flat palette fills; main colour + one accent in the mark; ink or white wordmark
-never:      gradients, foil, glow, gloss, bevel, lit edges, textures, watercolour or photos behind the mark,
-            inner layer cuts that collapse at 16px, a separate small-size logo, mono-only presentation
-process:    the user sees finalists after one critic round; critic rounds never override the user's taste
-board:      drip_kit({ template: "logo-board" }); 1600x1200 at 2x; brand-tint ground; 7 palette-colour tiles
-type:       tagline 80px; labels 19-26px; nothing smaller
-deliver:    one board PNG per logo, then (only if asked) the long case study and the file set
-```
 
 Check every board against section 1 before showing it.

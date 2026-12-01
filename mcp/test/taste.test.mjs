@@ -137,3 +137,74 @@ test("a product named with what it does is designed as the product, not a landin
   assert.equal(guess("a website for a design studio in Lisbon").surface, "landing");
   assert.equal(guess("something cool for my bakery").surface, "other");
 });
+
+// WS3b: the prose and data half of the Muse and Book work.
+const repoRoot = path.resolve(here, "..", "..");
+const read = (...p) => fs.readFileSync(path.join(repoRoot, ...p), "utf8");
+const size = (...p) => fs.statSync(path.join(repoRoot, ...p)).size;
+
+test("taste.md is short, leads with the Muse and Signature, and never says 'never chase'", () => {
+  const taste = read("skills", "drip", "taste.md");
+  assert.ok(size("skills", "drip", "taste.md") <= 7 * 1024, "taste.md must stay at or under 7 KB");
+  assert.ok(!/never chase/i.test(taste));
+  assert.match(taste, /Stick to the Muse and the references, hard/);
+  assert.match(taste, /swap test/i);
+  assert.match(taste, /effects/); // the pointer to drip_guide effects
+  assert.ok(size("skills", "drip", "effects.md") <= 4 * 1024, "effects.md must stay at or under 4 KB");
+});
+
+test("no skill still treats the launch film or the flat mark as THE default; fast.md has no [brackets]", () => {
+  const files = [];
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(md|html|css)$/.test(e.name)) files.push(p); } };
+  for (const dir of ["skills", "content/rules", "content/kit", "agents", "commands"]) walk(path.join(repoRoot, dir));
+  for (const f of files) assert.ok(!/THE DEFAULT (LOGO|FILM)/.test(fs.readFileSync(f, "utf8")), `${path.relative(repoRoot, f)} still has THE DEFAULT LOGO/FILM`);
+  assert.ok(!/\[brackets\]/.test(read("skills", "drip", "fast.md")));
+  assert.ok(fs.existsSync(path.join(repoRoot, "skills", "drip-logo", "reference", "flat-mark.md")));
+  assert.ok(fs.existsSync(path.join(repoRoot, "skills", "drip-video", "reference", "launch-film.md")));
+  assert.ok(!fs.existsSync(path.join(repoRoot, "skills", "drip-logo", "reference", "house-style.md")));
+  assert.ok(!fs.existsSync(path.join(repoRoot, "skills", "drip-video", "reference", "house-style.md")));
+  assert.ok(size("skills", "drip-logo", "guide.md") <= 12 * 1024);
+  assert.match(read("skills", "drip-logo", "guide.md"), /at least two routes/);
+  assert.ok(size("agents", "critic.md") <= 10 * 1024, "critic.md must stay at or under 10 KB");
+});
+
+test("Drip's Book ships, and muses.json is a valid list with reachable https sources", () => {
+  const book = read("content", "rules", "drip-book.md");
+  assert.match(book, /Saul Bass/);
+  assert.match(book, /One idea, cut clean, carried everywhere/);
+  assert.ok(book.split("\n").length <= 60);
+  const data = JSON.parse(read("content", "data", "muses.json"));
+  assert.ok(data._about && Array.isArray(data.muses) && data.muses.length >= 28);
+  const ids = new Set();
+  for (const m of data.muses) {
+    assert.ok(m.id && !ids.has(m.id), `muse id ${m.id}`);
+    ids.add(m.id);
+    assert.ok(m.name && m.style, `${m.id} needs a name and a style`);
+    assert.ok(Array.isArray(m.kind) && m.kind.length && m.kind.every((k) => ["ui", "brand", "logo", "motion", "illustration", "type"].includes(k)), `${m.id} kind`);
+    assert.equal(m.signature.length, 3, `${m.id} needs 3 signature moves`);
+    assert.match(m.see, /^https:\/\//, `${m.id} see must be https`);
+    assert.ok(m.avoid, `${m.id} needs an avoid line`);
+  }
+  assert.ok(data.muses.some((m) => m.id === "saul-bass") && data.muses.filter((m) => m.kind.includes("motion")).length >= 30);
+  assert.ok(Array.isArray(data.rejected) && data.rejected.length);
+  assert.deepEqual(JSON.parse(read("content", "data", "motion-masters.json")), { _moved: "see muses.json" });
+});
+
+test("font pairs: Inter and Geist text faces are kept but never dealt; launch films carry verbs", () => {
+  const pairs = JSON.parse(read("content", "data", "font-pairs.json")).pairs;
+  for (const p of pairs) if (/^(Inter|Geist)$/.test(p.text)) assert.equal(p.dealt, false, `${p.display} + ${p.text} must be dealt:false`);
+  assert.ok(pairs.filter((p) => p.dealt !== false && !/^(Inter|Geist)$/.test(p.text)).length >= 20);
+  const films = JSON.parse(read("content", "data", "launch-films.json")).films;
+  assert.ok(films.length >= 39);
+  for (const f of films) assert.ok(Array.isArray(f.verbs) && f.verbs.length >= 1 && f.verbs.length <= 2, `${f.brand}: ${f.title} needs verbs`);
+});
+
+test("the kit has no default blue accent or Inter, and says where its values come from", () => {
+  for (const f of ["base.css", "comp.html", "DESIGN.template.md", "motion.html", "logo-board.html", "readme-art.mjs", "motion-visuals-demo.html"]) {
+    const s = read("content", "kit", f);
+    assert.ok(!/#2b50ff|#2340ff/i.test(s), `${f} still has the blue accent`);
+    assert.ok(!/\bInter\b/.test(s), `${f} still names Inter`);
+  }
+  assert.match(read("content", "kit", "base.css"), /SET FROM BOOK\.md/);
+  assert.ok(!/127px/.test(read("content", "kit", "DESIGN.template.md")));
+});
