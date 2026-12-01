@@ -73,6 +73,10 @@ const words = (s) => String(s || "").toLowerCase().replace(/&amp;/g, "&").match(
 
 /** Did the user say this (a quote of their words, loosely: most of its words in one of their messages)? */
 export function userSaid(tr, quote, { after = "" } = {}) {
+  // A short answer is the user's whole message ("ok", "go", "no"): words under 3 characters can't be matched one by one.
+  const bare = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const whole = bare(quote);
+  if (whole && whole.length <= 12 && [...tr.user, ...tr.answers].some((m) => (!after || !m.at || m.at >= after) && bare(m.text) === whole)) return true;
   const q = [...new Set(words(quote))];
   if (!q.length) return false;
   return [...tr.user, ...tr.answers].some((m) => {

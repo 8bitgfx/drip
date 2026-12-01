@@ -3,12 +3,13 @@
 // No dependencies: hooks import this file directly.
 import fs from "node:fs";
 import path from "node:path";
-import { ensureProjectDrip, projectDripDir, setWorkspaceSession } from "./paths.mjs";
+import { DEFAULT_TASK_TTL_MS, deleteSessionFile, ensureProjectDrip, pluginVersion, projectDir, projectDripDir, renewWorkspace, sessionDir, setWorkspaceSession, writeSessionFile } from "./paths.mjs";
 import { loadConfig } from "./config.mjs";
 import { artifactRev, refreshSnapshot, workspaceDiff } from "./evidence.mjs";
+import { tryLock, writeJsonAtomic } from "./jsonstore.mjs";
 
 // Several Claude sessions can work in one folder at once, so the file holds one task PER SESSION:
-// { version: 2, tasks: { <id>: task }, sessions: { <session id>: <task id> }, history: [] }.
+// { version: 2, tasks: { <id>: task }, sessions: { <session id>: <task id> }, history: [], serverVersion }.
 // A session only ever sees and changes its own task. loadState() still returns { task, history }.
 const EMPTY = () => ({ version: 2, tasks: {}, sessions: {}, history: [] });
 
@@ -20,6 +21,7 @@ export function setIdentity({ session, server } = {}) {
   else if (session === null) me.session = null; // explicit: no session (tests run inside a Claude session inherit its id)
   if (session !== undefined) setWorkspaceSession(me.session);
   if (server !== undefined) me.server = server;
+  if (server) startHeartbeat();
 }
 
 /** Who is acting, for provenance on boards, feedback and decisions: this session's task id and session id. */
@@ -33,15 +35,27 @@ export function actor(cwd) {
   return { task, session: me.session || null };
 }
 
-function alive(pid) {
-  if (!pid) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return e.code === "EPERM";
-  }
+// ---- liveness: a task is alive while somebody touches it ----
+// touchedAt (ms) is refreshed by every state write of the owning session and by the server's heartbeat while it lives. It
+// replaces asking the OS whether a pid still runs (Windows hands pids out again). Three clocks:
+//   live      touched within config.taskTtlMs (6 h): hooks act on it
+//   active    touched within 12 min (two missed heartbeats): its session is still around
+//   pruned    untouched for 7 days: dropped on the next write
+export const HEARTBEAT_MS = 5 * 60e3;
+export const TASK_ACTIVE_MS = 12 * 60e3;
+export const PRUNE_MS = 7 * 864e5;
+const SERVER_VERSION = pluginVersion(); // what this process was started from (hooks compare it with the files on disk)
+
+const stampOf = (v) => (typeof v === "number" ? v : Date.parse(v) || 0);
+const touchedOf = (t) => stampOf(t?.touchedAt) || stampOf(t?.startedAt);
+
+/** Is the task fresh enough for the hooks to act on? (`config` optional: config.taskTtlMs, default 6 h.) */
+export function liveTask(t, config, now = Date.now()) {
+  return !!t && now - touchedOf(t) < (config?.taskTtlMs ?? DEFAULT_TASK_TTL_MS);
 }
+/** Milliseconds since the task was last touched. */
+export const taskAgeMs = (t, now = Date.now()) => now - touchedOf(t);
+const recentlyTouched = (t, now = Date.now()) => now - touchedOf(t) < TASK_ACTIVE_MS;
 
 export function statePath(cwd) {
   return path.join(projectDripDir(cwd), "state.json");
@@ -60,16 +74,21 @@ function readRaw(cwd) {
   return out;
 }
 
-/** Is this task being worked on by another live session? */
+const sessionsOf = (id, raw) => Object.entries(raw.sessions).filter(([, tid]) => tid === id).map(([sid]) => sid);
+
+/** Is this task being worked on by another session that is still around? */
 function ownedByOther(t, raw) {
-  if (me.session && t.ownerSession && t.ownerSession !== me.session && alive(t.ownerPid)) return true;
-  const boundTo = Object.entries(raw.sessions).filter(([, id]) => id === t.id).map(([sid]) => sid);
-  if (me.session && boundTo.length && !boundTo.includes(me.session) && alive(t.ownerPid)) return true;
-  if (me.server && t.ownerPid && t.ownerPid !== process.pid && alive(t.ownerPid)) return true;
-  return false;
+  const owners = new Set([t.ownerSession, ...sessionsOf(t.id, raw)].filter(Boolean));
+  if (!owners.size || (me.session && owners.has(me.session))) return false;
+  return recentlyTouched(t);
 }
 
-/** The id of this session's task, or null. */
+/**
+ * The id of this session's task, or null. A task is this session's only when it started or bound it (the sessions map, or
+ * ownerSession). Nothing is adopted: a task with no owner, or another session's leftover, never gates or records anything
+ * here (a leftover once took over a new session and its Stop hook demanded checks for work it never did). Continuing an
+ * old task is explicit: drip_status({ resume: true }). No session id at all (the CLI): only the task `--task` or DRIP_TASK names.
+ */
 function resolveId(raw) {
   if (me.taskId && raw.tasks[me.taskId]) return me.taskId;
   if (me.session) {
@@ -78,65 +97,188 @@ function resolveId(raw) {
     const own = Object.values(raw.tasks).find((t) => t.ownerSession === me.session);
     if (own) return own.id;
   }
-  // A known session that never started or bound a task has none: another session's leftover task in the same folder is
-  // not its business (its Stop hook must not demand fit checks for edits it never made). A resumed session keeps its
-  // own task through ownerSession / the sessions map above.
-  // A task with no owner (made by the CLI, a test, or a host without session ids) can still be picked up.
-  // A task another session started stays that session's, even after it ended: neither the hooks nor this session's server
-  // pick it up by themselves (a leftover task in a shared folder once took over a new session that only called refs tools,
-  // and its Stop hook then demanded checks for work it never did). Continuing it is explicit: drip_status({ resume: true }).
-  const foreign = (t) => me.session && ((t.ownerSession && t.ownerSession !== me.session) || Object.entries(raw.sessions).some(([sid, id]) => id === t.id && sid !== me.session));
-  // No session id, or an ownerless task: a task nobody live is working on is yours.
-  const free = Object.values(raw.tasks).filter((t) => !foreign(t) && !ownedByOther(t, raw));
-  return free.length === 1 ? free[0].id : null;
+  const named = process.env.DRIP_TASK;
+  return named && raw.tasks[named] ? named : null;
 }
 
-function claim(raw, task) {
-  if (!me.server) return;
-  me.taskId = task.id;
-  task.ownerPid = process.pid;
-  if (me.session) {
-    task.ownerSession = me.session;
-    raw.sessions[me.session] = task.id;
+function claim(raw, task, cwd) {
+  if (me.server) {
+    me.taskId = task.id;
+    task.ownerPid = process.pid;
   }
+  // The server's session owns what it starts; another writer only names itself owner of a task that has none.
+  const owner = me.server ? me.session : task.ownerSession ? null : me.session;
+  if (!owner) return;
+  task.ownerSession = owner;
+  raw.sessions[owner] = task.id;
+  // Where this session's task lives: its hooks work in that folder whatever their own project variable says.
+  if (me.server) writeSessionFile(owner, { project: projectDir(cwd), taskId: task.id });
 }
 
-/** Tasks left open by sessions that have ended (for the session-start pointer; this session doesn't own them). */
+function removeTask(raw, id) {
+  delete raw.tasks[id];
+  for (const sid of sessionsOf(id, raw)) {
+    delete raw.sessions[sid];
+    deleteSessionFile(sid);
+  }
+  if (me.taskId === id) me.taskId = null;
+}
+
+/** Tasks left open by sessions that are gone or quiet (for the resume pointer; this session doesn't own them). */
 export function orphanTasks(cwd) {
   const raw = readRaw(cwd);
-  return Object.values(raw.tasks).filter((t) => t.ownerSession && t.ownerSession !== me.session && !alive(t.ownerPid));
+  return Object.values(raw.tasks).filter((t) => t.ownerSession && t.ownerSession !== me.session && !recentlyTouched(t));
 }
 
-/** Open tasks in this folder that belong to other live sessions (never touch them). */
+/** Open tasks in this folder that belong to other sessions that are still around (never touch them). */
 export function otherTasks(cwd) {
   const raw = readRaw(cwd);
   const mine = resolveId(raw);
   return Object.values(raw.tasks).filter((t) => t.id !== mine && ownedByOther(t, raw));
 }
 
+/** Every task in this folder, for drip_status({ list: true }). */
+export function listTasks(cwd) {
+  const raw = readRaw(cwd);
+  const mine = resolveId(raw);
+  const now = Date.now();
+  return Object.values(raw.tasks).map((t) => ({
+    id: t.id,
+    title: t.title,
+    mode: t.mode || "design",
+    ageMs: now - touchedOf(t),
+    owner: t.ownerSession || null,
+    live: liveTask(t, null, now),
+    active: recentlyTouched(t, now),
+    mine: t.id === mine,
+  }));
+}
+
+// ---- writing: every change is a read-modify-write under a lock ----
+
+/** Run fn(raw) holding state.json's lock and write the result. A busy lock is retried (3 tries, jittered), then the write is
+ *  skipped: a hook must never crash or hang the session. Returns false when it was skipped. */
+function mutate(cwd, fn) {
+  ensureProjectDrip(cwd);
+  const r = tryLock(statePath(cwd), () => {
+    const raw = readRaw(cwd);
+    fn(raw);
+    prune(raw, resolveId(raw));
+    writeRaw(raw, cwd);
+  });
+  return r.ok;
+}
+
+/** Forget tasks nobody has touched for 7 days (crashed sessions), on every write. `keep` is the writer's own task. */
+function prune(raw, keep) {
+  const now = Date.now();
+  for (const t of Object.values(raw.tasks)) if (t.id !== keep && now - touchedOf(t) > PRUNE_MS) removeTask(raw, t.id);
+}
+
+function writeRaw(raw, cwd) {
+  ensureProjectDrip(cwd);
+  writeJsonAtomic(statePath(cwd), raw);
+}
+
 /** Continue a task whose session has ended (the user asked to): this session owns it from now on. Returns it, or null. */
 export function resumeOrphan(taskId, cwd) {
-  const raw = readRaw(cwd);
   const list = orphanTasks(cwd);
   const t = taskId ? list.find((x) => x.id === taskId) : list.length === 1 ? list[0] : null;
   if (!t) return null;
-  for (const [sid, id] of Object.entries(raw.sessions)) if (id === t.id) delete raw.sessions[sid];
-  const task = raw.tasks[t.id];
-  task.ownerSession = me.session || null;
-  task.ownerPid = me.server ? process.pid : task.ownerPid;
-  if (me.session) raw.sessions[me.session] = task.id;
-  if (me.server) me.taskId = task.id;
-  writeRaw(raw, cwd);
+  let task = null;
+  mutate(cwd, (raw) => {
+    task = raw.tasks[t.id];
+    if (!task) return;
+    for (const sid of sessionsOf(t.id, raw)) delete raw.sessions[sid];
+    task.ownerSession = me.session || null;
+    task.ownerPid = me.server ? process.pid : task.ownerPid;
+    task.touchedAt = task.activeAt = Date.now();
+    if (me.session) raw.sessions[me.session] = task.id;
+    if (me.server) {
+      me.taskId = task.id;
+      if (me.session) writeSessionFile(me.session, { project: projectDir(cwd), taskId: task.id });
+    }
+  });
   return task;
 }
 
 /** Hooks: remember that `session` works on task `taskId` (after drip_start answered it). */
 export function bindSession(session, taskId, cwd) {
-  const raw = readRaw(cwd);
-  if (!session || !raw.tasks[taskId]) return;
-  raw.sessions[session] = taskId;
-  if (!raw.tasks[taskId].ownerSession) raw.tasks[taskId].ownerSession = session;
-  writeRaw(raw, cwd);
+  mutate(cwd, (raw) => {
+    if (!session || !raw.tasks[taskId]) return;
+    raw.sessions[session] = taskId;
+    if (!raw.tasks[taskId].ownerSession) raw.tasks[taskId].ownerSession = session;
+  });
+}
+
+/** Remove one task (drip_status({ discard })): only an expired one, or one this session owns. */
+export function discardTask(id, cwd) {
+  let res = { ok: false, why: `No task "${id}" here.` };
+  mutate(cwd, (raw) => {
+    const t = raw.tasks[id];
+    if (!t) return;
+    const mine = !!me.session && (t.ownerSession === me.session || raw.sessions[me.session] === id);
+    if (!mine && liveTask(t)) {
+      res = { ok: false, why: `"${t.title}" is still live and belongs to another session. Only an expired task, or your own, can be discarded.` };
+      return;
+    }
+    removeTask(raw, id);
+    res = { ok: true, why: `Discarded "${t.title}".` };
+  });
+  return res;
+}
+
+/**
+ * Keep a task alive: the server's heartbeat (every 5 min while it lives) and drip_status when the session continues its
+ * task. A task that already expired stays expired unless `revive` says the session is back for it.
+ */
+export function touchTask(cwd, { revive = false } = {}) {
+  let ok = false;
+  mutate(cwd, (raw) => {
+    const t = raw.tasks[resolveId(raw)];
+    if (!t || (!revive && !liveTask(t))) return;
+    t.touchedAt = Date.now();
+    if (revive) t.activeAt = t.touchedAt;
+    if (me.server) raw.serverVersion = SERVER_VERSION;
+    ok = true;
+    if (me.session) writeSessionFile(me.session, { project: projectDir(cwd), taskId: t.id });
+  });
+  return ok;
+}
+
+let beat = null;
+/** The server's heartbeat: touchedAt of its own live task, its session record and its folder redirect. */
+export function heartbeat(cwd) {
+  if (!touchTask(cwd)) return false;
+  renewWorkspace(sessionDir(cwd));
+  return true;
+}
+function startHeartbeat() {
+  if (beat) return;
+  beat = setInterval(() => {
+    try {
+      heartbeat();
+    } catch {
+      /* a heartbeat never fails the server */
+    }
+  }, HEARTBEAT_MS);
+  beat.unref?.();
+}
+
+/** Hooks vs server: the server writes the version it started as; when it differs from the files the hooks run from, say so once per session. */
+export function versionMismatch(session, cwd) {
+  const hooks = pluginVersion();
+  const seen = readRaw(cwd);
+  if (!hooks || !session || !seen.serverVersion || seen.serverVersion === hooks || seen.versionWarned?.[session]) return null; // nothing to say: no write
+  let res = null;
+  mutate(cwd, (raw) => {
+    if (!hooks || !raw.serverVersion || raw.serverVersion === hooks || !session) return;
+    raw.versionWarned = raw.versionWarned || {};
+    if (raw.versionWarned[session]) return;
+    raw.versionWarned[session] = hooks;
+    res = { hooks, server: raw.serverVersion };
+  });
+  return res;
 }
 
 export function loadState(cwd) {
@@ -145,52 +287,40 @@ export function loadState(cwd) {
   return { history: raw.history, task: id ? raw.tasks[id] : null };
 }
 
-function writeRaw(raw, cwd) {
-  ensureProjectDrip(cwd);
-  const file = statePath(cwd);
-  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(raw, null, 2));
-  try {
-    fs.renameSync(tmp, file);
-  } catch {
-    // Windows: another process has the file open for a moment.
-    fs.writeFileSync(file, JSON.stringify(raw, null, 2));
-    fs.rmSync(tmp, { force: true });
-  }
-}
-
 /** Write a { task, history } view back: only this session's task changes. */
-function merge(raw, id, view) {
-  if (id && (!view.task || view.task.id !== id)) {
-    delete raw.tasks[id];
-    for (const [sid, tid] of Object.entries(raw.sessions)) if (tid === id) delete raw.sessions[sid];
-    if (me.taskId === id) me.taskId = null;
-  }
+function merge(raw, id, view, cwd, { touch = true } = {}) {
+  if (id && (!view.task || view.task.id !== id)) removeTask(raw, id);
+  const now = Date.now();
   if (view.task) {
-    if (view.task.id !== id || me.taskId !== view.task.id) claim(raw, view.task);
-    view.task.touchedAt = new Date().toISOString();
+    if (view.task.id !== id || me.taskId !== view.task.id) claim(raw, view.task, cwd);
+    if (touch || !view.task.touchedAt) view.task.touchedAt = now;
+    if (touch) view.task.activeAt = now; // real work, as opposed to a heartbeat
     raw.tasks[view.task.id] = view.task;
   }
-  // Forget tasks nobody has touched for 14 days (crashed sessions).
-  const old = Date.now() - 14 * 864e5;
-  for (const t of Object.values(raw.tasks)) if (t.id !== view.task?.id && Date.parse(t.touchedAt || t.startedAt) < old) delete raw.tasks[t.id];
+  if (me.server) raw.serverVersion = SERVER_VERSION;
+  prune(raw, view.task?.id);
   raw.history = (view.history || raw.history).slice(-30);
   return raw;
 }
 
 export function saveState(state, cwd) {
-  const raw = readRaw(cwd);
-  writeRaw(merge(raw, resolveId(raw), state), cwd);
+  mutate(cwd, (raw) => merge(raw, resolveId(raw), state, cwd));
 }
 
-/** Read, change and save in one go. `fn` gets { task, history } (this session's task) and may mutate it. */
-export function updateState(fn, cwd) {
-  const raw = readRaw(cwd);
-  const id = resolveId(raw);
-  const view = { history: [...raw.history], task: id ? raw.tasks[id] : null };
-  const ret = fn(view);
-  const out = ret && typeof ret === "object" && "history" in ret ? ret : view;
-  writeRaw(merge(raw, id, out), cwd);
+/**
+ * Read, change and save in one go, under the lock. `fn` gets { task, history } (this session's task) and may mutate it.
+ * `touch: false` leaves the task's clocks alone (bookkeeping that isn't work). If the lock can't be had the write is skipped
+ * and an empty view comes back.
+ */
+export function updateState(fn, cwd, opts) {
+  let out = { history: [], task: null, skipped: true };
+  mutate(cwd, (raw) => {
+    const id = resolveId(raw);
+    const view = { history: [...raw.history], task: id ? raw.tasks[id] : null };
+    const ret = fn(view);
+    out = ret && typeof ret === "object" && "history" in ret ? ret : view;
+    merge(raw, id, out, cwd, opts);
+  });
   return out;
 }
 
@@ -265,20 +395,33 @@ export function agentsRunning(task, now = Date.now()) {
   return (task?.agents || []).filter((a) => now - Date.parse(a.at) < AGENT_TTL_MS);
 }
 
-/** A hook saw the Agent tool start a subagent of `type`. */
-export function agentStarted(type, cwd) {
+/**
+ * A hook saw a subagent of `type` start. `id` is the agent's own id (SubagentStart), `tid` the tool call that launched it
+ * (PreToolUse of the Agent tool): the launch is recorded first, the id claims it when the agent itself reports in.
+ */
+export function agentStarted(type, cwd, { id = null, tid = null } = {}) {
   updateState((st) => {
     if (!st.task) return;
-    st.task.agents = [...agentsRunning(st.task), { type: String(type || "agent"), at: new Date().toISOString() }].slice(-12);
+    const list = agentsRunning(st.task);
+    const open = id ? list.find((a) => !a.id && a.type === String(type || "agent")) : null;
+    if (open) open.id = id;
+    else if (!(id && list.some((a) => a.id === id))) list.push({ id, tid, type: String(type || "agent"), at: new Date().toISOString() });
+    st.task.agents = list.slice(-12);
   }, cwd);
 }
 
-/** The subagent finished (SubagentStop, or the Agent tool returning for a foreground run). Without a type, the oldest goes. */
-export function agentFinished(type, cwd) {
+/**
+ * A subagent finished (SubagentStop). It goes by its id. Only an agent whose id never reached us (a host without a start
+ * event) is found by its type; when nothing matches, nothing is removed (the old "i < 0 ? 0 : i" dropped the wrong one).
+ */
+export function finishAgent(id, cwd, type) {
   updateState((st) => {
-    if (!st.task?.agents?.length) return;
-    const i = type ? st.task.agents.findIndex((a) => a.type === type) : 0;
-    st.task.agents = st.task.agents.filter((_, k) => k !== (i < 0 ? 0 : i));
+    const list = st.task?.agents;
+    if (!list?.length) return;
+    let i = id ? list.findIndex((a) => a.id === id || a.tid === id) : -1;
+    if (i < 0 && type) i = list.findIndex((a) => !a.id && a.type === type);
+    if (i < 0) return;
+    st.task.agents = list.filter((_, k) => k !== i);
   }, cwd);
 }
 
@@ -465,10 +608,19 @@ export function needsFitcheck(task, config) {
   return !last || last < task.lastUiWriteAt || needsCritic(task, config);
 }
 
-export function isUiFile(file, cwd) {
+/**
+ * Does Drip treat this file as UI? Files outside the project folder never are, and README.md only for a README task.
+ * `file` may be absolute or relative to the project; `task` is the caller's task (null when there is none).
+ */
+export function isUiFile(file, cwd, task) {
   if (!file) return false;
   const config = loadConfig(cwd);
-  const f = file.replace(/\\/g, "/");
+  const root = projectDir(cwd);
+  const abs = path.isAbsolute(file) ? file : path.join(root, file);
+  const rel = path.relative(root, abs);
+  if (rel.startsWith("..") || path.isAbsolute(rel)) return false;
+  const f = rel.replace(/\\/g, "/");
+  if (/(^|\/)README\.md$/i.test(f) && task?.surface !== "readme") return false;
   return new RegExp(config.uiFiles, "i").test(f) && !new RegExp(config.ignoreFiles, "i").test(f);
 }
 
@@ -563,18 +715,20 @@ export function memoryLine(task) {
  * Fold UI edits Drip never saw (shell edits, hosts without write hooks) into the task as UI writes, so the existing
  * gates (fit check after the last change, critic on the current build) apply to them. Returns the list folded in.
  */
-export function reconcileWorkspace(cwd) {
+export function reconcileWorkspace(cwd, { quick = false } = {}) {
   const { task } = loadState(cwd);
   if (!task || task.skipped) return [];
-  const { unseen } = workspaceDiff(task, cwd);
+  // quick (the Stop hook): only the folders the task snapshotted at drip_start, 800 files, 300 ms.
+  const { unseen } = workspaceDiff(task, cwd, quick ? { max: 800, budgetMs: 300 } : {});
   const posix = (f) => f.replace(/\\/g, "/"); // hooks record native separators on Windows
-  // Another session's edits are not this task's: skip files another open task wrote, and once this task has written
-  // UI of its own, files outside its own folders (several sessions often share one project folder).
+  // Another session's edits are not this task's: skip files another open task wrote, files that last changed before this task
+  // began, and once this task has written UI of its own, files outside its own folders (several sessions share one folder).
   const raw = readRaw(cwd);
   const theirs = new Set(Object.values(raw.tasks || {}).filter((t) => t.id !== task.id).flatMap((t) => (t.uiWrites || []).filter((w) => !w.unseen).map((w) => posix(w.file))));
   const top = (f) => (posix(f).includes("/") ? posix(f).split("/")[0] : ".");
   const mine = new Set(task.uiWrites.filter((w) => !w.unseen).map((w) => top(w.file)));
-  const fresh = unseen.filter((u) => (u.status !== "deleted" || !task.uiWrites.some((w) => posix(w.file) === u.file)) && !theirs.has(u.file) && (!mine.size || mine.has(top(u.file))));
+  const since = Date.parse(task.startedAt) || 0;
+  const fresh = unseen.filter((u) => (u.status !== "deleted" ? u.mtime >= since : !task.uiWrites.some((w) => posix(w.file) === u.file)) && !theirs.has(u.file) && (!mine.size || mine.has(top(u.file))));
   if (!fresh.length) return [];
   updateState((st) => {
     if (!st.task) return;

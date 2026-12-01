@@ -31,13 +31,24 @@ export function hashFile(abs) {
   }
 }
 
-/** Project-relative POSIX paths of the UI files (config.uiFiles, minus config.ignoreFiles), walking skip-listed folders out. */
-export function uiFilesIn(root = projectDir(), config = loadConfig(root)) {
+const isReadme = (rel) => /(^|\/)README\.md$/i.test(rel);
+/** The first folder of a project-relative POSIX path ("." for a file in the project root). */
+export const topOf = (rel) => (rel.includes("/") ? rel.split("/")[0] : ".");
+
+/**
+ * Project-relative POSIX paths of the UI files (config.uiFiles, minus config.ignoreFiles), walking skip-listed folders out.
+ * opts: roots (only files under these top folders), max (default 4000), budgetMs (stop walking after this long; `stat.truncated`
+ * says it was cut short), readme (false: README.md is not UI, it only is for a README task), stat (an object that receives `truncated`).
+ */
+export function uiFilesIn(root = projectDir(), config = loadConfig(root), opts = {}) {
   const ui = new RegExp(config.uiFiles, "i");
   const ignore = new RegExp(config.ignoreFiles, "i");
+  const { roots, max = MAX_FILES, budgetMs, readme = true, stat = {} } = opts;
+  const only = roots?.length ? new Set(roots) : null;
+  const t0 = Date.now();
   const out = [];
   const walk = (dir, depth) => {
-    if (depth < 0 || out.length >= MAX_FILES) return;
+    if (depth < 0 || stat.truncated) return;
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -45,13 +56,20 @@ export function uiFilesIn(root = projectDir(), config = loadConfig(root)) {
       return;
     }
     for (const e of entries) {
+      if (out.length >= max || (budgetMs && Date.now() - t0 > budgetMs)) {
+        stat.truncated = true;
+        return;
+      }
       if (e.name.startsWith(".") && e.isDirectory()) continue;
       const abs = path.join(dir, e.name);
       if (e.isDirectory()) {
-        if (!SKIP_DIR.test(e.name)) walk(abs, depth - 1);
+        if (SKIP_DIR.test(e.name)) continue;
+        if (only && dir === root && !only.has(e.name)) continue;
+        walk(abs, depth - 1);
       } else if (e.isFile()) {
         const rel = relPath(root, abs);
-        if (ui.test(rel) && !ignore.test(rel)) out.push(rel);
+        if (only && !only.has(topOf(rel))) continue;
+        if (ui.test(rel) && !ignore.test(rel) && (readme || !isReadme(rel))) out.push(rel);
       }
     }
   };
@@ -101,8 +119,10 @@ export function takeSnapshot(task, cwd) {
   if (!task) return null;
   const root = projectDir(cwd);
   const files = {};
-  for (const rel of uiFilesIn(root, loadConfig(cwd))) files[rel] = hashFile(path.resolve(root, rel));
-  const snap = { task: task.id, at: new Date().toISOString(), files };
+  for (const rel of uiFilesIn(root, loadConfig(cwd), { readme: task.surface === "readme" })) files[rel] = hashFile(path.resolve(root, rel));
+  // The folders this task works in: what the Stop hook looks at (not every folder of a big repo).
+  const roots = [...new Set([...Object.keys(files).map(topOf), ...(task.page?.dir ? [topOf(fwd(path.relative(root, path.resolve(root, task.page.dir))))] : [])])].filter((r) => r !== "..");
+  const snap = { task: task.id, at: new Date().toISOString(), roots, files };
   writeAtomic(snapshotFile(task.id, cwd), snap);
   try {
     for (const f of fs.readdirSync(snapDir(cwd))) {
@@ -128,13 +148,17 @@ export function markSeen(task, rel, cwd) {
 }
 
 /** UI files that differ from the snapshot and were never reported by a hook. Empty when there is no snapshot. */
-export function workspaceDiff(task, cwd) {
+export function workspaceDiff(task, cwd, opts = {}) {
   if (!task) return { unseen: [], snapshotAt: null };
   const snap = readSnapshot(task.id, cwd);
   if (!snap) return { unseen: [], snapshotAt: null };
   const root = projectDir(cwd);
   const now = {};
-  for (const rel of uiFilesIn(root, loadConfig(cwd))) now[rel] = hashFile(path.resolve(root, rel));
+  // With limits (the Stop hook) only the snapshot's own folders are looked at, within a file and time budget.
+  const stat = {};
+  const limited = opts.max || opts.budgetMs;
+  const roots = limited ? snap.roots || [...new Set(Object.keys(snap.files).map(topOf))] : undefined;
+  for (const rel of uiFilesIn(root, loadConfig(cwd), { ...opts, roots, stat, readme: task.surface === "readme" })) now[rel] = hashFile(path.resolve(root, rel));
   const unseen = [];
   for (const [rel, h] of Object.entries(now)) {
     if (snap.files[rel] === h) continue;
@@ -147,8 +171,9 @@ export function workspaceDiff(task, cwd) {
     }
     unseen.push({ file: rel, status: rel in snap.files ? "changed" : "new", mtime });
   }
-  for (const rel of Object.keys(snap.files)) if (!(rel in now) && !(snap.shot && !(rel in snap.shot.files))) unseen.push({ file: rel, status: "deleted", mtime: Date.now() });
-  return { unseen, snapshotAt: snap.at };
+  // A walk cut short can't say what was deleted.
+  if (!stat.truncated) for (const rel of Object.keys(snap.files)) if (!(rel in now) && (task.surface === "readme" || !isReadme(rel)) && !(snap.shot && !(rel in snap.shot.files))) unseen.push({ file: rel, status: "deleted", mtime: Date.now() });
+  return { unseen, snapshotAt: snap.at, truncated: !!stat.truncated };
 }
 
 /**
@@ -160,7 +185,7 @@ export function markShot(task, cwd) {
   const root = projectDir(cwd);
   const snap = readSnapshot(task.id, cwd) || { task: task.id, at: new Date().toISOString(), files: {} };
   const files = {};
-  for (const rel of uiFilesIn(root, loadConfig(cwd))) files[rel] = hashFile(path.resolve(root, rel));
+  for (const rel of uiFilesIn(root, loadConfig(cwd), { readme: task.surface === "readme" })) files[rel] = hashFile(path.resolve(root, rel));
   snap.shot = { at: new Date().toISOString(), files };
   writeAtomic(snapshotFile(task.id, cwd), snap);
 }

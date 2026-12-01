@@ -4,6 +4,7 @@
 import { loadConfig } from "./config.mjs";
 import { loadState, updateState } from "./state.mjs";
 import { filmEvent } from "./film.mjs";
+export { DRIP_TOOL_RE } from "./paths.mjs"; // one regex for the Drip tool prefix (hooks import it from paths.mjs: this file is too heavy for them)
 import { filmAsset } from "../modules/film/record.mjs";
 import * as workflow from "../modules/workflow/index.mjs";
 import * as refs from "../modules/refs/index.mjs";

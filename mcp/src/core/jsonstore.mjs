@@ -45,6 +45,24 @@ export function writeJsonAtomic(file, data) {
   fs.rmSync(tmp, { force: true });
 }
 
+/**
+ * withLock for hooks: a short wait (2 s), three tries with jitter, then give up. Returns { ok, value }; never throws for a
+ * busy lock (a hook must not crash the session), only for an error inside fn.
+ */
+export function tryLock(file, fn, { tries = 3, timeoutMs = 2000 } = {}) {
+  for (let i = 0; i < tries; i++) {
+    let got = false;
+    try {
+      const value = withLock(file, () => ((got = true), fn()), { timeoutMs });
+      return { ok: true, value };
+    } catch (e) {
+      if (got || !/^Timed out waiting for/.test(String(e?.message))) throw e;
+      sleep(20 + Math.random() * 80);
+    }
+  }
+  return { ok: false, value: undefined };
+}
+
 /** Run fn while holding <file>.lock. Synchronous on purpose: callers are short read-modify-writes. */
 export function withLock(file, fn, { timeoutMs = 5000, staleMs = 10000 } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });

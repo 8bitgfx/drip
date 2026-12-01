@@ -151,3 +151,14 @@ test("pieces on the page get a review note (never a blocker): unchanged, demo ef
   fs.writeFileSync(path.join(src, "components", "Card.tsx"), '<div className="bg-card text-foreground border-border" />');
   assert.deepEqual(pieceReview(t, root), [], "adapted and nothing left to decide: no note");
 });
+
+test("WS1: a short word counts as said when it is the user's whole message (ok, go, no)", () => {
+  const tr = { user: [{ at: "2026-11-25T10:00:00.000Z", text: "ok" }, { at: "2026-11-25T10:01:00.000Z", text: "No, go on with the footer" }], answers: [{ at: "2026-11-25T10:02:00.000Z", text: "Go!" }] };
+  assert.ok(userSaid(tr, "ok"));
+  assert.ok(userSaid(tr, "go"), "an answer counts too, punctuation aside");
+  assert.ok(userSaid(tr, "OK."));
+  assert.ok(!userSaid(tr, "no"), "inside a longer message it is not the whole message");
+  assert.ok(!userSaid(tr, "yo"));
+  assert.ok(!userSaid(tr, "ok", { after: "2026-11-25T10:00:30.000Z" }), "and not before the time it has to be after");
+  assert.ok(userSaid(tr, "no, go on with the footer"), "the usual loose quote still works");
+});

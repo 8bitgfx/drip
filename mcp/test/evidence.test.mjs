@@ -145,10 +145,10 @@ test("session start: a project with a master board gets a short pointer, any oth
   memory.recordFeedback({ text: "sharp", scope: "brand", source: "user-explicit", rule: { topic: "corners", value: "sharp" } });
   out = hook("session-start.mjs", {}, p);
   assert.match(out.hookSpecificOutput.additionalContext, /Approved direction "Paper" \(style sr1\); 1 approved rule/);
-  // an unfinished task is still reported, with the pointer after it
+  // a live task of this session adds no checklist here (the prompt hook carries it); the pointer stays
   state.updateState((st) => (st.task = state.newTask({ title: "pricing", size: "full", surface: "landing", guides: [] })));
   out = hook("session-start.mjs", {}, p);
-  assert.match(out.hookSpecificOutput.additionalContext, /design task from an earlier session is still open/);
+  assert.doesNotMatch(out.hookSpecificOutput.additionalContext, /still open|Task: pricing/);
   assert.match(out.hookSpecificOutput.additionalContext, /master board "Acme"/);
   // it can be turned off
   fs.writeFileSync(path.join(p, ".drip", "config.json"), JSON.stringify({ memory: { sessionPointer: false } }));
@@ -236,4 +236,51 @@ test("style_extract measures a rendered page (skipped when no Chrome/Edge is ins
 test.after(async () => {
   (await import("../src/modules/board/server.mjs")).closeServer();
   setTimeout(() => process.exit(0), 300);
+});
+
+test("WS1: drip_end({ abandon: true }) skips every check and writes an abandoned history entry; drip_status lists and discards", async () => {
+  const p = use(tmp("abandon"));
+  builtTask(p, { size: "full" });
+  state.updateState((st) => {
+    st.task.uiWrites = [{ file: "src/Hero.tsx", at: new Date().toISOString() }];
+    st.task.lastUiWriteAt = new Date().toISOString(); // unchecked UI: a normal drip_end refuses
+  });
+  assert.match((await call("drip_end", {})).text, /Not closed/);
+  const listed = await call("drip_status", { list: true });
+  assert.match(listed.text, /"hero".*THIS SESSION'S\s+live/);
+  const own = state.loadState().task;
+  const res = await call("drip_end", { abandon: true, reason: "not going anywhere" });
+  assert.match(res.text, /abandoned/);
+  assert.equal(state.loadState().task, null);
+  const last = state.loadState().history.at(-1);
+  assert.equal(last.id, own.id);
+  assert.equal(last.endedBy, "abandoned");
+  assert.equal(last.abandonReason, "not going anywhere");
+  // Another session's live task can't be discarded, an expired one can; both show in the list.
+  const at = Date.now();
+  const mk = (id, over) => ({ ...state.newTask({ title: id, size: "quick", surface: "app", guides: [] }), id, ...over });
+  const live = mk("liveone", { ownerSession: "other-live" });
+  const dead = mk("deadone", { ownerSession: "other-dead", touchedAt: at - 7 * 3600e3 });
+  fs.writeFileSync(path.join(p, ".drip", "state.json"), JSON.stringify({ version: 2, tasks: { [live.id]: live, [dead.id]: dead }, sessions: {}, history: [] }));
+  const all = (await call("drip_status", { list: true })).text;
+  assert.match(all, /liveone.*live/);
+  assert.match(all, /deadone.*expired/);
+  assert.match((await call("drip_status", { discard: "liveone" })).text, /still live/);
+  assert.match((await call("drip_status", { discard: "deadone" })).text, /Discarded/);
+  assert.ok(!/deadone/.test((await call("drip_status", { list: true })).text));
+});
+
+test("WS1: drip_status continues this session's own expired task (it is the session coming back for it)", async () => {
+  const p = use(tmp("revive"));
+  builtTask(p);
+  state.updateState(
+    (st) => {
+      st.task.touchedAt = Date.now() - 7 * 3600e3;
+    },
+    undefined,
+    { touch: false },
+  );
+  assert.ok(!state.liveTask(state.loadState().task));
+  assert.match((await call("drip_status")).text, /Task: hero/);
+  assert.ok(state.liveTask(state.loadState().task), "asking for it is continuing it");
 });

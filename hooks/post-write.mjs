@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { allow, filmEvent, hashFile, isUiFile, loadConfig, loadState, looksVisual, markSeen, out, readInput, run, shotHash, updateState, writeHints, hookDir } from "./lib.mjs";
+import { allow, changeInfo, filmEvent, hashFile, isOtherAgent, isUiFile, loadConfig, loadState, looksVisual, markSeen, out, readInput, run, shotHash, takeStash, updateState, writeHints, hookDir } from "./lib.mjs";
 
 // taste-skill's copy lint (no browser, ~0.1 s): slop words, stock lines, default names, invented stat strips.
 // Its FAILs and WARNs come back as lint issues; its INFO lines stay out.
@@ -30,20 +30,29 @@ function copyLint(file) {
 
 run(async () => {
   const input = await readInput();
+  if (isOtherAgent(input)) return allow(); // a subagent that isn't Drip's: nothing recorded
   const dir = hookDir(input);
   const ti = input.tool_input || {};
   const file = ti.file_path;
-  if (!file || !isUiFile(file, dir)) return allow();
+  const { task } = loadState(dir);
+  if (!file || !isUiFile(file, dir, task)) return allow();
   const abs = path.isAbsolute(file) ? file : path.join(dir, file);
   const rel = path.relative(dir, abs);
   const visual = input.tool_name === "Write" || looksVisual(ti);
 
-  const { task } = loadState(dir);
   const config = loadConfig(dir);
   if (task) {
     const body = [ti.content, ti.new_string, ...(ti.edits || []).map((e) => e.new_string)].filter(Boolean).join("\n");
-    // hints: what the recorder looks for on the page to place this write (the viewer moves the agent's cursor there)
-    filmEvent(task, { kind: "write", agent: input.agent_id || "main", type: input.agent_type || null, tool: input.tool_name, file: rel.replace(/\\/g, "/"), hints: writeHints(rel, body), summary: `${input.tool_name === "Write" ? "wrote" : "edited"} ${path.basename(rel)} (${body.split("\n").length} lines)` }, dir);
+    // What changed: from the tool's patch, else against the file as pre-write found it. Hints (what the recorder looks for on the
+    // page to place this write) come only from the changed lines, so a full rewrite of App.tsx that touches the hero points at the hero.
+    let now = null;
+    try {
+      now = fs.readFileSync(abs, "utf8");
+    } catch {
+      /* gone */
+    }
+    const changes = changeInfo(input, takeStash(task, abs, dir), now);
+    filmEvent(task, { kind: "write", agent: input.agent_id || "main", type: input.agent_type || null, tool: input.tool_name, file: rel.replace(/\\/g, "/"), changes: { added: changes.added, removed: changes.removed, rewrite: changes.rewrite }, hints: writeHints(rel, changes.lines.join("\n")), summary: `${input.tool_name === "Write" ? "wrote" : "edited"} ${path.basename(rel)} (${body.split("\n").length} lines)` }, dir);
   }
   if (task) markSeen(task, rel, dir); // an edit this hook saw is known: only edits that bypass it count as unseen at the end
   // The director's own lines add up (directorTooBig): builders and helpers don't count; build_prepare resets it.

@@ -337,9 +337,11 @@ test("the Stop hook does not block while a subagent (the critic) is running, and
   hookIn("agent-stop.mjs", { agent_type: "drip:critic" }, dir);
   assert.equal(state.agentsRunning(state.loadState(dir).task).length, 0);
   assert.equal(hookIn("stop.mjs", {}, dir)?.decision, "block");
-  // A foreground subagent is finished by the tool returning.
+  // SubagentStop owns finishing: the Agent tool returning (agent-run) no longer finishes a foreground subagent.
   hookIn("agent-start.mjs", { tool_name: "Agent", tool_input: { subagent_type: "drip:critic" } }, dir);
   hookIn("agent-run.mjs", { tool_name: "Agent", tool_input: { subagent_type: "drip:critic" } }, dir);
+  assert.equal(state.agentsRunning(state.loadState(dir).task).length, 1, "agent-run only counts critic runs");
+  hookIn("agent-stop.mjs", { agent_type: "drip:critic" }, dir);
   assert.equal(state.agentsRunning(state.loadState(dir).task).length, 0);
   // One that never reports expires.
   const t = state.loadState(dir).task;

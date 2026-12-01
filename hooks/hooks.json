@@ -31,7 +31,7 @@
         ]
       },
       {
-        "matcher": "mcp__.*drip.*__(drip_skip|drip_end|fitcheck_done|critic_prepare|critic_record|drip_brief|motion_voice|motion_music)",
+        "matcher": "mcp__(plugin_)?drip(_drip)?__(drip_skip|drip_end|fitcheck_done|critic_prepare|critic_record|drip_brief|motion_voice|motion_music)",
         "hooks": [
           {
             "type": "command",
@@ -78,7 +78,7 @@
         ]
       },
       {
-        "matcher": "mcp__plugin_drip_drip__drip_start",
+        "matcher": "mcp__(plugin_)?drip(_drip)?__drip_start",
         "hooks": [
           {
             "type": "command",
@@ -87,7 +87,7 @@
         ]
       },
       {
-        "matcher": "mcp__plugin_drip_drip__.*",
+        "matcher": "mcp__(plugin_)?drip(_drip)?__.*",
         "hooks": [
           {
             "type": "command",
@@ -102,6 +102,16 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\""
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/agent-start.mjs\""
           }
         ]
       }

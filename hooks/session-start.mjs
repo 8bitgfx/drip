@@ -1,27 +1,28 @@
-// SessionStart: only speaks when there is something to say — an unfinished Drip task, or strict mode.
-import { allow, checklist, loadConfig, loadState, orphanTasks, otherTasks, out, readInput, run, hookDir } from "./lib.mjs";
+// SessionStart: only speaks when there is something to say: this session's own expired task (a resume), other live
+// sessions in the folder, project memory, or strict mode. No checklist: the prompt hook carries it while a task is in use.
+import { allow, loadConfig, loadStateRaw, liveTask, otherTasks, out, readInput, run, taskAgeMs, hookDir } from "./lib.mjs";
 import { sessionPointer } from "../mcp/src/core/project.mjs";
+
+const ago = (ms) => {
+  const m = Math.round(ms / 60000);
+  return m < 60 ? `${Math.max(m, 1)} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+};
 
 run(async () => {
   const input = await readInput();
   const dir = hookDir(input);
-  // This session's own task, or one an ended session left open (mentioned, never enforced here).
-  const own = loadState(dir).task;
-  const task = own || orphanTasks(dir).find((t) => !t.skipped) || null;
   const config = loadConfig(dir);
+  const mine = loadStateRaw(dir).task;
+  // An expired task is only ever mentioned to the session that owns it (a resume), in one line.
+  const resumed = mine && !liveTask(mine, config) && input.session_id && mine.ownerSession === input.session_id ? mine : null;
   const load = "Load its tools with ToolSearch select:mcp__plugin_drip_drip__drip_status,mcp__plugin_drip_drip__drip_start,mcp__plugin_drip_drip__drip_guide.";
   const others = otherTasks(dir);
   const memory = sessionPointer(dir);
   const mem = memory ? ` [Drip] ${memory}` : "";
   const busy = others.length ? `\nOther live sessions are working on Drip tasks here (${others.map((o) => `"${o.title}"`).join(", ")}): they are theirs. Never drip_end them; drip_start your own task if you need one.` : "";
-  if (task)
-    return out({
-      hookSpecificOutput: {
-        hookEventName: "SessionStart",
-        additionalContext: `[Drip] A design task from an earlier session is still open:\n${checklist(task, config)}\nIf the user continues it, drip_status({ resume: true }) makes it this session's, then follow it. If they move on, leave it (it blocks nothing until UI is written) or, when the user says it is finished, resume it and drip_end it.${busy}${mem} ${load}`,
-      },
-    });
-  if (busy) return out({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `[Drip]${busy}${mem}` } });
+  const reopen = resumed ? `[Drip] Your design task "${resumed.title}" from ${ago(taskAgeMs(resumed))} is still open: drip_status to continue, or drip_end({abandon:true}).` : "";
+  if (reopen || busy)
+    return out({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `${reopen}${busy}${mem}${reopen ? ` ${load}` : ""}`.trim() } });
   if (memory && config.gates.mode !== "always") return out({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `[Drip] ${memory} ${load}` } });
   if (config.gates.mode !== "always") return allow();
   out({

@@ -72,7 +72,7 @@ test("a builder's or the critic's report is never the user asking for a new roun
     assert.equal(state.loadState(project).task.rework, undefined);
   }
   // The user's own words typed alongside a queued notification still count.
-  const r = spawnSync(process.execPath, [path.join(hooks, "prompt.mjs")], { input: JSON.stringify({ cwd: project, prompt: `${note}\nit's boring, redo it` }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: project } });
+  const r = spawnSync(process.execPath, [path.join(hooks, "prompt.mjs")], { input: JSON.stringify({ cwd: project, prompt: `${note}\nit's boring, redo the page` }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: project } });
   assert.match(JSON.parse(r.stdout).hookSpecificOutput.additionalContext, /NEW ROUND/);
 });
 
@@ -87,13 +87,19 @@ test("shell writes are found: redirects, heredocs, tee, sed -i, PowerShell, inli
   assert.deepEqual(shellWrites("grep -n foo src/a.tsx | head"), []);
 });
 
-test("the shell gate refuses UI writes during a task and lets other commands through", () => {
-  state.saveState({ task: builtTask() }, project);
+test("the shell gate refuses UI writes while the loop still needs something and lets other commands through", () => {
+  const unlooked = builtTask();
+  delete unlooked.deal; // the deal is still missing
+  state.saveState({ task: unlooked }, project);
   const run = (command) => spawnSync(process.execPath, [path.join(hooks, "pre-shell.mjs")], { input: JSON.stringify({ cwd: project, tool_name: "Bash", tool_input: { command } }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: project } });
-  const denied = run("cat >> src/index.css <<'EOF'\n.a{}\nEOF");
+  const write = "cat >> src/index.css <<'EOF'\n.a{}\nEOF";
+  const denied = run(write);
   assert.equal(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecision, "deny");
-  const ok = run("npm run build");
-  assert.ok(!ok.stdout.includes("deny"));
+  assert.match(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecisionReason, /deal/);
+  assert.ok(!run("npm run build").stdout.includes("deny"));
+  // Nothing missing: the shell may write, and the Stop hook folds the change in.
+  state.saveState({ task: builtTask() }, project);
+  assert.equal(run(write).stdout, "");
 });
 
 test("an accented word in the headline is a warning, not a blocker", () => {
