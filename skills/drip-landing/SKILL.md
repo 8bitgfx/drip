@@ -12,3 +12,10 @@ Applies to any page whose job is to make a stranger understand an offer and act.
 - The hero's picture is the product, place or work itself; software shows its real UI big, once.
 - Proof comes only from real material; never invent testimonials, stats, logos, ratings or user counts.
 - The main action has one wording everywhere; no dark patterns.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Choosing and building the hero | `drip_guide landing/heroes` |
+| Pricing, the close and honest conversion | `drip_guide landing/pricing` |
+| Section anatomy below the hero | `drip_guide landing/sections` |

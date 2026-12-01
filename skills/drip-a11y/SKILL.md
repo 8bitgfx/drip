@@ -12,3 +12,8 @@ Applies to every interactive UI. Call `drip_guide a11y` for the full rules; it r
 - Every focusable element shows a `:focus-visible` ring: 2px solid, 2px offset, 3:1, instant. Never `outline: none` without a replacement.
 - Native first: `<button>`, `<a href>`, `<label>`, `<dialog>`; ARIA only fills gaps.
 - Touch targets 44x44 CSS px (never under 24x24); reduced motion handled; never colour alone.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Auditing a screen or component against WCAG 2.2 A/AA, per-component patterns | `drip_guide a11y/checklist` |

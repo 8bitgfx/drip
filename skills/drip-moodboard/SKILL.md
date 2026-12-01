@@ -12,3 +12,9 @@ Steps 3-5 of the full loop; the fast loop deals a layout with `layout_deal` inst
 - 2-3 directions that differ in idea; a palette or font swap is the same idea rendered twice.
 - Each direction is named like a movement with a 3-sentence manifesto, rendered at equal fidelity; no strawman.
 - The critic ranks before the user sees anything; chosen = locked, never graft losers onto the winner.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Writing, tiling and reworking direction cards | `drip_guide moodboard/directions` |
+| Presenting the board, asking with buttons, locking the choice | `drip_guide moodboard/presenting` |

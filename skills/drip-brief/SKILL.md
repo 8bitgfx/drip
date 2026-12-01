@@ -12,3 +12,9 @@ Step 1 of the full loop (`drip_start({ loop: "full" })`); the fast loop only sta
 - Option 1 of every question is your recommendation, marked "(Recommended)"; "Other" stays open.
 - Ambition is `bold` unless the user asked for plain, safe or conservative.
 - Never take a real brand's colours or fonts from memory (`drip_guide brief/brand-truth`); never invent a metric, quote, logo or customer count.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Reading an existing project's stack, tokens, fonts and copy before designing | `drip_guide brief/project-scan` |
+| Asking the one round of four-button questions | `drip_guide brief/questions` |

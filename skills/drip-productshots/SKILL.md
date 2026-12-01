@@ -12,3 +12,10 @@ Applies to every faux or mocked UI picture. Call `drip_guide productshots` for t
 - It reads as a real product, simplified: full structure in quiet greys, real words only on the 3 to 7 strings the story is about.
 - One hero object; it fills at least two thirds of the stage and runs 10 to 40% off an edge.
 - Real chrome and real logos only; faux UI is a picture: `role="img"` with an `aria-label`.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| An animated product demo | `drip_guide productshots/animated-demos` |
+| Bento grids | `drip_guide productshots/bento` |
+| Device frames, crops and satellites | `drip_guide productshots/frames` |

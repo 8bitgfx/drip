@@ -1,8 +1,6 @@
 # Ambition: bold within the Book
 
-Drip's default is **bold within the Book**: the page follows its Muse hard and makes one decision the references didn't (the Signature), executed with finish good enough to be saved and sent around. Familiar structure is fine when the idea is not. Being different for its own sake is not the goal; being unmistakable is.
-
-What people save: a clear idea, set big, with the real thing in front of it, one colour story committed at page scale, and motion that feels considered. What they scroll past: a flat page with nothing to look at, a template that works for any competitor, and loudness with no idea.
+Default: **bold within the Book**. The page follows its Muse hard and makes one decision the references didn't (the Signature), finished well enough to be saved and sent around. Familiar structure is fine when the idea is not. Be unmistakable, not different for its own sake.
 
 ## The ambitions
 - **bold within the Book** (default): the Signature on every surface, scale as the voice, craft to the Apple finish bar (`drip_guide craft`). Every risk traces back to the Muse or the subject.
@@ -17,16 +15,8 @@ What people save: a clear idea, set big, with the real thing in front of it, one
 5. **Craft.** Hover, press, scroll and load states considered; nothing broken or cut off.
 6. **Real.** Real product, real copy, real numbers. Beauty never comes from fake content.
 
-## The slop Drip refuses (unless the Book earns it)
-Full list: `rules/slop-tells`. The headline ones:
-| Slop | Why | Go instead |
-|---|---|---|
-| Framework-default colours (Tailwind indigo, purple-to-pink), a sparkles icon | Untouched defaults | The Book's palette story |
-| Cream paper + terracotta + polite serif ("tasteful AI") | What every model makes for "warm" | A palette taken from the product or its pictures |
-| Effects with nothing under them | No content | The real product or work in front of any effect |
-| A hero plus three equal icon cards | The empty template | The Signature carried into the first section |
-| Inter or Geist as the only voice, at one weight | No voice | The Book's type voice, set with care |
-| A blob/aurora hero, a bento of icon cards | Drip's own refuse list | Only if a studied reference earned it and the Book allows it |
+## The slop Drip refuses
+One list: `rules/slop-tells` (machine rules in `content/data/slop.json`, run by `fitcheck_lint`). A blob/aurora hero or a bento of icon cards is on the Book's own refuse list unless a studied reference earned it.
 
 ## How to make it good
 - **The picture carries the page**: product UI, a render, real photography, a visualisation of real data. Type supports it, or is the picture when the Book says so.

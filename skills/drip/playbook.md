@@ -1,60 +1,33 @@
 # Drip playbook
 
-Build from this. It covers Persuade (landing pages, product sites) and Experience (portfolios, showcases). Numbers are at 1440×900 and 390×844, and `kit/base.css` holds them (`drip_kit` copies it into the project). Everything else in Drip is a reference: read a guide only when the step needs it (`drip_guide <topic>`).
-
-## The bar
-In `taste.md` (it comes with this playbook): the lead and the five tests, the bar, what leads the page for each kind of business, the house rules, copy and the Never list. The finish bar is the craft digest (served with every task; `drip_guide craft`, `drip_guide apple` for depth). This playbook is the order of work for the full loop.
+The full loop for Persuade (landing pages, product sites) and Experience (portfolios, showcases). Numbers are at 1440x900 and 390x844; `kit/base.css` holds them (`drip_kit` copies it in). The bar and the Never list are in `taste.md`; the finish bar is `drip_guide craft`, `drip_guide apple`.
 
 ## Material and job
-4. Read the project first: package.json, tokens, fonts, DESIGN.md, nearby pages. Never ask what you can look up.
-5. Ask only what the request and the project leave open: `drip_start` lists those questions and the cap (often 0-2, never padded to 4). Material comes first when it is open: what can the page show (screens, photos, the work, real numbers, a named quote)? Then `drip_brief`.
-6. Write four lines: what it is, who it's for, the one action, and the material (real / pictures / absent). Never invent a customer, quote, logo or user count: that section is left out. Prices, plans, product data and sample outputs you write yourself, realistic for the market, and list as assumptions at hand-off. No placeholders.
-7. Name the mode:
-   - **Persuade**: the offer and the action are clear in the first viewport.
-   - **Experience**: the work itself leads from the first viewport, and the interface recedes.
+1. Read the project first (tokens, fonts, DESIGN.md, nearby pages); never ask what you can look up.
+2. Ask only what is left open (`drip_start` lists the questions, often 0-2), material first. Then `drip_brief`.
+3. Write four lines: what it is, who it's for, the one action, the material. Never invent a customer, quote, logo or user count: leave the section out. Prices, plans and sample data you write yourself, listed as assumptions at hand-off. No placeholders.
+4. Mode: **Persuade** (offer and action clear in the first viewport) or **Experience** (the work leads; the interface recedes).
 
-## Look (fast)
-8. References in two passes. **Taste** (the ideas): search by what the product IS, in 1-2 words, never the task sentence or the client's domain: `refs_search("<subject> landing page")` and `refs_gallery({ query: "<subject>" })`; for a redesign, `refs_site` the current site first to name the subject. `refs_tag` "landing page" adds well-made work from other subjects for craft. Pick the 3-4 strongest that fit the brief, `refs_view`, `refs_study`. **Reality** (the sizes): `refs_site` on 2 shipped sites known for their design; it measures h1, h2 and body px. Take the idea from taste, the numbers from reality. Never docs, wikis or GitHub pages: they show the default, not the bar. Studies must BE what you are building.
+## Look
+5. **Taste** (ideas): search by what the product IS in 1-2 words, never the task sentence (`refs_search("<subject> landing page")`, `refs_gallery({ query: "<subject>" })`); for a redesign `refs_site` the current site first. Pick the 3-4 strongest, `refs_view`, `refs_study`. **Reality** (sizes): `refs_site` on 2 shipped sites known for design (measures h1, h2, body px). Never docs or wiki pages.
 
-If `drip_start` printed PROJECT MEMORY, the project already has a master board and maybe an approved direction and rules. Fidelity mode (default): extend that system, research only what is new, `board_attach({ adopt: true, carry: true })`; the brief, the references gate, the critic and the fit check are still this task's own. Redesign mode: propose, never replace. Write what the user says about taste with `feedback_record` (scope page, feature or brand), not into chat memory. Details: `drip_guide moodboard`.
+With PROJECT MEMORY in `drip_start`: fidelity mode (default) extends that system (`board_attach({ adopt: true, carry: true })`); brief, references gate, critic and fit check stay this task's own. Redesign mode proposes, never replaces.
 
 ## Direction: the Book
-9. Write the Book (`drip_book`) after the look and before any comp or deal: the Muse (an id in `muses.json`, or a named designer you studied), the idea in one sentence from this client's own subject, the Signature (one concrete form repeated on 3+ surfaces), the refuse list (3+ items, one from Drip's own in `rules/drip-book.md`), the palette story, the type voice, one or two motion verbs. Add one sentence of physical scene (who, where, what light); it decides light or dark. Answer the swap-test question it returns.
-10. Refuse, unless the brief pinned one: a cream ground with a serif and a terracotta accent; effects with nothing real under them; Tailwind's default indigo or purple-to-pink; Inter, Geist or Space Grotesk as the only voice; a hero plus three cards. A well-made SaaS page is not a default to refuse: judge the execution and whether the Book earned it.
-
-    Swap test: put a competitor's name on it. If it still works, change the idea.
-11. Colour: commit at page scale. The Book's palette story decides it: one colour story, the accent marks the action. A calm ground with colour carried by imagery is one valid story, never the assumed one. A flat page with nothing to look at and one coloured button is the real default to avoid.
-12. Pick faces by the Book's type voice (`fonts_pair`): one family with range, or a display face with good details and a text face. Mono only inside code, a measurement or a tabular figure; never for labels, nav, buttons, body or headings; never more than 10% of the page's text.
-13. The Signature is the subject's strongest real form, shown at its best on the first screen. Then name how it shows in each section below, in a different form each time. A Signature that lives only in the hero is a sticker.
-
-## The kind of business decides the pictures
-See "What leads the page" in `taste.md`. `layout_deal` deals the set for the kind; `parts_list` and `components_find` have the pieces.
-
-## House rules
-In `taste.md`.
+6. `drip_book` after the look, before any comp or deal: the Muse (an id in `muses.json` or a studied designer), the idea in one sentence, the Signature (one concrete form repeated on 3+ surfaces), the refuse list (3+ items, one from `rules/drip-book.md`), palette story, type voice, one or two motion verbs, and one sentence of physical scene (who, where, what light). Answer its swap-test question: with a competitor's name on it, if it still works, change the idea.
+7. Refuse, unless the brief pinned one: cream + serif + terracotta; default indigo or purple-to-pink; Inter, Geist or Space Grotesk as the only voice; hero plus three cards.
+8. One colour story, the accent marks the action. Faces by the Book's type voice (`fonts_pair`); mono only in code or tabular figures.
+9. The Signature is the subject's strongest real form, best on the first screen, then shown per section in a different form.
 
 ## Compose in pixels before CSS
-14. References first, then `board_create` → `board_directions` with two directions that are different IDEAS (not one idea in two colours; the critic flags near-duplicates). Read the gold page closest to yours first (`drip_guide examples/gold`). Each direction needs:
-    - its `idea` in one line, and what it `takes` from which studied references (a decision, never only colours);
-    - a thesis (`manifesto`);
-    - a palette in role order;
-    - two faces;
-    - a real `headline` (8 words or fewer);
-    - a concrete `picture`;
-    - a `layout`.
-
-    It renders each as a first-viewport comp at real size. Rank the comps yourself (the critic reviews the final build once, never directions). Drop the weak ones; show the user the two strongest comps as images and let them pick (AskUserQuestion → `board_choose`). No moodboard page unless they ask for one (`board_open`). After the pick comes the system: tokens now, DESIGN.md at the hand-off (earlier only if the user asks), and on a big project a living system page (`drip_kit template "system"`).
-15. Redo a comp before showing it if any of these is true:
-    - it could be any brand's hero;
-    - the picture isn't the subject's real thing;
-    - the headline wraps to 4+ lines.
+10. `board_create` then `board_directions`: two directions that are different IDEAS; read the closest gold page first (`drip_guide examples/gold`). Each has an `idea`, what it `takes` from which references, a `manifesto`, a palette in role order, two faces, a real `headline` (8 words or fewer), a concrete `picture`, a `layout`. Comps render at real size. Show the two strongest and let the user pick (AskUserQuestion, `board_choose`). Then tokens now, DESIGN.md at hand-off, a system page on big projects (`drip_kit template "system"`). Redo a comp if it could be any brand's hero or the headline wraps to 4+ lines.
 
 ## System (`kit/base.css`; never add a role)
-16. Use exactly seven type roles (desktop / phone):
+11. Exactly seven type roles:
 
 | Role | 1440 | 390 | Line height | Tracking |
 |---|---|---|---|---|
-| Display (hero h1) | `--t-display`, size set by the Book (a `clamp()`) | scaled | 1.0-1.1 | -0.02 to -0.035em |
+| Display (hero h1) | `--t-display`, Book-set `clamp()` | scaled | 1.0-1.1 | -0.02 to -0.035em |
 | Statement | 72px | 40px | 1.05 | -0.03em |
 | Section (h2) | 56px | 34px | 1.1 | -0.02em |
 | Item (h3) | 26px | 22px | 1.25 | -0.01em |
@@ -62,88 +35,27 @@ In `taste.md`.
 | Body | 18px | 17px | 1.6 | 0 |
 | Small | 14px | 14px | 1.45 | 0 |
 
-    No eighth size, and nothing under 14px except the legal line. The hero is clearly bigger than the section head, and the section head about 2× the item title.
-    Display size comes from the Book: scale is the voice, so when type is the picture it goes very big, and when a picture carries the hero the h1 steps back. Never shout by reflex.
-17. Display text uses one weight, one style and one colour, with no accented word. It gets its weight from size and tracking. Use three weights at most, picked as extremes (400 with 700, or 300 with 800).
-18. Labels, nav, captions, meta and tags use the text face at Small or Body size, in sentence case and untracked. No eyebrows.
-19. Container: `min(100% - 2 gutters, 1312px)`, with gutters of 64 / 48 / 24. Use 12 columns with a 32px gap. Every block starts on a column line, and the left text edge is the same from the nav to the footer.
-20. Spacing follows the scale 4 8 12 16 24 32 48 64 96 128 144 176. Section gaps are 96-176, mixed and earned by mass. A heading sits 16-24px above its line, and the head block sits 48-64px above its content.
-21. Measure: 45-70ch on paragraphs, and a `max-width` in ch on each heading. Use `text-wrap: balance` on heads, `pretty` on body, and `tabular-nums` on figures that compare.
-22. Run `drip_kit` (it needs the Book) and fill in the faces and colours from BOOK.md in the page's own tokens. Then `drip_mark system`. DESIGN.md is written at the end, at the hand-off, unless the user asks for it earlier.
+Nothing under 14px except the legal line. Hero clearly bigger than the section head (about 2x the item title); a picture-led hero steps the h1 back.
+12. Display: one weight, style and colour, no accented word. At most three weights, extremes (400 with 700). Labels, nav, captions: text face at Small or Body, sentence case, untracked; no eyebrows.
+13. Layout: container `min(100% - 2 gutters, 1312px)`, gutters 64 / 48 / 24; 12 columns, 32px gap; one left text edge nav to footer. Spacing scale 4 8 12 16 24 32 48 64 96 128 144 176; section gaps 96-176; head block 48-64px above content. Measure 45-70ch, `text-wrap: balance` on heads, `pretty` on body, `tabular-nums` on figures.
+14. Run `drip_kit` (needs the Book), fill faces and colours from BOOK.md, then `drip_mark system`.
 
 ## Plan the page
-23. Plan 6-9 sections with `board_plan`, hero and footer included. One line per section: its id, its one idea, the reference move it borrows (which studied page, which decision), its picture (what kind and which tool or file makes it), its mass, and how the thesis shows there. No two neighbouring sections share a layout; three sections on one layout is a template.
-    - **Eye candy, planned:** two or three moments people will screenshot, each taken from a reference: a visualisation built in code from real data, a bento of live product UI, an interactive demo, a scroll or hover reveal with a reason, a big footer (wordmark, sitemap, a last call to action). Not every section is text beside a picture: vary the form.
-    - **Where the parts come from:** `components_find` for the interactive and eye-candy pieces (galleries, bentos, prompt boxes, pricing, footers, charts) and build on the best one; a picture source for each picture (`images_search` with Imageory first, `art_generate`, `shader_hero`, `mockup_render` for screens, the user's own files). A gate asks for both before UI is written.
-24. Every section has mass. A heading plus a paragraph is not a section: merge it or give it a picture. Mass is one of:
-    - a visual 360px or taller;
-    - a set of 3-4 across the width;
-    - a list or table of 3+ rows across 10+ columns;
-    - a working control;
-    - a statement at Section size or larger.
-25. Height follows content. Never pad a section toward 100vh. No screen holds more than about 160px of nothing. When a page looks empty, make the content bigger, never the gaps.
-26. Aim for about 80 words per screen. The hero holds a headline of 8 words or fewer, one sentence, and one or two actions. Fullness comes from scale and pictures, never from more words.
-27. Fill the pictures in this order:
-    1. The user's material.
-    2. Screenshots of the real product.
-    3. The product or the work built in HTML at full fidelity, with realistic content labelled as synthetic. Mark it `data-visual`. For software, AI and portfolios this is the default: the work, big.
-    4. `gen_image` from the direction, when there's a key.
-    5. Licensed photos (`images_search`), credited in one footer line.
-    6. Type at full scale, when the subject is words.
-
-    Every section below the hero shows something, and no two picture-less sections touch.
-28. Rhythm:
-    - Alternate dense and calm sections.
-    - Put one contrasting band (`.band`) in the second half, holding the strongest picture.
-    - Calm the last third, and end on a real close that repeats the action.
-29. Motion:
-    - The Book's one or two verbs, nothing else. UI motion runs 120-300 ms.
-    - One entrance on load (`.enter`).
-    - One signature moment in its own section (two on 8+ sections).
-    - Nothing else moves because the page scrolled.
-    - Every moving thing has a reduced-motion final state.
+15. Plan 6-9 sections with `board_plan`, hero and footer included. One line each: id, one idea, the reference move borrowed, its picture (kind and tool or file), mass, how the thesis shows. No neighbours share a layout. Include 2-3 eye-candy moments from references (data viz, bento of live product UI, interactive demo). `components_find` for interactive pieces and a picture source per picture (`images_search`, `art_generate`, `shader_hero`, `mockup_render`, the user's files); a gate asks for both before UI is written.
+16. Every section has mass: a visual 360px+ tall; a set of 3-4 across the width; a list or table of 3+ rows; a working control; or a statement at Section size or larger.
+17. Height follows content (no padding toward 100vh; no screen with ~160px or more of nothing). About 80 words per screen; the hero is a headline of 8 words or fewer, one sentence, one or two actions. Rhythm: alternate dense and calm; one contrasting band (`.band`) in the second half holding the strongest picture; end on a close repeating the action.
+18. Fill pictures in order: (1) the user's material; (2) screenshots of the real product; (3) the product built in HTML at full fidelity, realistic content labelled synthetic, marked `data-visual` (default for software); (4) `gen_image` when a key exists; (5) licensed photos (`images_search`), credited in one footer line; (6) type at full scale when the subject is words. Every section below the hero shows something.
+19. Motion: the Book's one or two verbs; UI motion 120-300 ms; one entrance on load (`.enter`); one signature moment in its own section; reduced-motion final states (`drip_guide interaction`).
 
 ## Build: hero first
-30. Build the nav and hero only, then `fitcheck_shot({ url, hero: true })`. It measures these, and every one must pass before any section is written:
-    - the h1 is at the Display token;
-    - the picture is at least 6 columns wide and at least 60% of the screen tall, or, with no picture, the h1 spans 8 or more columns;
-    - an action is visible;
-    - there are at most 160px of nothing under the content.
-30b. Centre by eye, not by maths. The centre of a thing is where a viewer puts it: a box with drips hanging off it is centred on the box, a play triangle on its mass, a mark with a tail or sparkle on its body. Bounding boxes lie. Run `optical_center` on any mark, icon, cut-out or illustration you centre in a container, align in a lockup, or rotate/scale/swing; use the body centre it returns for the offset and for `transform-origin` (a hanging or swinging thing pivots where it attaches). Then nudge by eye: centred shapes read low, so lift them 1-3%.
-31. Then build the sections in plan order. Commit every atom: buttons, links, inputs, nav and footer all speak the direction's language. Restyle library components to the tokens.
-32. Floor (the kit has it; keep it):
-    - Every colour and font comes from a token.
-    - Every control has `:focus-visible` plus hover, press and disabled states.
-    - Reduced motion is handled.
-    - Touch targets are 44px.
-    - Body text meets 4.5:1 contrast (`palette_check`).
-    - Nothing scrolls sideways at 320px.
-    - Never `transition: all`.
-
-## Never
-33. The Never list is in `taste.md`; the slop lint and the critic check it.
+20. Build nav and hero only, then `fitcheck_shot({ url, hero: true })`. Before any section: the h1 is at the Display token; the picture is 6+ columns wide and 60%+ of the screen tall (no picture: the h1 spans 8+ columns); an action is visible; at most 160px of nothing under the content.
+21. Run `optical_center` on any mark or icon you centre or rotate; use its body centre for offset and `transform-origin`.
+22. Build the sections in plan order; restyle library components and every atom (buttons, links, inputs, nav, footer) to the tokens.
+23. Floor (the kit has it): every colour and font from a token; every control has `:focus-visible`, hover, press, disabled; reduced motion handled; touch targets 44px; body 4.5:1 (`palette_check`); no sideways scroll at 320px; never `transition: all`.
 
 ## Finish
-37. Re-checks while fixing: `fitcheck_shot({ numbersOnly: true })` or `section: "#id"` (no screenshots, a fraction of the time and context). The full shot is for the page gate: `fitcheck_shot({ url })` shoots the whole page at 1440 and 390 and runs the page gate. It blocks on any of these:
-    - text covered by a shape drawn over it;
-    - more than 7 sizes or 2 families;
-    - more than 10% mono;
-    - body under 17px on desktop or 16px on phone;
-    - an h1 under the Display token;
-    - a median h2 under 40px;
-    - a screen more than half empty;
-    - two picture-less sections touching;
-    - sideways scroll.
-
-    Read each screen: is something on it big enough to be its reason? Squint: does each section have a shape, and does the page have a rhythm of heavy and light? Fix every miss.
-37b. `drip_check({ changed: true })`: the project's own lint, types and tests, the slop lint and the reuse audit on what changed. Fix every fail.
-38. The critic runs exactly once, on the full page in fresh context, with the Book (`critic_prepare kind "build"`), before `drip_end`. Fix every S0 and S1 yourself; there is no second round unless the user asks. Then `fitcheck_done`.
-39. Hand off (`drip_end`):
-    - desktop and phone screenshots;
-    - the critic's verdict in its own words;
-    - what's left;
-    - every assumed fact;
-    - every slot, with what the user's own material should show.
-
-## Talk
-40. Lead with decisions, in 3-6 short lines per message. Show the board link and screenshots instead of describing them. Ask one question at a time with buttons. Never paste tool output.
+24. Re-check with `fitcheck_shot({ numbersOnly: true })` or `section`. The full `fitcheck_shot({ url })` shoots at 1440 and 390 and runs the page gate, which blocks on: text covered by a shape; more than 7 sizes or 2 families; over 10% mono; body under 17px desktop or 16px phone; an h1 under the Display token; a median h2 under 40px; a screen over half empty; two picture-less sections touching; sideways scroll. Fix every miss.
+25. `drip_check({ changed: true })`: lint, types, tests, slop lint and reuse audit on what changed. Fix every fail.
+26. The critic runs once, on the full page in fresh context with the Book (`critic_prepare kind "build"`), before `drip_end`. Fix every S0 and S1; no second round unless the user asks. Then `fitcheck_done`.
+27. Hand off (`drip_end`): desktop and phone screenshots, the critic's verdict in its own words, what's left, every assumed fact and slot.
+28. Talk: decisions in 3-6 short lines; show screenshots instead of describing; one question at a time with buttons; never paste tool output.

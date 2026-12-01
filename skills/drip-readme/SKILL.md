@@ -12,3 +12,10 @@ Applies to any README or repo front page. Call `drip_guide readme` for the full 
 - Show, don't tell: a screenshot, GIF or diagram replaces any paragraph that describes what it looks like or does.
 - Every image with a background ships as a `<picture>` with a dark source; badges 3-5; diagrams are mermaid `flowchart TD`.
 - No slop: no emoji bullets, fake stats or generic taglines. Look at the rendered GitHub page, never the Markdown source.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| README order, budget, GitHub's own parts | `drip_guide readme/anatomy` |
+| A hero banner or bento for a project with no screen | `drip_guide readme/art` |
+| README heroes, GIFs, light/dark, diagrams | `drip_guide readme/visuals` |

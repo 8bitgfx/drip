@@ -12,3 +12,10 @@ Applies to tokens, theming and DESIGN.md. Call `drip_guide system` for the full 
 - Three layers: primitive, semantic, component. Components read semantic tokens only.
 - Name tokens by role, never by value or look. One 4px spacing scale, one radius family, one shadow ladder, one z-index ladder.
 - Themes remap semantic tokens only; every text/surface pair passes `palette_check` in both themes.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Writing DESIGN.md | `drip_guide system/design-md-template` |
+| Wiring light, dark and brand themes | `drip_guide system/theming` |
+| Token file structure and naming; Tailwind v4 / shadcn mapping | `drip_guide system/tokens` |
