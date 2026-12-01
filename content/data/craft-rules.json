@@ -1,0 +1,22 @@
+{
+  "_about": "Craft checks measured on the rendered page (core/craftaudit.mjs, run from fitcheck_shot). Each rule: id, severity (error|warn|info), one-line fix. Only error-level rules stop fitcheck_done, unless the director records an exception with a reason. Thresholds live in config.craft (defaults in craftaudit.mjs). The guides (drip_guide craft / apple) name these ids.",
+  "rules": [
+    { "id": "craft/padding-mismatch", "severity": "error", "fix": "Give every sibling of a kind the same padding and gap (one class or one token), so the odd one out matches the rest." },
+    { "id": "craft/off-scale", "severity": "warn", "fix": "Move padding, margin and gap onto the spacing scale: multiples of 4 px (4, 8, 12, 16, 24, 32, 48, 64, 96) or a --space-* token." },
+    { "id": "craft/lopsided", "severity": "warn", "fix": "Make left and right padding equal on a container whose content is centred (padding-inline), keeping an icon side 2-4 px lighter only on buttons." },
+    { "id": "craft/rhythm", "severity": "info", "fix": "Match a section's top and bottom padding (or let one side change only for a visible reason such as an image bleeding off the edge)." },
+    { "id": "craft/concentric", "severity": "warn", "fix": "Inner radius = outer radius minus the padding between them: border-radius: calc(var(--outer-radius) - var(--padding))." },
+    { "id": "craft/accent-overuse", "severity": "warn", "fix": "Keep the accent colour to about 10% of the page (12% at most): the primary action and signal states, not decoration or big fills." },
+    { "id": "craft/no-dominant", "severity": "warn", "fix": "Let one ground colour cover at least half the page (60/30/10): merge near-duplicate backgrounds or quiet the second large fill." },
+    { "id": "craft/too-many-hues", "severity": "warn", "fix": "Use at most three hue families: one brand hue, one support hue, plus tinted neutrals; fold the rest into those." },
+    { "id": "craft/icon-size", "severity": "warn", "fix": "Size an icon next to a label to 0.9-1.3x the label's cap height (about 1em wide for a 16 px label)." },
+    { "id": "craft/icon-baseline", "severity": "warn", "fix": "Centre the icon on the label's x-height centre (align-items: center, then nudge with translateY(1px) when needed)." },
+    { "id": "craft/icon-optical", "severity": "warn", "fix": "Shift the icon by the suggested translate so its visual body, not its box, sits in the middle (play triangles and arrows lean toward their mass)." },
+    { "id": "craft/icon-weight", "severity": "warn", "fix": "Use one stroke width for all icons in a row (and match it to the text weight): set stroke-width once on the icon component." },
+    { "id": "craft/icon-family", "severity": "warn", "fix": "Pick one icon family for the whole page (icons_search) and replace the stragglers." },
+    { "id": "craft/measure", "severity": "warn", "fix": "Hold body text to 45-80 characters per line: max-width: 62ch on the paragraph (or a wider column at small widths)." },
+    { "id": "craft/leading", "severity": "warn", "fix": "Body text wants line-height 1.4-1.7; display sizes want 1.0-1.2 (the bigger, the tighter)." },
+    { "id": "craft/display-tracking", "severity": "info", "fix": "Tighten tracking on display type over 48 px: letter-spacing: -0.02em (never positive)." },
+    { "id": "craft/target", "severity": "warn", "fix": "Make touch targets at least 44x44 px on the phone layout (min-height: 44px, or pad the hit area)." }
+  ]
+}

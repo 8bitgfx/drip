@@ -24,11 +24,18 @@ export function loadRules(cwd) {
   return rules;
 }
 
-/** Lint one file's text. Returns [{ id, severity, line, message, fix, count }]. */
-export function lintText(source, rules) {
+/**
+ * Lint one file's text. Returns [{ id, severity, line, message, fix, count }].
+ * Rule fields beyond pattern: min (at least this many matches), distinct (at least this many different matched strings),
+ * multiline (match across lines in the whole source), unless (skip when the file also matches this), skipWhen (a tool id
+ * in opts.skip: the external linter that covers this rule runs on this file, so the regex stays quiet).
+ */
+export function lintText(source, rules, opts = {}) {
   const out = [];
   const lines = source.split("\n");
+  const skip = opts.skip || new Set();
   for (const r of rules) {
+    if (r.skipWhen && skip.has(r.skipWhen)) continue;
     let re;
     try {
       re = new RegExp(r.pattern, `${(r.flags || "").replace("g", "")}g`);
@@ -37,12 +44,23 @@ export function lintText(source, rules) {
     }
     if (r.unless && new RegExp(r.unless, "i").test(source)) continue;
     const hits = [];
-    lines.forEach((l, i) => {
-      re.lastIndex = 0;
-      const n = (l.match(re) || []).length;
-      for (let k = 0; k < n; k++) hits.push(i + 1);
-    });
+    const found = [];
+    if (r.multiline) {
+      for (const m of source.matchAll(re)) {
+        hits.push(source.slice(0, m.index).split("\n").length);
+        found.push(m[0]);
+      }
+    } else {
+      lines.forEach((l, i) => {
+        re.lastIndex = 0;
+        for (const m of l.matchAll(re)) {
+          hits.push(i + 1);
+          found.push(m[0]);
+        }
+      });
+    }
     if (!hits.length || hits.length < (r.min || 1)) continue;
+    if (r.distinct && new Set(found.map((x) => x.toLowerCase())).size < r.distinct) continue;
     out.push({ id: r.id, severity: r.severity || "warn", line: hits[0], count: hits.length, message: r.message, fix: r.fix });
   }
   // Too many font families in one file.
@@ -53,7 +71,8 @@ export function lintText(source, rules) {
   return out;
 }
 
-export function lintFiles(files, cwd) {
+/** opts.skipTools: tool ids (e.g. "shadcn") whose external linter runs on React files, so rules flagged skipWhen are skipped there. */
+export function lintFiles(files, cwd, opts = {}) {
   const rules = loadRules(cwd);
   const results = [];
   for (const f of files) {
@@ -63,7 +82,8 @@ export function lintFiles(files, cwd) {
     } catch {
       continue;
     }
-    for (const issue of lintText(src, rules)) results.push({ file: f, ...issue });
+    const skip = opts.skipTools?.size && /\.(jsx|tsx)$/.test(f) ? opts.skipTools : undefined;
+    for (const issue of lintText(src, rules, { skip })) results.push({ file: f, ...issue });
   }
   return results;
 }

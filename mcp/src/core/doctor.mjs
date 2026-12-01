@@ -10,6 +10,7 @@ import { collectTools } from "./registry.mjs";
 import { executeCode } from "./codemode/execute.mjs";
 import { VENDOR_DEPS, installVendor, vendorDir, vendorResolve } from "./vendor.mjs";
 import { installMockstudio } from "../modules/studio/mockup.mjs";
+import { UI_TOOLS, installCommand, installUiTool, toolsDir, uiToolStatus } from "./uilint.mjs";
 import { CHROME_GET, FIX_VENDOR, missingPieces, setupNotes, vendor0 } from "./setup.mjs";
 export { FIX_VENDOR, missingPieces, setupNotes };
 
@@ -76,6 +77,12 @@ export async function runDoctor({ hostsDoctor, config: cfg, chrome: chromeIn } =
   checks.push(fs.existsSync(ms) ? check("mockstudio", "MockStudio (device mockups)", "ok", path.dirname(path.dirname(ms))) : check("mockstudio", "MockStudio (device mockups)", "info", "not installed (mockup_render needs it)", "drip doctor --fix --yes (or drip doctor --install mockstudio)"));
   checks.push(uvx ? check("uvx", "uvx (optional)", "ok", uvx) : check("uvx", "uvx (optional)", "info", "not found (only the dry-lint check uses it)", "Install uv from docs.astral.sh/uv."));
 
+  // The UI linters drip_check runs when they are installed (optional, never installed during a check).
+  for (const t of uiToolStatus(projectDir())) {
+    const id = `uilint-${t.id}`;
+    checks.push(t.present ? check(id, `${t.label} (optional)`, "ok", `present, ${t.version}${t.skip ? ` (not used here: ${t.skip})` : ""}`) : check(id, `${t.label} (optional)`, "info", "missing: drip_check skips it (Drip's own token-drift lint still runs)", installCommand(t.id)));
+  }
+
   const vendor = vendorDir();
   const installed = Object.keys(VENDOR_DEPS).filter((n) => vendorResolve(n));
   checks.push(check("vendor", "Optional dependencies", "info", `${installed.length ? installed.join(", ") : "none installed"} (in ${vendor})`, `Available: ${Object.keys(VENDOR_DEPS).join(", ")}. Install the recommended ones with: drip doctor --fix --yes; any one with: drip doctor --install <name>`));
@@ -137,21 +144,37 @@ export function formatDoctor(r) {
 // ---- first-use setup: what is missing on this machine, and the fix with consent ----
 
 /** The optional pieces `drip doctor --fix` installs (npm packages into ~/.drip/vendor, plus MockStudio). */
-export async function doctorFix({ confirm = false, config, chrome, log = () => {}, installers } = {}) {
+export async function doctorFix({ confirm = false, config, chrome, log = () => {}, installers, uilint = false } = {}) {
   const missing = missingPieces({ config, chrome });
   const inst = installers || {};
   const installVendorFn = inst.vendor || installVendor;
   const installMockFn = inst.mockstudio || installMockstudio;
   const manual = missing.filter((m) => !m.installable).map((m) => `${m.what}: ${m.fix}`);
   const blender = findBlender() ? [] : [`Blender (optional): ${BLENDER_GET}`];
+  // The optional UI linters: offered for install with uilint: true (an explicit ask), listed as a command to run yourself otherwise.
+  const uiMissing = uiToolStatus(projectDir()).filter((t) => !t.present);
+  if (!uilint) for (const t of uiMissing) blender.push(`${t.label} (optional): ${t.install}`);
   const todo = [];
   for (const m of missing) {
     if (m.id === "vendor") for (const n of m.names) todo.push(`npm package ${n} into ${vendorDir()}`);
     if (m.id === "mockstudio") todo.push("MockStudio into ~/.drip/vendor (git clone and build, a few minutes)");
   }
+  if (uilint) for (const t of uiMissing) todo.push(`npm packages ${UI_TOOLS[t.id].packages.join(", ")} into ${toolsDir()}`);
   if (!confirm) return { ok: true, confirmed: false, installed: [], failed: [], todo, manual: [...manual, ...blender] };
   const installed = [];
   const failed = [];
+  if (uilint) {
+    const installUi = inst.uilint || installUiTool;
+    for (const t of uiMissing) {
+      try {
+        log(`Installing ${t.label} ...`);
+        await installUi(t.id);
+        installed.push(t.id);
+      } catch (e) {
+        failed.push(`${t.id}: ${e.message}`);
+      }
+    }
+  }
   for (const m of missing) {
     if (m.id === "vendor") {
       for (const n of m.names) {

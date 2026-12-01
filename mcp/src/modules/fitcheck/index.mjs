@@ -10,6 +10,8 @@ import { thumbUrl } from "../refs/dribbble.mjs";
 import { loadBoard } from "../board/store.mjs";
 import fs from "node:fs";
 import { capture, captureStates, formatAudit, judgeAudit, STEP } from "../../core/cdp.mjs";
+import { craftCapture, craftIssues, splitLine } from "../../core/craftaudit.mjs";
+import { runUiLint } from "../../core/uilint.mjs";
 import { designDoc } from "../../core/skills.mjs";
 import { designDrift } from "./drift.mjs";
 import { toUrl } from "../../core/serve.mjs";
@@ -126,7 +128,12 @@ export function register(server, ctx) {
       const content = [];
       const audits = [];
       const files = [];
-      const caps = await Promise.all(list.map((s) => capture(url, { width: s.width, height: s.height, maxSlices: hero ? 1 : section ? 3 : maxSlices || (s.width < 600 ? 4 : 5), scale: s.width > 1200 ? 1200 / s.width : 1, shots: !numbersOnly, section: section || null, config })));
+      // The craft probe measures the whole page at every width, beside the capture (its own tab): spacing, corners, icons, colour split.
+      const wantCraft = !hero && !section;
+      const [caps, crafts] = await Promise.all([
+        Promise.all(list.map((s) => capture(url, { width: s.width, height: s.height, maxSlices: hero ? 1 : section ? 3 : maxSlices || (s.width < 600 ? 4 : 5), scale: s.width > 1200 ? 1200 / s.width : 1, shots: !numbersOnly, section: section || null, config }))),
+        wantCraft ? Promise.all(list.map((s) => craftCapture(url, { width: s.width, height: s.height, config }).catch(() => null))) : [],
+      ]);
       if (section && caps.every((c) => c.audit?.section?.missing)) return text(`No element matches ${section} on ${url}. Check the selector (an id, class or \"main > section:nth-of-type(2)\").`, true);
       for (const [k, s] of list.entries()) {
         const r = caps[k];
@@ -170,9 +177,21 @@ export function register(server, ctx) {
       const blockers = audits.flatMap((a) => a.blockers.map((b) => `${a.size}: ${b}`));
       // A named piece that isn't on the page: hand-made around a piece is a broken promise, not a number.
       if (!hero && !numbersOnly && !section) blockers.push(...unusedPieces(loadState().task));
+      // Craft findings: errors are blockers (fitcheck_done refuses them unless the director recorded an exception); the rest are notes.
+      const excepted = new Set((loadState().task?.fitcheck?.exceptions || []).map((e) => e.rule));
+      const craftAll = [];
+      crafts.forEach((c, k) => {
+        if (c) for (const f of craftIssues(c, config)) craftAll.push({ ...f, size: list[k].name });
+      });
+      const craftSplit = crafts.map((c, k) => (c?.color && !c.color.skipped ? `${list[k].name} ${list[k].width}px: ${splitLine(c.color)}` : null)).filter(Boolean);
+      for (const f of craftAll) {
+        if (f.rule === "craft/target" && blockers.some((b) => /touch target|tap target/i.test(b))) f.dup = true; // the audit already says it
+      }
+      blockers.push(...craftAll.filter((f) => f.severity === "error" && !excepted.has(f.rule)).map((f) => `${f.size}: ${f.rule}: ${f.message} (fix: ${f.fix})`));
       updateState((st) => {
         if (st.task) {
           st.task.fitcheck.url = url;
+          if (wantCraft && crafts.some(Boolean)) st.task.fitcheck.craft = { at: new Date().toISOString(), split: craftSplit, findings: craftAll.filter((f) => !f.dup).slice(0, 60).map(({ rule, severity, message, fix, size }) => ({ rule, severity, message, fix, size })) };
           if (!hero && !section) st.task.directorEdits = 0; // a page check starts the next fix list
           // images: "none" sends no pictures back: nobody looked, so it can't be the check of this version.
           if (!hero && !numbersOnly && !section && mode !== "none") st.task.fitcheck.seenAt = new Date().toISOString();
@@ -234,6 +253,13 @@ export function register(server, ctx) {
       // Pieces worth a second look (unchanged from the library, demo effects or colours): notes for a decision, never blockers.
       const review = !hero && !numbersOnly && !section ? pieceReview(loadState().task) : [];
       if (review.length) head += `\n\nPIECES TO REVIEW (keep what fits, change what doesn't; one line each in the fix list):\n${review.map((r) => `- ${r}`).join("\n")}`;
+      if (craftSplit.length) head += `\n\nColour split (60/30/10): ${craftSplit.join(" | ")}`;
+      const notes = craftAll.filter((f) => !f.dup && (f.severity !== "error" || excepted.has(f.rule)));
+      if (notes.length) {
+        const rows = notes.slice(0, 14).map((f) => `- [${f.severity}${excepted.has(f.rule) ? ", exception recorded" : ""}] ${f.size}: ${f.rule}: ${f.message}${f.css ? ` -> ${f.css}` : ""} (fix: ${f.fix})`);
+        if (notes.length > 14) rows.push(`- ... ${notes.length - 14} more (drip_check lists them all)`);
+        head += `\n\nCRAFT (measured on the page; fix what is wrong, they are not blockers):\n${rows.join("\n")}`;
+      }
       content.unshift(textBlock(head));
       return blocks(content);
   }
@@ -318,9 +344,10 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
         verdict: z.enum(["pass", "fail"]),
         fixes: z.array(z.string()).describe("What you fixed, or what is still wrong"),
         acceptedByUser: z.boolean().optional().describe("True only if the user said to ship despite the remaining gaps"),
+        exceptions: z.array(z.object({ rule: z.string().describe('e.g. "craft/padding-mismatch"'), why: z.string().min(8).describe("Why this finding is intended here; the critic reads it") })).max(12).optional().describe("Error-level craft or UI-lint findings you decided to keep, each with a reason. Without one, fitcheck_done refuses while the finding stands"),
       },
     },
-    safe(async ({ scores, verdict, fixes, acceptedByUser }) => {
+    safe(async ({ scores, verdict, fixes, acceptedByUser, exceptions }) => {
       const low = Object.entries(scores).filter(([, v]) => v < 4);
       reconcileWorkspace(); // UI edits no hook saw (shell, other tools) count as changes after the shot
       const { task: t0 } = loadState();
@@ -328,7 +355,19 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
       // Write times only matter when the content differs: a script that rewrote the same bytes after the shot changed nothing.
       if (t0 && t0.lastUiWriteAt && t0.fitcheck.lastShotAt < t0.lastUiWriteAt && !(t0.fitcheck.shotRev && t0.fitcheck.shotRev === artifactRev(t0))) return text("The UI changed after the last fitcheck_shot. Shoot it again so the verdict is about the current page.", true);
       if (t0 && t0.fitcheck.shotRev && t0.fitcheck.shotRev !== artifactRev(t0)) return text("The files, DESIGN.md or direction changed after the last fitcheck_shot (the evidence belongs to an earlier version). Shoot it again so the verdict is about what exists now.", true);
-      const blockers = t0?.fitcheck?.blockers || [];
+      const exc = [...(t0?.fitcheck?.exceptions || []).filter((e) => !(exceptions || []).some((n) => n.rule === e.rule)), ...(exceptions || [])];
+      const excused = (b) => exc.some((e) => String(b).includes(`: ${e.rule}:`));
+      const blockers = (t0?.fitcheck?.blockers || []).filter((b) => !excused(b));
+      // UI lint errors (shadcn/lint, react-doctor, design.md, token drift) from the files this task wrote: external linters run here, not in the hooks.
+      if (verdict === "pass" && !acceptedByUser) {
+        const files = [...new Set((t0?.uiWrites || []).map((w) => path.relative(projectDir(), path.resolve(projectDir(), w.file))))].filter((f) => f && !f.startsWith(".."));
+        if (files.length) {
+          const lint = await runUiLint({ root: projectDir(), files, config: ctx.config() }).catch(() => null);
+          const bad = (lint?.findings || []).filter((f) => f.severity === "error" && !exc.some((e) => e.rule === f.rule));
+          if (bad.length)
+            return text(`Can't pass with UI lint errors:\n- ${bad.slice(0, 12).map((f) => `${f.file ? `${f.file}:${f.line ?? 1} ` : ""}[${f.rule}] ${f.message} (fix: ${f.fix})`).join("\n- ")}\nFix them and run fitcheck_done again, or record an exception per rule: fitcheck_done({ exceptions: [{ rule, why }] }).`, true);
+        }
+      }
       if (verdict === "pass" && blockers.length && !acceptedByUser)
         return text(`Can't pass with measured blockers:\n- ${blockers.join("\n- ")}\nFix them (drip_guide type / layout), fitcheck_shot again, then record the verdict.`, true);
       // The director can't overrule the critic with its own scores: after a REVISE or REJECT on the build, only a new
@@ -346,6 +385,7 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
         if (!s.task) return;
         s.task.fitcheck.score = Object.entries(scores).map(([k, v]) => `${k} ${v}`).join(", ");
         if (acceptedByUser) (s.task.critic ||= { runs: [], records: [] }).shipAt = new Date().toISOString();
+        if (exc.length) s.task.fitcheck.exceptions = exc; // the critic reads these
         if (pass || acceptedByUser) {
           s.task.fitcheck.doneAt = new Date().toISOString();
           s.task.fitcheck.doneRev = artifactRev(s.task);
