@@ -1,12 +1,12 @@
-# House style: the launch film
+# The launch film: one style
 
-This is Drip Motion's default for product films, launches, promos and explainers. It comes from a real film made with
+One style among the Muse's, for product films, launches, promos and explainers. Pick it when the Book's motion verbs and the films the user studied point here; it is not the starting point. It comes from a real film made with
 Drip (a release trailer for a coding-agent plugin) that went through nine cuts with a user who rejected each miss by
 name, and from the launch films it was measured against: Google's Gemini 3 launch, TimeFrame's SaaS promos
 (https://dribbble.com/TimeFrame_motion), Aikhan Naimanov's Lovable and Notion pieces, Ordinary Folk's Spline film.
 `drip_kit({ template: "motion" })` writes this style as a working 20 s film; you re-skin it, you don't start blank.
 
-The brief, the brand's own rules (BRAND.md, DESIGN.md) and the project's `IDENTITY.md` override any of it.
+The Book, the brand's own rules (BRAND.md, DESIGN.md) and the project's `IDENTITY.md` override any of it.
 
 ## 1. What the user asked for, in their words, and what it means
 
@@ -15,7 +15,7 @@ The brief, the brand's own rules (BRAND.md, DESIGN.md) and the project's `IDENTI
 | "looks boring", "too static", "not enough happening" | one move per beat isn't enough; holds read as dead | something new lands on almost every beat (about 0.5 s); no hold longer than 2 beats except the final lockup |
 | "it's like a slideshow, not continuous" | cards replace cards; cuts to empty frames | the world never stops: cards fly through depth, the 3D world turns slowly the whole film, the next thing arrives while the last leaves |
 | "dopamine packed, something moving every second" | density, not speed | 2-3 layers moving at once (words, cards, the camera), one of them leads |
-| "looks AI generated slop, the gradients" | glow, aurora, blur-ins, glossy liquid, gradient orbs | flat colour fields, crisp type, real product cards. No glows, no gradients except a mocked template |
+| "looks AI generated slop, the gradients" | glow, aurora, blur-ins, glossy liquid, gradient orbs | in this style: flat colour fields, crisp type, real product cards. Glows, gradients and blobs are fine when the Book allows them, and only with real content in front |
 | "random selection boxes everywhere", "the blue text highlight looks weird" | decoration that looks like UI but does nothing; coloured highlight blocks behind words | no selection boxes snapping around things; key words stay the same colour as the line. The only frames and handles are the motif's |
 | "no cursor", "click animations look weird and buggy" | a white cursor on white cards vanished; clicks landed on things already selected; the card jolted | a dark cursor with a white edge (68 px at 1080p) travels in, presses, and the UI CHANGES STATE (a chip becomes selected, a badge appears). Nothing else jumps |
 | "moves weird at the end" | a slow scale push with a different origin per element pulled the lockup apart | the lockup lands and holds still; only a small living detail moves (a drip, a dot) |
@@ -53,8 +53,7 @@ In beats at the track's tempo (40 beats is 20 s at 120 BPM, 19.5 s at 123). A 30
   (expo.out 0.36 s), handles pop on a spring (bounce 0.25, 0.025 s apart), the fill pours, the headline rises in it.
   The camera dives into it (scale ×10, `power2.in`, 0.62 s) and the brand colour becomes the next scene's field.
   At the end a frame opens around the screen, collapses into the logo's shape and fills: the motif became the mark.
-- **Ending.** The logo wipes in (clip mask), the tagline rises, the "works with" pills pop one per half-beat. Then it
-  holds. No push, no drift.
+- **Ending.** The logo wipes in (clip mask), the tagline rises. Then it holds. No push, no drift.
 
 ## 4. Look
 
@@ -63,7 +62,7 @@ In beats at the track's tempo (40 beats is 20 s at 120 BPM, 19.5 s at 123). A 30
 - Type: the brand's display face at 800 for every line; Inter (or the brand's text face) inside UI.
 - Cards: the real UI, at real sizes, on the dark ground with one long soft shadow. Depth comes from z, scale,
   overlap and the slow world turn, not from blur or glow.
-- Allowed only when the brand has it: glow, gradients, glass, liquid.
+- Glow, gradients, glass and liquid: allowed when the Book allows them; otherwise leave them out.
 
 ## 5. Sound
 
@@ -75,21 +74,4 @@ In beats at the track's tempo (40 beats is 20 s at 120 BPM, 19.5 s at 123). A 30
 - Effects: a soft click on each click, a soft pop when the motif's handles appear and when the logo lands. 4-5 in a
   20-30 s film.
 
-## 6. DEFAULTS (applied unless the brief or IDENTITY.md says otherwise)
-
-```
-format:     16:9, 1920x1080, 30 fps. 20-30 s. A 9:16 cut is re-laid out, not cropped.
-template:   drip_kit({ template: "motion" }): the launch engine; re-skin it
-grid:       BPM from the analysed track; every start on B(n); a new event on almost every beat
-words:      one sentence in fragments; masked rise per word; one colour; no blur, glow or highlight block
-cards:      real product screens in 3D depth, outside the text band; the world turns slowly all film
-clicks:     dark cursor 68 px with a white edge; press; the UI changes state; nothing else jumps
-motif:      the brand's own shape, drawn live, dived into, becomes the logo
-ending:     logo wipe, tagline, pills; hold still
-palette:    the brand's ground + one accent; full-frame accent field for the middle act
-no:         glows, gradients, aurora, glossy liquid, blur-ins, coloured highlight words, selection boxes that
-            select nothing, white cursors on white, cards jolting, scale pushes on the end card, invented numbers,
-            game/action music, a track the user didn't hear
-```
-
-Check every film against section 1 before showing it.
+Check every film in this style against section 1 before showing it.

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Drip logo board (drip_guide logo/house-style). ONE postable image per logo: 1600 x 1200, render at scale 2.
+<!-- Drip logo board (drip_guide logo/flat-mark). ONE postable image per logo: 1600 x 1200, render at scale 2.
      The system comes from single-image brand boards that work (Sinline, Roamify, Seture, Session):
      a brand-tint ground, 80 margin, 40 gap, radius 32, 7 tiles, palette colours only, type 19-80px.
      Re-skin it: set every CHANGE ME. Keep the rules: flat fills only (no gradients, glow, foil, texture),
@@ -12,18 +12,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500&display=block" rel="stylesheet">
 <style>
   :root {
+    /* ===== SET FROM BOOK.md: the palette and faces below are neutral placeholders, not a style. ===== */
     /* CHANGE ME: the palette (solid hexes only) */
-    --ground: #C9DBF5;   /* the board: a light tint of the main colour */
-    --tint:   #DCE8F8;   /* construction and device tiles */
-    --main:   #4F8FE0;   /* the mark's body on light, the icon square, the launch screen */
-    --light:  #9CC4F5;   /* the mark's body on dark, the print tile */
-    --accent: #F2C46D;   /* the idea's part of the mark (ring, door...), one tagline word */
-    --dark:   #16202F;   /* lockup + tagline tiles, wordmark ink */
+    --ground: #DADAD6;   /* SET FROM BOOK.md: the board: a light tint of the main colour */
+    --tint:   #E8E8E4;   /* construction and device tiles */
+    --main:   #3D3D3D;   /* the mark's body on light, the icon square, the launch screen */
+    --light:  #A8A8A8;   /* the mark's body on dark, the print tile */
+    --accent: #8C8C8C;   /* the idea's part of the mark (ring, door...), one tagline word */
+    --dark:   #1A1A1A;   /* lockup + tagline tiles, wordmark ink */
     --white:  #FFFFFF;
-    --display: "Instrument Serif", Georgia, serif;   /* CHANGE ME */
+    --display: system-ui, sans-serif;   /* SET FROM BOOK.md */
     --display-weight: 400;                            /* CHANGE ME */
     --display-track: -0.02em;
-    --text: "IBM Plex Sans", system-ui, sans-serif;  /* CHANGE ME */
+    --text: system-ui, sans-serif;  /* SET FROM BOOK.md */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1600px; height: 1200px; overflow: hidden; background: var(--ground); }
@@ -96,9 +97,9 @@
 <section class="t logo"><div class="lockup"><svg class="mk" viewBox="34 62 188 130"><use href="#mark" x="34" y="62" width="188" height="130"/></svg><span class="word">name</span></div></section>
 
 <section class="t pal">
-  <div class="row"><i style="background:var(--accent)"></i><span>#F2C46D</span></div>
-  <div class="row"><i style="background:var(--main)"></i><span>#4F8FE0</span></div>
-  <div class="row"><i style="background:var(--dark)"></i><span>#16202F</span></div>
+  <div class="row"><i style="background:var(--accent)"></i><span>#8C8C8C</span></div>
+  <div class="row"><i style="background:var(--main)"></i><span>#3D3D3D</span></div>
+  <div class="row"><i style="background:var(--dark)"></i><span>#1A1A1A</span></div>
 </section>
 
 <section class="t ico"><div class="icon"><svg class="mk" viewBox="34 62 188 130"><use href="#mark" x="34" y="62" width="188" height="130"/></svg></div></section>

@@ -8,19 +8,21 @@ user-invocable: false
 
 Applies to any logo or brand mark; logo tasks run in `drip_start` mode `logo`. Call `drip_guide logo` for the full rules; it records the read. (Not in your tools? ToolSearch `select:mcp__plugin_drip_drip__drip_guide`.)
 
-- The default is the house style (`drip_guide logo/house-style`): read its section 1, what a user rejected in their own words, before you draw.
+- Four construction routes, none the default: flat mark, cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli). The Book's Muse picks the route; concepts come from at least two. Write the Book (`drip_book`) before you draw.
 - A logo identifies; it does not explain. Every concept is one sentence of idea that could not describe a competitor's mark.
-- 8-12 concepts across at least 2 mark types before drawing anything final.
+- 8-12 concepts across at least 2 routes and 2 mark types before drawing anything final.
 - One bold silhouette, one master for every size. Simple over layered: no inner cuts or details that collapse at 16px.
 - Build in solid black on a 256-unit viewBox with exact angles only; colour comes last.
-- Colour is FLAT: solid palette fills, main colour + one accent. Never gradients, foil, glow, gloss, bevel or texture, and never imagery behind the mark.
-- Every finalist passes `logo_test` and the 16px squint. The user sees the finalists after ONE critic round and picks; chosen = locked. Critic rounds never override the user's taste.
-- The presentation is ONE board image per logo: `drip_kit({ template: "logo-board" })`, 1600x1200 rendered at 2x, brand-tint ground, 7 palette-colour tiles, nothing under 19px.
+- Colour is FLAT and few: solid fills, main colour + one accent. No gradient, foil, glow, gloss, bevel or texture on the mark, and no imagery behind it.
+- Every finalist passes `logo_test` and the 16px squint. The critic runs exactly once, on the finalists; then the user picks; chosen = locked. The critic never overrides the user's taste.
+- The presentation is ONE board image per logo: `drip_kit({ template: "logo-board" })`, 1600x1200 rendered at 2x, filled from BOOK.md, nothing under 19px.
 
 ## Read deeper when
 | Situation | Call |
 |---|---|
-| The default mark, colour and board, and what users rejected | `drip_guide logo/house-style` |
+| Route 1, the flat mark: colour, the board, and what users rejected | `drip_guide logo/flat-mark` |
+| Routes 2-4: cut-paper, type-as-image, grid-built | `drip_guide logo/routes` |
+| The craft in full, the slop tells, sources | `drip_guide logo/principles` |
 | Mark types, writing concepts, parallel concept agents, cutting | `drip_guide logo/concepts` |
 | Drawing it: the 256 grid, Béziers, overshoot, junctions, SVG hygiene | `drip_guide logo/construction` |
 | A wordmark: choosing the face, kerning, customising, outlining | `drip_guide logo/wordmarks` |

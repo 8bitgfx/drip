@@ -22,9 +22,9 @@ A strong direction is specific enough that you could recognise the product with 
 
 ## The craft
 
-### 0. Ambition: polished unless asked
+### 0. Ambition: bold within the Book
 
-The brief's `ambition` is `polished` unless the user asked otherwise: beautiful, Dribbble-level craft, proven structure, one rich picture, calm type, smooth motion (the patterns in `drip_guide examples/gold`). `bold` only when the user asked for loud, playful or experimental: then a signature risk is welcome. `conservative` is the category standard done perfectly. Full rules: `drip_guide rules/ambition`.
+The default ambition is **bold within the Book**: the direction follows the Muse in `BOOK.md` hard, carries its Signature on every surface, and is finished to the craft bar (`drip_guide craft`, `drip_guide apple`). `loud` only when the user asked for experimental or brutalist: the Signature gets more room. `conservative` is the category standard done perfectly, with one idea still carried through. Full rules: `drip_guide rules/ambition`. Every direction states an `idea`, and two directions must differ in idea, not in colour.
 
 The direction you commit to is the one the user chose on the board. It is **locked**: this step sharpens it, it never swaps its idea, palette or type voice for something you like better. If it can't carry the content, ask.
 
@@ -171,7 +171,7 @@ If a block reads like a mood, the direction is not decided yet. The fit check (`
 
 - [ ] The thesis names what leads and what default it refuses.
 - [ ] The genre is named, its slop risk addressed, and its `breaks_if` list is in the contract.
-- [ ] It isn't the "Tasteful AI" anti-genre (or a sibling) unless the brief pinned it; ambition matches the brief.
+- [ ] It isn't the "Tasteful AI" anti-genre (or a sibling) unless the brief pinned it; ambition matches the Book and the brief.
 - [ ] Light or dark is justified by the scene.
 - [ ] A colour posture is set, every text pair passes `palette_check`.
 - [ ] Two families at most, chosen with a reason, previewed with real words.

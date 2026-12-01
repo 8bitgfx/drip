@@ -2,7 +2,8 @@
 <!-- Drip comp template: one direction's FIRST VIEWPORT at 1440 x 1000, for board_directions / board_tile
      custom comps. Copy to .drip/comps/<direction>.html (never gated), set the fonts, colours, headline and
      picture, then board_tile({ custom: [{ direction: "Name", file: ".drip/comps/name.html" }] }).
-     Real sizes: the h1 is the Display role (~127px at 1440). The picture slot shows the real thing. -->
+     Real sizes: the h1 is the Display role, sized by the Book. The picture slot shows the real thing.
+     /* SET FROM BOOK.md */ every colour, face and the display size below is a neutral placeholder. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -11,9 +12,10 @@
 <!-- SET the direction's two faces here (Google Fonts / Fontsource link), found with fonts_search / fonts_compare for this subject -->
 <style>
   :root {
-    --font-display: system-ui, sans-serif;   /* SET: the direction's display face (a placeholder until then) */
-    --font-text: system-ui, sans-serif;    /* SET: its text face */
-    --ground: #e6e6e6; /* SET: placeholder grey; the direction's ground */  --ink: #141414; --accent: #2340ff; --on-accent: #fff;
+    --font-display: system-ui, sans-serif;   /* SET FROM BOOK.md: the display face (a placeholder until then) */
+    --font-text: system-ui, sans-serif;    /* SET FROM BOOK.md: the text face */
+    --ground: #e6e6e6; /* SET FROM BOOK.md: placeholder grey */  --ink: #141414; --accent: CanvasText; /* SET FROM BOOK.md */ --on-accent: Canvas;
+    --display-size: 96px; /* SET FROM BOOK.md: scale is the voice */
   }
   * { box-sizing: border-box; }
   body { margin: 0; width: 1440px; height: 1000px; overflow: hidden; background: var(--ground); color: var(--ink); font: 400 18px/1.55 var(--font-text); }
@@ -22,7 +24,7 @@
   nav .links { display: flex; gap: 32px; }
   .hero { display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px; padding: 0 64px; height: 912px; align-items: end; padding-bottom: 64px; }
   .copy { grid-column: 1 / 7; }
-  h1 { font: 700 127px/0.95 var(--font-display); letter-spacing: -0.04em; margin: 0 0 32px; max-width: 12ch; }
+  h1 { font: 700 var(--display-size)/0.95 var(--font-display); letter-spacing: -0.04em; margin: 0 0 32px; max-width: 12ch; }
   .lead { font-size: 21px; line-height: 1.45; max-width: 36ch; margin: 0 0 32px; }
   .button { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
   .picture { grid-column: 7 / 13; align-self: stretch; margin-top: 24px; border-radius: 16px; overflow: hidden; background: #d9d3c7; display: grid; place-items: center; }

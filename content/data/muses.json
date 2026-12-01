@@ -1,0 +1,1317 @@
+{
+  "_about": "Muses: the designers and studios Drip can follow. Pick one per task (drip_book), study its work, then make the one decision it didn't. Every `see` is a page that was checked to open. Descriptions are in our own words: study the work, never copy it. Motion muses carry `kinds`, `dribbble`/`kisto` and `watched` (the film loader reads them; this file replaced motion-masters.json). `rejected`: makers watched and found below the bar; open search drops their work.",
+  "muses": [
+    {
+      "id": "saul-bass",
+      "name": "Saul Bass",
+      "kind": [
+        "brand",
+        "logo",
+        "motion",
+        "illustration"
+      ],
+      "style": "One idea cut down to its sharpest silhouette, then carried across the mark, the poster and the title sequence. Flat paper-cut shapes in two or three hard colours, drawn like gestures.",
+      "signature": [
+        "A cut-paper silhouette that holds the whole idea",
+        "The shape itself moves in the title: it folds, spirals, grows",
+        "Two or three flat colours, one of them loud"
+      ],
+      "see": "https://www.saulbass.com",
+      "avoid": "Torn-paper and 1960s palette dressed on a client with no idea behind it."
+    },
+    {
+      "id": "paula-scher",
+      "name": "Paula Scher",
+      "kind": [
+        "brand",
+        "type",
+        "ui"
+      ],
+      "style": "Type is the picture. Letters are scaled until they become architecture, layered and packed edge to edge, with one loud colour doing the talking.",
+      "signature": [
+        "Words set so big they crop and stack as the main image",
+        "A wordmark that doubles as a pattern or a map",
+        "One saturated palette held across every surface"
+      ],
+      "see": "https://www.pentagram.com/about/paula-scher",
+      "avoid": "Huge text with no idea in it. Size is not the move; what the letters say and how they collide is."
+    },
+    {
+      "id": "massimo-vignelli",
+      "name": "Massimo Vignelli",
+      "kind": [
+        "brand",
+        "type",
+        "ui"
+      ],
+      "style": "Discipline as style. A handful of typefaces, a grid you can feel, thick rules and flat colour blocks, nothing that does not hold the structure up.",
+      "signature": [
+        "One grid, visibly obeyed",
+        "Few typefaces, strong size jumps, bold rules as structure",
+        "Flat colour blocks on white, one colour per system"
+      ],
+      "see": "https://www.vignelli.com",
+      "avoid": "Helvetica on white with no point of view. Order without an idea is just a template."
+    },
+    {
+      "id": "otl-aicher",
+      "name": "Otl Aicher",
+      "kind": [
+        "brand",
+        "logo",
+        "illustration"
+      ],
+      "style": "A visual system built from constructed geometry: pictograms, a grid and a family of colours that scale from a sign to a sports kit and stay one voice.",
+      "signature": [
+        "Pictograms drawn from circles and 45/90 degree angles",
+        "One construction grid under every figure",
+        "A colour family per context, a typeface drawn for the system"
+      ],
+      "see": "https://en.wikipedia.org/wiki/Otl_Aicher",
+      "avoid": "Icons that ignore a shared construction grid, so the set does not read as a family."
+    },
+    {
+      "id": "wim-crouwel",
+      "name": "Wim Crouwel",
+      "kind": [
+        "type",
+        "brand"
+      ],
+      "style": "Letterforms and posters built on a rigid modular grid, machine-clean and experimental. The system is visible and it is the beauty.",
+      "signature": [
+        "Type made of straight lines and right angles",
+        "Posters laid out on a strict module",
+        "A custom display face that only works on its own grid"
+      ],
+      "see": "https://wimcrouwel.nl",
+      "avoid": "Novelty lettering you cannot read. The grid must still say something."
+    },
+    {
+      "id": "experimental-jetset",
+      "name": "Experimental Jetset",
+      "kind": [
+        "brand",
+        "type"
+      ],
+      "style": "Ordinary type and modest means pushed by a strong idea drawn from the subject's own material. Plain on purpose, never generic.",
+      "signature": [
+        "An everyday grotesk treated as a system",
+        "A concept taken from the client's material, then repeated",
+        "Lines, stretched and straight, used as the graphic"
+      ],
+      "see": "https://www.experimentaljetset.nl",
+      "avoid": "Plain without the idea. Using a default font and calling it conceptual."
+    },
+    {
+      "id": "studio-dumbar",
+      "name": "Studio Dumbar",
+      "kind": [
+        "brand",
+        "motion",
+        "type"
+      ],
+      "style": "Identities that move. Type and shape react like they are on springs, with distortion, rhythm and a loud palette baked into the system.",
+      "signature": [
+        "The mark and the type bend and bounce as one system",
+        "A motion rule that every touchpoint obeys",
+        "Bold colour and grain in rhythm with the movement"
+      ],
+      "see": "https://www.studiodumbar.com",
+      "avoid": "Glitch and wobble added to a static logo as decoration."
+    },
+    {
+      "id": "collins",
+      "name": "Collins",
+      "kind": [
+        "brand",
+        "logo",
+        "ui"
+      ],
+      "style": "Brand systems for tech and culture with ownable pieces: a shape, a voice and a pattern a client can keep using. Direct, warm, confident.",
+      "signature": [
+        "One bold custom shape reused as the brand asset",
+        "Plain-speaking headlines in a human voice",
+        "A flexible pattern that does the work of a photo"
+      ],
+      "see": "https://www.collins.co",
+      "avoid": "Friendly blobs and a cheerful sans on a brand with nothing to say."
+    },
+    {
+      "id": "koto",
+      "name": "Koto",
+      "kind": [
+        "brand",
+        "ui",
+        "motion"
+      ],
+      "style": "Brand and digital systems for ambitious products, built as tokens plus a motion language, so the site, the app and the film all feel cut from one block.",
+      "signature": [
+        "A distinctive type system pushed to large scale",
+        "A motion language set once and reused",
+        "Brand elements built to work as UI components"
+      ],
+      "see": "https://koto.studio",
+      "avoid": "A style guide of nice screens with no system underneath."
+    },
+    {
+      "id": "dia-studio",
+      "name": "DIA Studio",
+      "kind": [
+        "brand",
+        "type",
+        "motion"
+      ],
+      "style": "An identity-and-motion studio with a taste for experimental type: letters cropped, stretched and animated as the main event, with a confident grid.",
+      "signature": [
+        "Type as the moving subject of the frame",
+        "Bold crops and scale jumps",
+        "One bright accent on a restrained ground"
+      ],
+      "see": "https://dia.studio",
+      "avoid": "Experimental type that costs the reader their reading."
+    },
+    {
+      "id": "rauno-freiberg",
+      "name": "Rauno Freiberg",
+      "kind": [
+        "ui"
+      ],
+      "style": "Interfaces treated as crafted objects. Tiny tactile details, cursor-aware elements and precise small type that reward a second look.",
+      "signature": [
+        "A micro-interaction at every touch point",
+        "Cursor and scroll responses that feel physical",
+        "Dense, exact captions that act as texture"
+      ],
+      "see": "https://rauno.me",
+      "avoid": "Gimmicks that do not help the user do the thing."
+    },
+    {
+      "id": "emil-kowalski",
+      "name": "Emil Kowalski",
+      "kind": [
+        "ui",
+        "motion"
+      ],
+      "style": "Motion as UX. Fast ease-out curves, springs that can be interrupted, components that feel right the first time you touch them.",
+      "signature": [
+        "Transitions under 300 ms that start from the touched element",
+        "Interruptible springs, never a canned animation",
+        "Stagger only where it clarifies order"
+      ],
+      "see": "https://emilkowal.ski",
+      "avoid": "Bounce everywhere, long durations, animation as decoration."
+    },
+    {
+      "id": "linear-team",
+      "name": "Linear design team",
+      "kind": [
+        "ui",
+        "brand"
+      ],
+      "style": "Calm, dense, keyboard-first software on near-black with hairline borders. The product demo is the marketing, shown in small exact moves.",
+      "signature": [
+        "Hairline borders and quiet layers on a dark ground",
+        "Product pages that are working demos",
+        "One restrained accent used only for signal"
+      ],
+      "see": "https://linear.app",
+      "avoid": "Dark mode plus a purple glow pasted on any SaaS."
+    },
+    {
+      "id": "vercel-geist",
+      "name": "Vercel design team",
+      "kind": [
+        "ui",
+        "type"
+      ],
+      "style": "Monochrome precision. A hairline grid, black and white contrast, mono for data and a system documented well enough to read like a spec.",
+      "signature": [
+        "Grids made of hairlines you can see",
+        "Black and white with one signal colour",
+        "Mono type reserved for numbers and code"
+      ],
+      "see": "https://vercel.com/geist/introduction",
+      "avoid": "Grey on grey with no weight. Precision without contrast reads as timid."
+    },
+    {
+      "id": "teenage-engineering",
+      "name": "Teenage Engineering",
+      "kind": [
+        "ui",
+        "brand",
+        "type"
+      ],
+      "style": "Instrument-panel playfulness. The product is a technical toy, labelled like a lab bench, with one hot colour on an off-white body.",
+      "signature": [
+        "Tiny technical labels as the graphic layer",
+        "One hot orange against off-white and black",
+        "Controls that look like knobs and keys even on screen"
+      ],
+      "see": "https://teenage.engineering",
+      "avoid": "Faked hardware chrome with no real function behind the labels."
+    },
+    {
+      "id": "nothing",
+      "name": "Nothing",
+      "kind": [
+        "ui",
+        "brand",
+        "type"
+      ],
+      "style": "Transparent tech made human. Dot-matrix letterforms, black and white with a single red signal, mono captions and the hardware's guts as the image.",
+      "signature": [
+        "Dot-matrix type for the big words",
+        "Black and white plus one red signal",
+        "Exploded or see-through product shots"
+      ],
+      "see": "https://nothing.tech",
+      "avoid": "Dot-matrix font on anything. It needs the hardware and the restraint."
+    },
+    {
+      "id": "malika-favre",
+      "name": "Malika Favre",
+      "kind": [
+        "illustration",
+        "brand"
+      ],
+      "style": "Bold flat shapes where the negative space does half the drawing. A tiny palette, hard edges, cropped figures that read instantly.",
+      "signature": [
+        "Negative space that forms a second shape",
+        "Three or four flat colours, no gradients",
+        "Tight crops that cut the figure to the idea"
+      ],
+      "see": "https://www.malikafavre.com",
+      "avoid": "Copying the curves and skipping the negative-space trick."
+    },
+    {
+      "id": "tom-haugomat",
+      "name": "Tom Haugomat",
+      "kind": [
+        "illustration",
+        "motion"
+      ],
+      "style": "Small figures against huge quiet landscapes. Layered flat shapes with soft light and grain, built like a film still.",
+      "signature": [
+        "A tiny figure for scale against a vast shape",
+        "Overlapping colour layers that mix where they cross",
+        "One light source and a grainy finish"
+      ],
+      "see": "https://www.behance.net/tomhaugomat",
+      "avoid": "Pretty gradients and grain with no story in the frame."
+    },
+    {
+      "id": "jean-jullien",
+      "name": "Jean Jullien",
+      "kind": [
+        "illustration",
+        "brand"
+      ],
+      "style": "One visual joke per piece, drawn with a thick brush line and two flat colours. Wit comes from swapping one object for another.",
+      "signature": [
+        "A heavy black outline",
+        "One object swapped for another, the joke in the swap",
+        "Two flat colours and a lot of white"
+      ],
+      "see": "https://www.jeanjullien.com",
+      "avoid": "Doodles with no joke. The idea is the swap, not the wobble."
+    },
+    {
+      "id": "charley-harper",
+      "name": "Charley Harper",
+      "kind": [
+        "illustration"
+      ],
+      "style": "Minimal realism. Animals are rebuilt from geometry; count the wings, never the feathers. Earthy colour on flat shapes and a few precise eyes.",
+      "signature": [
+        "Nature as stacked geometric shapes",
+        "An eye or a beak as the single detail",
+        "Earthy palette on a clean ground"
+      ],
+      "see": "https://charleyharper.com",
+      "avoid": "Stylising everything the same way instead of deciding what to count."
+    },
+    {
+      "id": "mary-blair",
+      "name": "Mary Blair",
+      "kind": [
+        "illustration",
+        "motion"
+      ],
+      "style": "Mid-century concept art with bold, naive shapes and unexpected colour harmony. Pattern and flat colour build whole worlds.",
+      "signature": [
+        "Flat shapes decorated with pattern",
+        "Colour pairings that break the rules but sing",
+        "Worlds built from simple geometric figures"
+      ],
+      "see": "https://en.wikipedia.org/wiki/Mary_Blair",
+      "avoid": "Candy colours on a generic cartoon with no pattern logic."
+    },
+    {
+      "id": "buck",
+      "name": "Buck",
+      "kind": [
+        "motion",
+        "brand",
+        "illustration"
+      ],
+      "style": "Design-led animation studio. Crafted worlds, elegant match-cut transformations and a strong idea carried scene to scene.",
+      "signature": [
+        "Match cuts where one shape becomes the next scene",
+        "A world with its own materials",
+        "One idea per film, extended not repeated"
+      ],
+      "see": "https://buck.co",
+      "avoid": "Smooth morphs with no idea behind the change.",
+      "dribbble": null,
+      "kisto": "Buck",
+      "kinds": [
+        "brand-film",
+        "explainer"
+      ],
+      "watched": [
+        "https://vimeo.com/1148699808"
+      ]
+    },
+    {
+      "id": "manvsmachine",
+      "name": "ManvsMachine",
+      "kind": [
+        "motion",
+        "brand"
+      ],
+      "style": "Art-directed CG with weighty, glossy materials and graphic cuts. The premium brand-film bar: restraint, scale and finish.",
+      "signature": [
+        "Heavy, glossy materials in slow macro",
+        "Graphic hard cuts on the beat",
+        "Sparse sets with a single hero object"
+      ],
+      "see": "https://mvsm.com",
+      "avoid": "Glossy 3D blobs on gradient: the look without the art direction.",
+      "dribbble": null,
+      "kisto": "ManvsMachine",
+      "kinds": [
+        "brand-film",
+        "3d-product",
+        "abstract"
+      ],
+      "watched": [
+        "https://vimeo.com/1022943150"
+      ]
+    },
+    {
+      "id": "ordinary-folk",
+      "name": "Ordinary Folk",
+      "kind": [
+        "motion",
+        "brand"
+      ],
+      "style": "Fluid, elastic 2D and 3D launch films. Shapes morph scene to scene with a confident colour and a character of their own.",
+      "signature": [
+        "Elastic morphs between scenes",
+        "One bold colour per beat",
+        "Shapes with personality, never icons"
+      ],
+      "see": "https://www.ordinaryfolk.co",
+      "avoid": "Squash-and-stretch used on every object at the same intensity.",
+      "dribbble": null,
+      "kisto": "Ordinary Folk",
+      "kinds": [
+        "explainer",
+        "product-launch",
+        "brand-film"
+      ],
+      "watched": [
+        "https://vimeo.com/686028247"
+      ]
+    },
+    {
+      "id": "oddfellows",
+      "name": "Oddfellows",
+      "kind": [
+        "motion",
+        "brand"
+      ],
+      "style": "Tech-brand explainers with seamless camera moves where objects hand off from scene to scene.",
+      "signature": [
+        "Continuous camera through the whole film",
+        "Objects hand off as the transition",
+        "Soft palette, clean 3D"
+      ],
+      "see": "https://oddfellows.tv",
+      "avoid": "Camera moves that exist to show off the camera.",
+      "dribbble": null,
+      "kisto": "Oddfellows",
+      "kinds": [
+        "explainer",
+        "product-launch",
+        "brand-film"
+      ],
+      "watched": [
+        "https://vimeo.com/374274258"
+      ]
+    },
+    {
+      "id": "giant-ant",
+      "name": "Giant Ant",
+      "kind": [
+        "motion",
+        "brand",
+        "illustration"
+      ],
+      "style": "Craft-heavy 2D and 3D brand films with painterly colour and sharp match cuts.",
+      "signature": [
+        "Painterly colour fields",
+        "Match cuts on shape and motion",
+        "Hand-made texture inside a digital pipeline"
+      ],
+      "see": "https://www.giantant.ca",
+      "avoid": "Texture overlays added to flat vector work.",
+      "dribbble": null,
+      "kisto": "Giant Ant",
+      "kinds": [
+        "brand-film",
+        "explainer"
+      ],
+      "watched": [
+        "https://vimeo.com/1082723132"
+      ]
+    },
+    {
+      "id": "timeframe",
+      "name": "TimeFrame",
+      "kind": [
+        "motion",
+        "ui"
+      ],
+      "style": "SaaS promos where the UI is the set. Panels blur, flip and morph into the next scene every second or two over glowing gradient fields.",
+      "signature": [
+        "Panels morph into the next screen",
+        "A glow field behind every scene",
+        "A new UI state every 1-2 seconds"
+      ],
+      "see": "https://dribbble.com/TimeFrame_motion",
+      "avoid": "A static dashboard dressed with glow. The transformation is the point.",
+      "dribbble": "TimeFrame_motion",
+      "kisto": null,
+      "kinds": [
+        "product-launch",
+        "ui-motion"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/27894209-Connected-Workspace-for-Smarter-Team-Management"
+      ]
+    },
+    {
+      "id": "tendril",
+      "name": "Tendril",
+      "kind": [
+        "motion",
+        "brand"
+      ],
+      "style": "Cinematic CG launch films: dark macro product shots, light sweeping across tactile materials.",
+      "signature": [
+        "Light sweeping across a surface",
+        "Dark macro product shots",
+        "Tactile, believable materials"
+      ],
+      "see": "https://www.tendril.studio",
+      "avoid": "Dark CG with lens flares and no product truth.",
+      "dribbble": null,
+      "kisto": "Tendril",
+      "kinds": [
+        "brand-film",
+        "3d-product",
+        "product-launch"
+      ],
+      "watched": [
+        "https://vimeo.com/1129824992"
+      ]
+    },
+    {
+      "id": "aikhan-naimanov",
+      "name": "Aikhan Naimanov",
+      "kind": [
+        "motion",
+        "type"
+      ],
+      "style": "Fast AI-product UI motion (Lovable): UI chips grow into the next screen, tight type swaps, hard cuts on the beat.",
+      "signature": [
+        "UI chips grow into the next screen",
+        "Tight type swaps",
+        "Hard cuts on the beat"
+      ],
+      "see": "https://vimeo.com/1181172462",
+      "avoid": "Words that bounce with no rhythm or reason.",
+      "dribbble": null,
+      "kisto": "Aikhan Naimanov",
+      "kinds": [
+        "ui-motion",
+        "kinetic-type",
+        "product-launch"
+      ],
+      "watched": [
+        "https://vimeo.com/1181172462"
+      ]
+    },
+    {
+      "id": "gunner",
+      "name": "Gunner",
+      "kind": [
+        "motion"
+      ],
+      "style": "Mixed 2D/3D explainers (Herman Miller): a scene reconfigures into a diagram and back; continuous camera, clear idea.",
+      "signature": [
+        "A scene reconfigures into a diagram and back",
+        "Continuous camera",
+        "One clear idea per shot"
+      ],
+      "see": "https://vimeo.com/391522071",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Gunner",
+      "kinds": [
+        "explainer",
+        "brand-film"
+      ],
+      "watched": [
+        "https://vimeo.com/391522071"
+      ]
+    },
+    {
+      "id": "kris-zeljukina",
+      "name": "Kris Zeljukina",
+      "kind": [
+        "motion",
+        "type"
+      ],
+      "style": "Clean SaaS feature films: line of type resolves into the product screen which tilts into 3D; airy light palette, one idea per beat.",
+      "signature": [
+        "A line of type resolves into the product screen",
+        "The screen tilts into 3D",
+        "Airy light palette"
+      ],
+      "see": "https://vimeo.com/1183623175",
+      "avoid": "Words that bounce with no rhythm or reason.",
+      "dribbble": null,
+      "kisto": "Kris Zeljukina",
+      "kinds": [
+        "product-launch",
+        "ui-motion",
+        "kinetic-type"
+      ],
+      "watched": [
+        "https://vimeo.com/1183623175"
+      ]
+    },
+    {
+      "id": "tomas-puerta",
+      "name": "Tomas Puerta",
+      "kind": [
+        "motion"
+      ],
+      "style": "Google-grade SaaS motion: a glowing AI orb becomes the product input, type dissolves into UI; calm, precise, minimal.",
+      "signature": [
+        "Fast UI choreography",
+        "Type and screen share the frame",
+        "Clean light palette"
+      ],
+      "see": "https://vimeo.com/1199078558",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Tomas Puerta",
+      "kinds": [
+        "product-launch",
+        "ui-motion",
+        "explainer"
+      ],
+      "watched": [
+        "https://vimeo.com/1199078558"
+      ]
+    },
+    {
+      "id": "not-real",
+      "name": "Not Real",
+      "kind": [
+        "motion"
+      ],
+      "style": "RingCentral-style isometric product UI loops: layered glass UI planes floating in 3D with soft shadow, seamless.",
+      "signature": [
+        "UI in 3D space",
+        "Product screens as sculptures",
+        "Slow camera orbit"
+      ],
+      "see": "https://vimeo.com/561282448",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Not Real",
+      "kinds": [
+        "ui-motion",
+        "3d-product"
+      ],
+      "watched": [
+        "https://vimeo.com/561282448"
+      ]
+    },
+    {
+      "id": "golden-wolf",
+      "name": "Golden Wolf",
+      "kind": [
+        "motion"
+      ],
+      "style": "High-energy stylised 3D/2D with explosive transitions that carry one subject through changing worlds.",
+      "signature": [
+        "One subject carried through changing worlds",
+        "Explosive transitions",
+        "Stylised 3D with 2D accents"
+      ],
+      "see": "https://vimeo.com/1084695349",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Golden Wolf",
+      "kinds": [
+        "brand-film",
+        "abstract"
+      ],
+      "watched": [
+        "https://vimeo.com/1084695349"
+      ]
+    },
+    {
+      "id": "hornet",
+      "name": "Hornet",
+      "kind": [
+        "motion"
+      ],
+      "style": "Tactile stop-motion/puppet craft with rhythmic cuts; the bar for handmade brand film energy.",
+      "signature": [
+        "Puppet and stop-motion craft",
+        "Rhythmic cuts",
+        "Handmade texture"
+      ],
+      "see": "https://vimeo.com/1183449487",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Hornet",
+      "kinds": [
+        "brand-film"
+      ],
+      "watched": [
+        "https://vimeo.com/1183449487"
+      ]
+    },
+    {
+      "id": "builders-club",
+      "name": "Builders Club",
+      "kind": [
+        "motion"
+      ],
+      "style": "Premium product CGI (Meta AI glasses with Tendril): macro objects, warm studio light, one object morphs into the hero.",
+      "signature": [
+        "Macro product close-ups",
+        "Warm studio light",
+        "One object morphs into the hero"
+      ],
+      "see": "https://www.stashmedia.tv/builders-club-tendril-launch-meta-ai-glasses-in-style",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Builders Club",
+      "kinds": [
+        "3d-product",
+        "brand-film"
+      ],
+      "watched": [
+        "https://www.stashmedia.tv/builders-club-tendril-launch-meta-ai-glasses-in-style"
+      ]
+    },
+    {
+      "id": "ina-kavaliuk",
+      "name": "Ina Kavaliuk",
+      "kind": [
+        "motion",
+        "type"
+      ],
+      "style": "Type as pattern: glyph fields that warp, collapse and re-form into the next word with graphic colour blocks.",
+      "signature": [
+        "Glyph fields that warp and collapse",
+        "Colour blocks between words",
+        "Type as pattern"
+      ],
+      "see": "https://vimeo.com/851697025",
+      "avoid": "Words that bounce with no rhythm or reason.",
+      "dribbble": null,
+      "kisto": "Ina Kavaliuk",
+      "kinds": [
+        "kinetic-type",
+        "abstract"
+      ],
+      "watched": [
+        "https://vimeo.com/851697025"
+      ]
+    },
+    {
+      "id": "arsenii-stepchenkov",
+      "name": "Arsenii Stepchenkov",
+      "kind": [
+        "motion",
+        "type"
+      ],
+      "style": "Dense kinetic type with mask reveals and text-stack transitions; fast and rhythmic.",
+      "signature": [
+        "Mask reveals",
+        "Text-stack transitions",
+        "Fast, rhythmic cuts"
+      ],
+      "see": "https://vimeo.com/1193756440",
+      "avoid": "Words that bounce with no rhythm or reason.",
+      "dribbble": null,
+      "kisto": "Arsenii Stepchenkov",
+      "kinds": [
+        "kinetic-type"
+      ],
+      "watched": [
+        "https://vimeo.com/1193756440"
+      ]
+    },
+    {
+      "id": "holographik",
+      "name": "HOLOGRAPHIK",
+      "kind": [
+        "motion",
+        "type"
+      ],
+      "style": "Bold kinetic typography: words stretch, wrap and replace each other on a tight rhythm with saturated colour.",
+      "signature": [
+        "Words stretch and wrap",
+        "Replacement on a tight rhythm",
+        "Saturated colour"
+      ],
+      "see": "https://dribbble.com/shots/16174007-Kinetic-Typography",
+      "avoid": "Words that bounce with no rhythm or reason.",
+      "dribbble": "holographik",
+      "kisto": null,
+      "kinds": [
+        "kinetic-type",
+        "brand-film"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/16174007-Kinetic-Typography"
+      ]
+    },
+    {
+      "id": "kickin",
+      "name": "Kickin",
+      "kind": [
+        "motion",
+        "type"
+      ],
+      "style": "Daily motion posters and kinetic type; strong graphic composition, clean loops.",
+      "signature": [
+        "Daily motion posters",
+        "Strong graphic composition",
+        "Clean loops"
+      ],
+      "see": "https://dribbble.com/shots/23866670-Kickin-Kinetic-typography-262",
+      "avoid": "Words that bounce with no rhythm or reason.",
+      "dribbble": "Kickin",
+      "kisto": null,
+      "kinds": [
+        "kinetic-type",
+        "abstract"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/23866670-Kickin-Kinetic-typography-262"
+      ]
+    },
+    {
+      "id": "motionatwork",
+      "name": "motionatwork",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Shape-continuity SaaS launch: a pill morphs into type, buttons and finally the logo; glossy soft-3D look.",
+      "signature": [
+        "A pill morphs into type, buttons and the logo",
+        "Soft glossy 3D",
+        "Shape continuity across scenes"
+      ],
+      "see": "https://vimeo.com/1209223977",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": null,
+      "kisto": "motionatwork",
+      "kinds": [
+        "product-launch",
+        "logo",
+        "abstract"
+      ],
+      "watched": [
+        "https://vimeo.com/1209223977"
+      ]
+    },
+    {
+      "id": "yildiz-tokmak",
+      "name": "Yildiz Tokmak",
+      "kind": [
+        "motion"
+      ],
+      "style": "Light, glassy SaaS teaser: word swaps flow into UI sheets that fly in with perspective.",
+      "signature": [
+        "Word swaps flow into UI sheets",
+        "Perspective fly-ins",
+        "Light, glassy tone"
+      ],
+      "see": "https://vimeo.com/1210060828",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Yildiz Tokmak",
+      "kinds": [
+        "product-launch",
+        "ui-motion"
+      ],
+      "watched": [
+        "https://vimeo.com/1210060828"
+      ]
+    },
+    {
+      "id": "animade",
+      "name": "Animade",
+      "kind": [
+        "motion"
+      ],
+      "style": "Minimal 2D craft with sharp timing and clever object transformations.",
+      "signature": [
+        "Minimal 2D craft",
+        "Sharp timing",
+        "Clever object transformations"
+      ],
+      "see": "https://vimeo.com/channels/wineaftercoffee/1147671929",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Animade",
+      "kinds": [
+        "brand-film",
+        "explainer"
+      ],
+      "watched": [
+        "https://vimeo.com/channels/wineaftercoffee/1147671929"
+      ]
+    },
+    {
+      "id": "paper-crowns",
+      "name": "Paper Crowns",
+      "kind": [
+        "motion"
+      ],
+      "style": "Hardware launch films (Herman Miller Gaming): macro machined detail, HUD type overlays, crisp transitions.",
+      "signature": [
+        "Macro machined detail",
+        "HUD type overlays",
+        "Crisp transitions"
+      ],
+      "see": "https://www.stashmedia.tv/paper-crowns-dials-up-launch-film-for-herman-miller-gaming",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Paper Crowns",
+      "kinds": [
+        "3d-product",
+        "product-launch"
+      ],
+      "watched": [
+        "https://www.stashmedia.tv/paper-crowns-dials-up-launch-film-for-herman-miller-gaming"
+      ]
+    },
+    {
+      "id": "tomorrow-bureau",
+      "name": "Tomorrow Bureau",
+      "kind": [
+        "motion"
+      ],
+      "style": "Abstract product visualisation (Aston Martin): textures and forms slide across frame into the hero object.",
+      "signature": [
+        "Textures and forms slide across the frame",
+        "Landing in the hero object",
+        "Abstract product viz"
+      ],
+      "see": "https://www.stashmedia.tv/outrageous-muscle-tomorrow-bureau-launches-the-aston",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Tomorrow Bureau",
+      "kinds": [
+        "3d-product",
+        "abstract"
+      ],
+      "watched": [
+        "https://www.stashmedia.tv/outrageous-muscle-tomorrow-bureau-launches-the-aston"
+      ]
+    },
+    {
+      "id": "hui-kai-su",
+      "name": "Hui Kai Su",
+      "kind": [
+        "motion"
+      ],
+      "style": "Light-driven reveals (MSI launch film): a sliver of light opens into saturated colour rooms; minimal and cinematic.",
+      "signature": [
+        "A sliver of light opens into a colour room",
+        "Saturated, minimal and cinematic",
+        "Light as the reveal"
+      ],
+      "see": "https://vimeo.com/555022865",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Hui Kai Su",
+      "kinds": [
+        "abstract",
+        "product-launch",
+        "3d-product"
+      ],
+      "watched": [
+        "https://vimeo.com/555022865"
+      ]
+    },
+    {
+      "id": "anna-schiavino",
+      "name": "Anna Schiavino",
+      "kind": [
+        "motion"
+      ],
+      "style": "Tech product-visualization teasers with spark, light and a hard cut to black.",
+      "signature": [
+        "Spark and light",
+        "Product visualisation teasers",
+        "A hard cut to black"
+      ],
+      "see": "https://vimeo.com/1204201820",
+      "avoid": "Reproducing the look without the idea behind the move.",
+      "dribbble": null,
+      "kisto": "Anna Schiavino",
+      "kinds": [
+        "3d-product",
+        "product-launch"
+      ],
+      "watched": [
+        "https://vimeo.com/1204201820"
+      ]
+    },
+    {
+      "id": "outer-studio",
+      "name": "Outer Studio",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Inteller reveal: the wordmark blurs away, a dot grows into the four-petal mark which rotates and settles, then the wordmark slides back out of it; one idea, soft depth-of-field, no effects pile-up.",
+      "signature": [
+        "A wordmark blurs and a dot grows into the mark",
+        "The mark rotates and settles",
+        "Soft depth of field, no effect pile-up"
+      ],
+      "see": "https://dribbble.com/shots/14748514-Inteller-Logo",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "outerstudio",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "brand-film"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/14748514-Inteller-Logo"
+      ]
+    },
+    {
+      "id": "lisa-jacobs",
+      "name": "Lisa Jacobs",
+      "kind": [
+        "motion",
+        "logo",
+        "type"
+      ],
+      "style": "Monoline marks drawn on by a single travelling stroke (LJ ligature) and un-drawn on exit; stroke-follow easing, ink-like and exact, the construction of the glyph is the animation.",
+      "signature": [
+        "One travelling stroke draws the mark",
+        "Un-draw on exit",
+        "Stroke-follow easing"
+      ],
+      "see": "https://dribbble.com/shots/17571466-LJ-Personal-Logo-animation",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "lisajacobsdesign",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "kinetic-type"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/17571466-LJ-Personal-Logo-animation"
+      ]
+    },
+    {
+      "id": "zauri-miminoshvili",
+      "name": "Zauri Miminoshvili",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Geometry-first logo reveals: primitives (square, circle, triangle) morph in sequence and resolve into the mark, with concept-driven builds like the Integral all-seeing eye whose facets fold into the symbol.",
+      "signature": [
+        "Primitives morph in sequence",
+        "Facets fold into the symbol",
+        "Geometry-first builds"
+      ],
+      "see": "https://dribbble.com/shots/20416573-Meta-redesign-logo-animation",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "zaurmiminoshvili",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "abstract"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/20416573-Meta-redesign-logo-animation",
+        "https://dribbble.com/shots/20835486-Integral-logo-animation-with-The-All-Seeing-Eye"
+      ]
+    },
+    {
+      "id": "afternow",
+      "name": "Afternow",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Torii identity: the house mark is built from the brand's own colour petals that bloom across the frame then collapse into the icon; palette and shape language carry the story, wordmark types in last.",
+      "signature": [
+        "Brand-colour petals bloom and collapse into the icon",
+        "Palette carries the story",
+        "Wordmark types in last"
+      ],
+      "see": "https://dribbble.com/shots/19697814-Torii-Logo-Animation",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "afternow-co",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "brand-film"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/19697814-Torii-Logo-Animation"
+      ]
+    },
+    {
+      "id": "ali-nazari",
+      "name": "Ali Nazari",
+      "kind": [
+        "motion",
+        "logo",
+        "type"
+      ],
+      "style": "Elisa wordmark: a smile (two dots and a curve) blinks into life, then the curve extends into the handwritten script; the logo's personality is the reveal.",
+      "signature": [
+        "A smile blinks into life",
+        "The curve extends into script",
+        "Personality is the reveal"
+      ],
+      "see": "https://dribbble.com/shots/17653027-Elisa-Logo-Animation",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "AliNazarii",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "kinetic-type"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/17653027-Elisa-Logo-Animation"
+      ]
+    },
+    {
+      "id": "tubik",
+      "name": "tubik",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Gotikket: a character mark with blinking eyes that squashes into a card, swaps to the wordmark with letters sliding in and returns to the icon; clean squash-and-stretch timing, one colour pair.",
+      "signature": [
+        "Squash-and-stretch on a character mark",
+        "Letters slide in",
+        "One colour pair"
+      ],
+      "see": "https://dribbble.com/shots/11132803-Gotikket-Logo-Animation",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "Tubik",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "brand-film"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/11132803-Gotikket-Logo-Animation"
+      ]
+    },
+    {
+      "id": "alex-gorbunov",
+      "name": "Alex Gorbunov",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Notion concept: a notebook card is assembled from the product's own block types (headings, checkboxes, tags) as rounded tiles that cluster, then fold into the N mark; the mark made of what the product does.",
+      "signature": [
+        "A card assembled from the product's own blocks",
+        "Tiles cluster then fold into the mark",
+        "The mark is made of what the product does"
+      ],
+      "see": "https://dribbble.com/shots/15105524-Notion-Logo-Animation-Concept",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "alexgoo",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "ui-motion"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/15105524-Notion-Logo-Animation-Concept"
+      ]
+    },
+    {
+      "id": "evan-place",
+      "name": "Evan Place",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "OpenAI concept: eight orbiting dots draw together and collapse to a point, then the knot mark blooms from it; physics-like attraction easing, mark built from its own petals.",
+      "signature": [
+        "Orbiting dots attract to a point",
+        "The knot blooms from it",
+        "Physics-like easing"
+      ],
+      "see": "https://dribbble.com/shots/21478632-OpenAI-Logo-Animation-Concept",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": "evanplace",
+      "kisto": null,
+      "kinds": [
+        "logo",
+        "abstract"
+      ],
+      "watched": [
+        "https://dribbble.com/shots/21478632-OpenAI-Logo-Animation-Concept"
+      ]
+    },
+    {
+      "id": "kxjou-motion",
+      "name": "Kxjou.motion",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Brand-concept logo animations (Logitech, Duolingo, Discord): product forms morph into the mark, e.g. mouse to webcam to keycaps resolving into the logo, with crisp 2D motion.",
+      "signature": [
+        "Product forms morph into the mark",
+        "Crisp 2D motion",
+        "Concept-led builds"
+      ],
+      "see": "https://cdn.kisto.app/previews/v2/003d4fa3-6f76-4cc7-9c63-912b5dd9370e.webm",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": null,
+      "kisto": "Kxjou.motion",
+      "kinds": [
+        "logo",
+        "brand-film"
+      ],
+      "watched": [
+        "https://cdn.kisto.app/previews/v2/003d4fa3-6f76-4cc7-9c63-912b5dd9370e.webm",
+        "https://cdn.kisto.app/previews/v2/4f5ebd83-2a4d-48da-b7fb-7bca527b9cac.webm"
+      ]
+    },
+    {
+      "id": "kim-holm",
+      "name": "Kim Holm",
+      "kind": [
+        "motion",
+        "logo"
+      ],
+      "style": "Norwegian Design Council ident: folded paper strips tunnel through nested triangles and settle into the mark; tactile materials, camera moves tied to the logo's geometry.",
+      "signature": [
+        "Folded paper strips tunnel through triangles",
+        "Camera tied to logo geometry",
+        "Tactile materials"
+      ],
+      "see": "https://cdn.kisto.app/previews/v2/538c3976-9351-4acb-90bc-9022484966e0.webm",
+      "avoid": "A mark that fades in with a shine. The construction has to be the animation.",
+      "dribbble": null,
+      "kisto": "Kim Holm",
+      "kinds": [
+        "logo",
+        "brand-film"
+      ],
+      "watched": [
+        "https://cdn.kisto.app/previews/v2/538c3976-9351-4acb-90bc-9022484966e0.webm"
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "name": "ImpactFrames",
+      "why": "same output farm as TimeFrame, weaker pink-gradient template look"
+    },
+    {
+      "name": "Outcrowd",
+      "why": "UI showcase boards that merely animate"
+    },
+    {
+      "name": "Videxa.io",
+      "why": "dark dashboard, mostly static"
+    },
+    {
+      "name": "Issam Eleyan",
+      "why": "weak SaaS demo"
+    },
+    {
+      "name": "Halo Lab",
+      "why": "UI showcase animations, not films"
+    },
+    {
+      "name": "Geex",
+      "why": "UI showcase animations, not films"
+    },
+    {
+      "name": "Phenomenon",
+      "why": "UI showcase animations, not films"
+    },
+    {
+      "name": "Ramotion",
+      "why": "UI showcase animations, not films"
+    },
+    {
+      "name": "Lepisov Branding",
+      "why": "glossy generic logo reveals, same fade-in-with-shine on every brand"
+    },
+    {
+      "name": "Maks Fede",
+      "why": "NOBL sting is glitch and flash cuts, no construction idea"
+    },
+    {
+      "name": "Butcher.studio",
+      "why": "brand film with a photo and motion blur, logo not the subject"
+    },
+    {
+      "name": "Dima Grubin",
+      "why": "Pause Festival: paper shards, the logo never legibly forms"
+    },
+    {
+      "name": "Oto Motion",
+      "why": "MobiTech: stock glitch line-draw template"
+    },
+    {
+      "name": "Mihai Dolganiuc",
+      "why": "Behance-style multi-logo showcase board, nothing built"
+    },
+    {
+      "name": "Daniel Bodea / Kreatank",
+      "why": "Okara pixel-dot reveal, competent but template-like"
+    },
+    {
+      "name": "VADYM REUTSKYI",
+      "why": "Food Art: cute but basic slide-in wordmark"
+    }
+  ]
+}

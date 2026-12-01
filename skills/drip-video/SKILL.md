@@ -8,8 +8,8 @@ user-invocable: false
 
 Film tasks run in `drip_start` mode `motion` (`/drip:motion`). **Call `drip_guide video`** for the full procedure; it records the read. (Not in your tools? ToolSearch `select:mcp__plugin_drip_drip__drip_guide`.)
 
-- The default is the launch film (`drip_guide video/house-style`): `drip_kit({ template: "motion" })` writes it working; re-skin it. Words land one per beat, real cards fly through depth, one click changes the UI's state, the brand's motif becomes the logo. No glows, blur-ins, highlight boxes or selection boxes that select nothing.
-- Music first, chosen by the user by ear (`motion_music` listen); light, bright electronic, never game or action music. Time everything on its beat grid.
+- Films first, then the Book: ask for 1-3 films the user loves (or recommend), study them with `motion_study`, then write the Book (`drip_book`) with one or two motion verbs. The launch film (`drip_guide video/launch-film`; `drip_kit({ template: "motion" })` writes it working) is one style among the Muse's, never the default. Selection boxes that select nothing and highlight blocks are out; glows and blobs are fine when the Book allows them.
+- Music first, chosen by the user by ear (`motion_music` listen); the Book's feel decides the genre, never game or action music by accident. Time everything on its beat grid.
 - Concept before animation: one visual idea in one sentence (a metaphor, not a feature list), and a hook inside 2 seconds.
 - One clock. Every frame is a pure function of time on one paused GSAP timeline `tl`; no timers, no CSS animations, seeded `rand()` only.
 - A motif survives: one shape or object persists through the film and changes meaning. No deck of separate slides.
@@ -18,7 +18,7 @@ Film tasks run in `drip_start` mode `motion` (`/drip:motion`). **Call `drip_guid
 - Look at real frames with `motion_frames` (sweep, around every transition, dense on fast moves) before saying anything about how it moves.
 - The critic runs once, on the sheets and strips, after a clean sweep. Fix, then render.
 - No AI-slop copy ("unlock the power of seamless..."): short human sentences, specific claims, no invented numbers or UI.
-- Sound is direction, not synthesis: choose and mix recordings with a recorded licence; never generate music in code.
+- Sound is direction, not synthesis: choose and mix recordings with a recorded licence; never generate music in code, and never with a music model unless the user asks.
 
 ## Read deeper when
 | Situation | Call |
@@ -40,4 +40,4 @@ Film tasks run in `drip_start` mode `motion` (`/drip:motion`). **Call `drip_guid
 | Studying reference films before planning | `drip_guide video/research` |
 | What working studios do: measured cuts, rests, signature moves per studio | `drip_guide video/studios` |
 | Ready-made video pieces (SnapCN): finding one per beat, motion_piece, mounting it on the film clock | `drip_guide video/components` |
-| The default launch film: what users rejected in their words, the structure, the engine, the DEFAULTS block | `drip_guide video/house-style` |
+| The launch-film style: what users rejected in their words, the structure, the engine | `drip_guide video/launch-film` |

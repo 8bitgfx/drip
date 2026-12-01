@@ -24,11 +24,11 @@ visual, opinionated, never a wall of text.
 **1. Intake** (AskUserQuestion, one round, ≤ 4 questions, each with options specific to this request):
 what it is (only if unclear) · who it's for & what they should feel/do · which feel (opposed pairs as vivid one-liners, plus "Surprise me (bold)") · loves/hates.
 
-**2. Directions** (after the critic ranked them):
+**2. Directions** (after you ranked them; the critic reviews only the final build):
 ```
 Moodboard: <link>
-1. Live Wire: kinetic type that rewrites itself as you scroll. Critic 8/10, "the only one with an idea".
-2. Margin Notes: an annotated manuscript. Critic 6/10, "safe".
+1. Live Wire: kinetic type that rewrites itself as you scroll. The only one with an idea.
+2. Margin Notes: an annotated manuscript. Safe.
 I'd build Live Wire. Risk: motion-heavy, needs a reduced-motion path.
 ```
 then one button question: which direction?

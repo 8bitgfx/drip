@@ -8,7 +8,7 @@ user-invocable: false
 
 Full-loop step after the board; the fast loop takes its direction from `layout_deal` and the references. Call `drip_guide direction` for the full rules; it records the read. (Not in your tools? ToolSearch `select:mcp__plugin_drip_drip__drip_guide`.)
 
-- One idea per surface, written as a thesis: what it leads with, and the category default it refuses.
+- One idea per surface, written as a thesis: what it leads with, and the category default it refuses. It follows the Book (`drip_book`: Muse, idea, Signature, refuse list); a genre is a means to the Muse, never a default.
 - Light or dark comes from the scene sentence (who, where, under what light), never from habit.
 - One genre leads; no hybrids. Check the built CSS against its `breaks_if` list.
 - The chosen direction is locked: sharpen it, never swap its idea, palette or type voice without asking.

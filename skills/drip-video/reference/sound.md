@@ -12,16 +12,16 @@ chosen recordings sound produced.
 | `motion_music` search | Whole licensed tracks (Jamendo and others via Openverse), each with its licence; never ND (no cutting to picture) |
 | `motion_music` analyse | Measures a track: BPM, beat grid, bars, sections by energy, builds, DROPS, quiet bars; the energy bar by bar as text (8 bars a line, with builds, drops and your beats marked); how far the storyboard's beats sit from bar lines |
 | `motion_music` use | Copies the track into `<film>/sound/` with its licence; `from` starts it later so its drop meets your moment |
-| `motion_music` generate | FALLBACK only when the user asks (quote them): Eleven Music with a composition plan timed to the storyboard. Suno has no public API; a track made there comes in with `use` |
+| `motion_music` generate | Never, unless the user asks (quote them): Eleven Music with a composition plan timed to the storyboard. Suno has no public API; a track made there comes in with `use` |
 | `motion_sound` | Search CC0 recordings and presets (sfx.akalan.dev incl. SFX Kit, foleykit, Kenney, Openverse/Freesound) with sync points; record cues placed so each sound's sync point lands on its moment |
 | `motion_voice` | Narration with ElevenLabs: casting, auditions, chained recording, word timings (`drip_guide video/voice`) |
 | `motion_export` | Mixes it all: music ducked under the voice, cues on top, limited; or one plain `audio` file |
 | `motion_study` with role `sound` | Measures a reference film; you read how audio lands on its cuts |
 
 **Find before you make.** Music and effects are found (libraries, the user's own files) first; generated music is
-the last resort and only on the user's word.
+never, unless the user asks (quote them).
 
-**The default film is almost dry of effects.** No whooshes, risers, booms or cheap beeps. When an effect is used it
+**Films are almost dry of effects.** No whooshes, risers, booms or cheap beeps. When an effect is used it
 is a smooth, calm UI sound (a soft click, a glassy tap, a gentle pop, a tick, a soft chime) on a meaningful
 interaction or landing, -12 to -18 dB under the music. Most beats get none. `motion_sound` cue flags density,
 repetition, whooshes and cues where nothing moves (after `motion_trace`).

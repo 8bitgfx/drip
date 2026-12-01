@@ -13,14 +13,14 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(here, "..");                       // assets/readme/
 const W = 830;                                               // GitHub's README column, shown 1:1, rendered at 2x
 
-// ---------- tokens: CHANGE ME to the project's brand ----------
+// ---------- tokens: SET FROM BOOK.md (every value is a neutral placeholder, not a style) ----------
 const TOKENS = {
   accent: "#6B6B73",                                         // CHANGE ME: brand accent (one accent tile per grid, the hero art)
   onAccent: "#FFFFFF",                                       // CHANGE ME: text on the accent
   ground: "#1C1C1F",                                         // CHANGE ME: hero ground (dark or brand, so one image suits both themes)
-  fonts: "family=Inter:wght@400;500;600;700",                // CHANGE ME: Google Fonts query for the brand faces
-  display: "Inter",                                          // CHANGE ME: display face
-  text: "Inter",                                             // CHANGE ME: text face
+  fonts: "",                                                 // SET FROM BOOK.md: Google Fonts query for the brand faces, e.g. "family=Name:wght@400;700"
+  display: "system-ui",                                      // SET FROM BOOK.md: display face
+  text: "system-ui",                                         // SET FROM BOOK.md: text face
   light: { tile: "#F2F2F3", line: "#E4E4E7", ink: "#18181B", ink2: "#71717A", chip: "#FFFFFF", chipLine: "#E4E4E7", slot: "#A1A1AA" },
   dark: { tile: "#18181B", line: "#27272A", ink: "#F4F4F5", ink2: "#A1A1AA", chip: "#232326", chipLine: "#323236", slot: "#52525B" },
 };
@@ -31,7 +31,7 @@ const icon = (name, color, size = 18) => `<img src="https://api.iconify.design/p
 const slot = (t, label, css = "") => `<div class="slot" style="${css}">${label}</div>`;
 
 const doc = (t, css, body) => `<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?${TOKENS.fonts}&display=block" rel="stylesheet">
+${TOKENS.fonts ? `<link href="https://fonts.googleapis.com/css2?${TOKENS.fonts}&display=block" rel="stylesheet">` : ""}
 <style>*{box-sizing:border-box;margin:0;padding:0}html,body{background:transparent}
 body{width:${W}px;font:15px/1.4 "${TOKENS.text}",system-ui,sans-serif;color:${t.ink};-webkit-font-smoothing:antialiased}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}

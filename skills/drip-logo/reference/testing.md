@@ -75,7 +75,7 @@ Before the user sees anything:
 3. Launch Agent `drip:critic` with the prompt **unchanged**. No defence, no account of effort.
 4. `critic_record` the verdict. Fix every S0/S1. If a finalist gets REJECT, replace it with the next distinct
    concept rather than polishing it.
-5. Up to 3 rounds. Show the user the critic's own words next to your pick.
+5. One round, exactly once. Show the user the critic's own words next to your pick; further rework only on what the user names.
 
 ## Scorecard (self-check before the critic)
 

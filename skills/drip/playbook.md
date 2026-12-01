@@ -3,7 +3,7 @@
 Build from this. It covers Persuade (landing pages, product sites) and Experience (portfolios, showcases). Numbers are at 1440×900 and 390×844, and `kit/base.css` holds them (`drip_kit` copies it into the project). Everything else in Drip is a reference: read a guide only when the step needs it (`drip_guide <topic>`).
 
 ## The bar
-In `taste.md` (it comes with this playbook): the job, the bar, what leads the page for each kind of business, the house rules, copy and the Never list. This playbook is the order of work for the full loop.
+In `taste.md` (it comes with this playbook): the lead and the five tests, the bar, what leads the page for each kind of business, the house rules, copy and the Never list. The finish bar is the craft digest (served with every task; `drip_guide craft`, `drip_guide apple` for depth). This playbook is the order of work for the full loop.
 
 ## Material and job
 4. Read the project first: package.json, tokens, fonts, DESIGN.md, nearby pages. Never ask what you can look up.
@@ -18,23 +18,14 @@ In `taste.md` (it comes with this playbook): the job, the bar, what leads the pa
 
 If `drip_start` printed PROJECT MEMORY, the project already has a master board and maybe an approved direction and rules. Fidelity mode (default): extend that system, research only what is new, `board_attach({ adopt: true, carry: true })`; the brief, the references gate, the critic and the fit check are still this task's own. Redesign mode: propose, never replace. Write what the user says about taste with `feedback_record` (scope page, feature or brand), not into chat memory. Details: `drip_guide moodboard`.
 
-## Direction
-9. Write the thesis: one sentence naming the idea this page owns and the category default it refuses. Add one sentence of physical scene (who, where, what light), and let it decide light or dark.
-10. Refuse these defaults unless the brief pinned one:
-    - a cream ground with a serif and a terracotta or rust accent;
-    - effects with nothing real under them (dark, glow and blur are great; the tell is that nothing is on screen);
-    - Tailwind's default indigo or purple-to-pink, untouched (gradients in the direction's own colours are welcome);
-    - Inter, Geist or Space Grotesk as the voice;
-    - a hero plus three cards.
-    Not a default to refuse: a well-made SaaS page (generous white space, the real product UI, real photography, crisp type, blur, glow and motion from the libraries). Judge the execution, not the genre.
+## Direction: the Book
+9. Write the Book (`drip_book`) after the look and before any comp or deal: the Muse (an id in `muses.json`, or a named designer you studied), the idea in one sentence from this client's own subject, the Signature (one concrete form repeated on 3+ surfaces), the refuse list (3+ items, one from Drip's own in `rules/drip-book.md`), the palette story, the type voice, one or two motion verbs. Add one sentence of physical scene (who, where, what light); it decides light or dark. Answer the swap-test question it returns.
+10. Refuse, unless the brief pinned one: a cream ground with a serif and a terracotta accent; effects with nothing real under them; Tailwind's default indigo or purple-to-pink; Inter, Geist or Space Grotesk as the only voice; a hero plus three cards. A well-made SaaS page is not a default to refuse: judge the execution and whether the Book earned it.
 
-    Mirror test: would a neighbouring brief get this exact combination? If so, change one major decision.
-11. Colour comes from the picture. The default is a calm ground (white, near-black, or a soft tint) with the colour carried by the imagery, a soft light or glow behind the hero picture, and one accent on the action. Committed or drenched grounds (one colour on 30-60% of the surface) are for briefs that ask for loud or playful. A flat page with nothing to look at and one coloured button is the real default to avoid; fix it with a picture, not a colour field.
-12. Pick refined faces (`fonts_pair`): a display face with good details (a crisp grotesk, an elegant serif, a friendly rounded sans to suit the subject) and a text face. Calm and well set beats quirky. Use one family when its range is wide.
-    - Mono only inside code, a measurement or a tabular figure.
-    - Never mono for labels, nav, buttons, body or headings.
-    - Never more than 10% of the page's text in mono.
-13. Name the signature: the subject's strongest real thing, shown at its best on the first screen. Then name how the thesis shows in each section below, in a different form each time. An idea that lives only in the hero is a sticker.
+    Swap test: put a competitor's name on it. If it still works, change the idea.
+11. Colour: commit at page scale. The Book's palette story decides it: one colour story, the accent marks the action. A calm ground with colour carried by imagery is one valid story, never the assumed one. A flat page with nothing to look at and one coloured button is the real default to avoid.
+12. Pick faces by the Book's type voice (`fonts_pair`): one family with range, or a display face with good details and a text face. Mono only inside code, a measurement or a tabular figure; never for labels, nav, buttons, body or headings; never more than 10% of the page's text.
+13. The Signature is the subject's strongest real form, shown at its best on the first screen. Then name how it shows in each section below, in a different form each time. A Signature that lives only in the hero is a sticker.
 
 ## The kind of business decides the pictures
 See "What leads the page" in `taste.md`. `layout_deal` deals the set for the kind; `parts_list` and `components_find` have the pieces.
@@ -43,7 +34,7 @@ See "What leads the page" in `taste.md`. `layout_deal` deals the set for the kin
 In `taste.md`.
 
 ## Compose in pixels before CSS
-14. References first, then `board_create` → `board_directions` with 3 directions that are different IDEAS (not one idea in three colours). Read the gold page closest to yours first (`drip_guide examples/gold`). Each direction needs:
+14. References first, then `board_create` → `board_directions` with two directions that are different IDEAS (not one idea in two colours; the critic flags near-duplicates). Read the gold page closest to yours first (`drip_guide examples/gold`). Each direction needs:
     - its `idea` in one line, and what it `takes` from which studied references (a decision, never only colours);
     - a thesis (`manifesto`);
     - a palette in role order;
@@ -52,7 +43,7 @@ In `taste.md`.
     - a concrete `picture`;
     - a `layout`.
 
-    It renders each as a first-viewport comp at real size. Rank the comps yourself (the critic is a reality check on the final build, not on directions; ask it here only when the user wants it). Drop the weak ones; show the user the two strongest comps as images and let them pick (AskUserQuestion → `board_choose`). No moodboard page unless they ask for one (`board_open`). After the pick comes the design system: DESIGN.md and tokens, and on a big project (several pages, an app, many components) a living system page (`drip_kit template "system"`).
+    It renders each as a first-viewport comp at real size. Rank the comps yourself (the critic reviews the final build once, never directions). Drop the weak ones; show the user the two strongest comps as images and let them pick (AskUserQuestion → `board_choose`). No moodboard page unless they ask for one (`board_open`). After the pick comes the system: tokens now, DESIGN.md at the hand-off (earlier only if the user asks), and on a big project a living system page (`drip_kit template "system"`).
 15. Redo a comp before showing it if any of these is true:
     - it could be any brand's hero;
     - the picture isn't the subject's real thing;
@@ -63,7 +54,7 @@ In `taste.md`.
 
 | Role | 1440 | 390 | Line height | Tracking |
 |---|---|---|---|---|
-| Display (hero h1) | `--t-display`, about 72px (up to ~120px when type alone is the picture) | about 40px | 1.0-1.1 | -0.02 to -0.035em |
+| Display (hero h1) | `--t-display`, size set by the Book (a `clamp()`) | scaled | 1.0-1.1 | -0.02 to -0.035em |
 | Statement | 72px | 40px | 1.05 | -0.03em |
 | Section (h2) | 56px | 34px | 1.1 | -0.02em |
 | Item (h3) | 26px | 22px | 1.25 | -0.01em |
@@ -72,13 +63,13 @@ In `taste.md`.
 | Small | 14px | 14px | 1.45 | 0 |
 
     No eighth size, and nothing under 14px except the legal line. The hero is clearly bigger than the section head, and the section head about 2× the item title.
-    Display size follows the job: when a picture carries the hero (the usual case: a product mockup, a fan of cards, a render), the h1 is calm, about 48-72px; only a hero made of type alone goes bigger. Never shout by reflex.
+    Display size comes from the Book: scale is the voice, so when type is the picture it goes very big, and when a picture carries the hero the h1 steps back. Never shout by reflex.
 17. Display text uses one weight, one style and one colour, with no accented word. It gets its weight from size and tracking. Use three weights at most, picked as extremes (400 with 700, or 300 with 800).
 18. Labels, nav, captions, meta and tags use the text face at Small or Body size, in sentence case and untracked. No eyebrows.
 19. Container: `min(100% - 2 gutters, 1312px)`, with gutters of 64 / 48 / 24. Use 12 columns with a 32px gap. Every block starts on a column line, and the left text edge is the same from the nav to the footer.
 20. Spacing follows the scale 4 8 12 16 24 32 48 64 96 128 144 176. Section gaps are 96-176, mixed and earned by mass. A heading sits 16-24px above its line, and the head block sits 48-64px above its content.
 21. Measure: 45-70ch on paragraphs, and a `max-width` in ch on each heading. Use `text-wrap: balance` on heads, `pretty` on body, and `tabular-nums` on figures that compare.
-22. Run `drip_kit` and fill in the faces and colours in the page's own tokens. Then `drip_mark system`. No DESIGN.md yet: the design system is written only when the user asks for it, after they have approved the design (`drip_end` offers it).
+22. Run `drip_kit` (it needs the Book) and fill in the faces and colours from BOOK.md in the page's own tokens. Then `drip_mark system`. DESIGN.md is written at the end, at the hand-off, unless the user asks for it earlier.
 
 ## Plan the page
 23. Plan 6-9 sections with `board_plan`, hero and footer included. One line per section: its id, its one idea, the reference move it borrows (which studied page, which decision), its picture (what kind and which tool or file makes it), its mass, and how the thesis shows there. No two neighbouring sections share a layout; three sections on one layout is a template.
@@ -106,6 +97,7 @@ In `taste.md`.
     - Put one contrasting band (`.band`) in the second half, holding the strongest picture.
     - Calm the last third, and end on a real close that repeats the action.
 29. Motion:
+    - The Book's one or two verbs, nothing else. UI motion runs 120-300 ms.
     - One entrance on load (`.enter`).
     - One signature moment in its own section (two on 8+ sections).
     - Nothing else moves because the page scrolled.
@@ -145,7 +137,7 @@ In `taste.md`.
 
     Read each screen: is something on it big enough to be its reason? Squint: does each section have a shape, and does the page have a rhythm of heavy and light? Fix every miss.
 37b. `drip_check({ changed: true })`: the project's own lint, types and tests, the slop lint and the reuse audit on what changed. Fix every fail.
-38. The critic runs once on the full page in fresh context (`critic_prepare kind "build"`). Fix every S0 and S1, then do one confirming round. Then `fitcheck_done`.
+38. The critic runs exactly once, on the full page in fresh context, with the Book (`critic_prepare kind "build"`), before `drip_end`. Fix every S0 and S1 yourself; there is no second round unless the user asks. Then `fitcheck_done`.
 39. Hand off (`drip_end`):
     - desktop and phone screenshots;
     - the critic's verdict in its own words;

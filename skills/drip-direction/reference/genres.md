@@ -18,7 +18,7 @@ A genre is a family of visual worlds with shared moves. A direction is one speci
 
 Each entry below: **what it is · signature moves · type · colour · motion · fits · slop risk → fix · breaks if.**
 
-Ambition is bold by default (`drip_guide rules/ambition`): pick the genre that makes the subject memorable, not the one the category always wears. For the unexpected-pairing direction, read the "Usually wrong" and "Use with care" columns as candidates: a genre from another world, committed to fully, with one line on why it beats the safe pick.
+Ambition is bold within the Book (`drip_guide rules/ambition`): pick the genre the Muse in `BOOK.md` points to, the one that makes the subject memorable, not the one the category always wears. For the unexpected-pairing direction, read the "Usually wrong" and "Use with care" columns as candidates: a genre from another world, committed to fully, with one line on why it beats the safe pick.
 
 ---
 
