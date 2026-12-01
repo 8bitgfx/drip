@@ -58,7 +58,6 @@ export function extensionFiles(root) {
 }
 
 /** The copy at the repo root, so `gemini extensions install https://github.com/8bitgfx/drip` finds a manifest. */
-export const rootExtensionJson = (root) => `${JSON.stringify(extensionJson(root, "hosts/gemini/GEMINI.md"), null, 2)}\n`;
 
 export function buildExtension(o, dest) {
   copyRuntime(o.pluginRoot, dest, "gemini");

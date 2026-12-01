@@ -68,12 +68,9 @@ export function renderTemplates() {
 const PLUGIN_HOOKS = path.join(root, "hooks", "codex-plugin.json");
 const pluginHooks = () => `${JSON.stringify(codex.hooksJson(tpl({ pluginRoot: "${PLUGIN_ROOT}" }), { plugin: true }), null, 2)}\n`;
 
-/** gemini-extension.json at the repo root: `gemini extensions install <github url>` looks for it there. */
-const ROOT_GEMINI = path.join(root, "gemini-extension.json");
 
 function writeTemplates() {
   fs.writeFileSync(PLUGIN_HOOKS, pluginHooks());
-  fs.writeFileSync(ROOT_GEMINI, gemini.rootExtensionJson(root));
   const files = renderTemplates();
   const dir = path.join(root, "hosts");
   fs.rmSync(dir, { recursive: true, force: true });
@@ -89,7 +86,6 @@ function checkTemplates() {
   const files = renderTemplates();
   const stale = [];
   if (!fs.existsSync(PLUGIN_HOOKS) || fs.readFileSync(PLUGIN_HOOKS, "utf8").replace(/\r\n/g, "\n") !== pluginHooks()) stale.push("../hooks/codex-plugin.json");
-  if (!fs.existsSync(ROOT_GEMINI) || fs.readFileSync(ROOT_GEMINI, "utf8").replace(/\r\n/g, "\n") !== gemini.rootExtensionJson(root)) stale.push("../gemini-extension.json");
   for (const [rel, content] of Object.entries(files)) {
     const f = path.join(root, "hosts", rel);
     if (!fs.existsSync(f) || fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n") !== content) stale.push(rel);

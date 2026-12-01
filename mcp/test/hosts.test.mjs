@@ -568,7 +568,7 @@ test("antigravity: with agy on PATH install validates and runs `agy plugin insta
   assert.ok(!fs.existsSync(staged));
 });
 
-test("gemini: the generated extension matches the Gemini CLI shapes; the repo-root manifest points at the committed context file", () => {
+test("gemini: the generated extension matches the Gemini CLI shapes; packaged install only", () => {
   const dir = path.join(root, "hosts", "gemini");
   const ext = rj(path.join(dir, "gemini-extension.json"));
   assert.equal(ext.name, "drip");
@@ -576,9 +576,6 @@ test("gemini: the generated extension matches the Gemini CLI shapes; the repo-ro
   assert.deepEqual(ext.mcpServers.drip.args, ["${extensionPath}${/}mcp${/}dist${/}drip-mcp.mjs"]);
   assert.equal(ext.mcpServers.drip.env.DRIP_HOST, "gemini");
   assert.ok(fs.existsSync(path.join(dir, "GEMINI.md")));
-  const rootExt = rj(path.join(root, "gemini-extension.json"));
-  assert.equal(rootExt.version, ext.version);
-  assert.ok(fs.existsSync(path.join(root, rootExt.contextFileName)), "root manifest's context file exists");
   const hooks = rj(path.join(dir, "hooks", "hooks.json"));
   for (const ev of ["SessionStart", "BeforeTool", "AfterTool", "AfterAgent"]) assert.ok(Array.isArray(hooks.hooks[ev]), ev);
   assert.equal(hooks.hooks.BeforeTool[0].matcher, "write_file|replace");
@@ -620,13 +617,14 @@ test("gemini: install builds the extension folder and links it when gemini is on
   assert.match((await hosts.uninstall("gemini", opts(home2))).note, /gemini extensions uninstall drip/);
 });
 
-test("build:hosts --check covers hosts/antigravity, hosts/gemini and the root gemini-extension.json", () => {
+test("build:hosts --check covers hosts/antigravity and hosts/gemini; no repo-root gemini manifest", () => {
   const files = Object.keys(renderTemplates());
   for (const rel of ["antigravity/plugin.json", "antigravity/mcp_config.json", "antigravity/hooks.json", "antigravity/agents/critic.md", "antigravity/rules/AGENTS.md", "gemini/gemini-extension.json", "gemini/GEMINI.md", "gemini/hooks/hooks.json", "gemini/commands/drip/ui.toml"]) assert.ok(files.includes(rel), rel);
   const check = () => spawnSync(process.execPath, [path.join(root, "mcp", "build-hosts.mjs"), "--check"], { encoding: "utf8" });
   assert.equal(check().status, 0, check().stderr);
   // A stale generated file is reported by name (and the file is put back).
-  for (const [f, name] of [[path.join(root, "hosts", "gemini", "GEMINI.md"), /gemini\/GEMINI\.md/], [path.join(root, "gemini-extension.json"), /gemini-extension\.json/]]) {
+  assert.ok(!fs.existsSync(path.join(root, "gemini-extension.json")), "no root gemini-extension.json: a GitHub install would load the Claude Code hooks/hooks.json as Gemini hooks");
+  for (const [f, name] of [[path.join(root, "hosts", "gemini", "GEMINI.md"), /gemini\/GEMINI\.md/]]) {
     const keep = fs.readFileSync(f);
     try {
       fs.writeFileSync(f, "stale");
