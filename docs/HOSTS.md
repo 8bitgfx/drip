@@ -8,7 +8,7 @@ Drip's engine is one local Node program (`mcp/dist/drip-mcp.mjs`, a stdio MCP se
 
 ```sh
 drip hosts                                   # list hosts and their state
-drip install --agent codex [--dry-run]       # codex | cursor | opencode | claude-desktop | chatgpt
+drip install --agent codex [--dry-run]       # codex | cursor | opencode | claude-desktop | chatgpt | antigravity | gemini
 drip uninstall --agent codex                 # removes only what install added
 drip doctor                                  # includes one line per host
 drip hosts doctor codex                      # one host in detail (the host's files plus the machine checks of drip doctor)
@@ -17,7 +17,7 @@ drip doctor --fix --yes                      # installs MockStudio, axe-core, sv
 
 `install` points the host at this checkout (or at the installed plugin folder) with absolute paths, makes a backup of every file it changes (`<file>.drip-backup-<time>`), never overwrites a file it cannot parse, never replaces an entry it did not write (a user's own server called `drip` is left alone and reported), and records what it did in `~/.drip/hosts/<host>.json` so `uninstall` removes exactly that. It needs `mcp/dist/drip-mcp.mjs` (`cd mcp && npm ci && npm run build`). Programmatic API: `mcp/src/hosts/index.mjs` (`install`, `uninstall`, `listHosts`, `doctor`; `home` and `env` are injectable).
 
-`npm run build:hosts` (in `mcp/`) regenerates `hosts/<host>/` (templates with `<DRIP_ROOT>` / `${PLUGIN_ROOT}` placeholders, committed; `--check` fails when stale) and, with `--pack`, builds self-contained packages in `dist-hosts/` (not committed): `chatgpt-plugin/`, `codex-plugin/` and `drip.mcpb`. `--mcpb` builds only the Claude Desktop extension.
+`npm run build:hosts` (in `mcp/`) regenerates `hosts/<host>/` (templates with `<DRIP_ROOT>` / `${PLUGIN_ROOT}` placeholders, committed; `--check` fails when stale) and, with `--pack`, builds self-contained packages in `dist-hosts/` (not committed): `chatgpt-plugin/`, `codex-plugin/` and `drip.mcpb`. It also writes `hosts/antigravity/`, `hosts/gemini/` and the repo-root `gemini-extension.json`; `--check` covers them. `--mcpb` builds only the Claude Desktop extension.
 
 ## Capability matrix
 
@@ -32,6 +32,8 @@ drip doctor --fix --yes                      # installs MockStudio, axe-core, sv
 | Claude Desktop chat | supported | unknown | partial (6) | unsupported | unsupported | unsupported | unsupported | unknown |
 | Claude Cowork (Drip plugin) | supported | unknown | supported | partial (7) | partial (7) | partial (7) | supported | unknown |
 | ChatGPT Desktop / Work | supported (8) | unknown | supported | supported (9) | supported (9) | supported (9) | unknown (10) | unknown |
+| Antigravity (`agy`) | supported (13) | unknown | supported | supported (13) | supported (13) | supported (13) | supported (13) | unknown |
+| Gemini CLI (legacy) | supported (14) | unknown | supported | supported (14) | supported (14) | supported (14) | partial (14) | unknown |
 | T3 Code | via the agent underneath (11) | | | | | | | |
 | Claude / ChatGPT in the browser | deferred (12) | | | | | | | |
 
@@ -47,6 +49,8 @@ drip doctor --fix --yes                      # installs MockStudio, axe-core, sv
 10. The docs list `SubagentStart`/`SubagentStop` hook events but say nothing about bundling subagents in a plugin; the critic gate is not claimed on this host until tested.
 11. T3 Code is a front end for other agents (below).
 12. See "Web hosts".
+13. Built from the Antigravity plugin docs and tested with sample payloads; never run in `agy` (not installed on the development machine). See "Antigravity" below for the unverified list.
+14. Built from the Gemini CLI extension docs and tested with sample payloads; never run in `gemini`. Gemini subagents are a preview feature. See "Gemini CLI" below.
 
 Where a host has no write or stop hook, or no subagent, Drip says so in the installed rule file and in the install output. It never presents self-review as the independent critic: on hosts without a subagent the critic gate is unsupported, and a full workflow that requires it is unsupported there.
 
@@ -114,6 +118,24 @@ If you previously ran `drip install --agent codex`, use the same checkout to run
 - Migration from a Claude plugin (https://developers.openai.com/plugins/guides/submit-claude-plugin) is a web portal that keeps skills and drops hooks, commands, agents and `.mcpb`; Drip does not use it, it builds the OpenAI-format plugin from the same sources.
 - Not found in the docs: the phrase "Work with local execution" (a secondary report says Work on desktop can use local files and apps while web/mobile Work runs in the cloud), image results from MCP tools, MCP Apps in the desktop app, plugin-bundled subagents.
 
+### Antigravity (agy)
+
+Antigravity (`agy`) replaced Gemini CLI for consumer tiers on 2026-06-18, so it is the first of the two Google hosts. `drip install --agent antigravity` builds a self-contained plugin (server bundle, hook adapters, adapted skills, data) and either runs `agy plugin validate --strict <dir>` then `agy plugin install <dir>` when `agy` is on PATH (the built folder stays in `~/.drip/hosts/antigravity-plugin`), or copies it to `~/.gemini/config/plugins/drip`. A folder already there that Drip did not build is left alone. `hosts/antigravity/` holds the generated template (`${PLUGIN_ROOT}` placeholders and only the `drip-ui` wrapper skill; the installer fills in absolute paths and the full skill set).
+
+- `plugin.json`: `name`, `displayName`, `description`, `version`, `logo`, up to 3 `suggestedPrompts`, `license`, `repository` and nothing else (the schema has `additionalProperties: false`; a test checks the keys). `mcp_config.json`: `{ "mcpServers": { "drip": { command, args, env: { DRIP_HOST } } } }`.
+- `hooks.json` (`{ "drip": { <Event>: [{ matcher?, hooks: [{ command, timeout }] }] } }`): `PreToolUse` and `PostToolUse` on the write tools, `PostToolUse` on `drip_start` (binds the session), `SessionStart`, `Stop`. `hooks/hosts/antigravity.mjs` turns the camelCase payload (`toolName`, `toolInput`, `sessionId`, `workspace`) into Claude Code's shape, runs the unchanged hook and answers `{ decision: "deny", reason }` or, on Stop, `{ decision: "continue", reason }`. Any error: no output, exit 0. The first payload of each event is saved to `~/.drip/hosts/antigravity-payload.json` (strings cut to 300 characters) so a real run can confirm the tool and field names.
+- `agents/critic.md` (read tools only, `commandExecutionPolicy: off`, `model: inherit`) and `agents/builder.md` (`model: flash`); `rules/AGENTS.md` (`trigger: always_on`, under 2 KB); skills adapted by `adapt.mjs`. There is no `commands/` folder (Antigravity does not load one): `/drip:ui` becomes the skill `drip-ui`; `drip-logo`, `drip-motion` and `drip-icons` (and `drip-art` once it exists) are the skills themselves.
+- Unverified: the `${PLUGIN_ROOT}` variable name (installed files use absolute paths, so they do not depend on it); the write tools' names (`write_to_file`, `replace_file_content`, `multi_replace_file_content` are guesses; the adapter also matches by pattern) and argument names (read case-insensitively: `TargetFile`, `CodeContent`, `ReplacementChunks`); the `workspace` field; the answer shape for `SessionStart` and `PostToolUse` context (`{ additionalContext }`); that a `PostToolUse` event and a `matcher` on it exist; the critic's `tools` names (`read_file`, `list_dir`) and the builder having no list; that the extra folders in the plugin root (`mcp/`, `hooks/`, `content/`) and the `.drip-managed` marker pass `agy plugin validate --strict`; the runtime prefix on MCP tool names (`<plugin>_<key>`, so `drip_drip_start`; the rule tells the agent to use the names its tool list shows); `agy plugin install` flags, and whether it copies or links. Shell writes are not gated on this host.
+
+### Gemini CLI (legacy)
+
+Gemini CLI was superseded by the Antigravity CLI on 2026-06-18 for consumer tiers; the extension is for the Gemini CLI installs that remain (enterprise). `drip install --agent gemini` builds an extension in `~/.drip/hosts/gemini-extension` and runs `gemini extensions link <dir>` when `gemini` is on PATH (otherwise it prints that command). Without a checkout, `gemini extensions install https://github.com/8bitgfx/drip` reads the generated root `gemini-extension.json` (`contextFileName` points at `hosts/gemini/GEMINI.md`); that route has no `/drip:*` commands (the repository's `commands/` are Claude Code Markdown files). `hosts/gemini/` holds the generated extension template.
+
+- `gemini-extension.json`: `name`, `version`, `description`, `contextFileName: "GEMINI.md"`, and `mcpServers.drip` with `${extensionPath}${/}mcp${/}dist${/}drip-mcp.mjs` and `DRIP_HOST=gemini`. `GEMINI.md`: the opt-in rule.
+- `commands/drip/<ui|logo|art|motion|icons>.toml` (`description`, `prompt` with `{{args}}`) give `/drip:ui` and so on; generated from `commands/*.md` (for a command with no file, from the matching skill). `skills/` as above; `agents/critic.md` (`kind: local`, read tools; a preview feature in Gemini CLI).
+- `hooks/hooks.json` (`{ "hooks": { <Event>: [{ matcher?, hooks: [{ type: "command", command, timeout (ms) }] }] } }`): `BeforeTool` on `write_file|replace`, `AfterTool` on the same and on `drip_start`, `SessionStart`, `AfterAgent`. `hooks/hosts/gemini.mjs` reads `tool_name` and `tool_input` (`file_path`, `content`, `old_string`/`new_string`) as they are; a `BeforeTool` deny is exit 2 with the reason on stderr, an `AfterAgent` block is `{ "decision": "deny", "reason" }`. Any error: no output, exit 0.
+- Unverified: every hook answer shape above (especially that `AfterAgent` accepts `deny`, and that `${extensionPath}` is expanded in hook commands); the name Gemini gives Drip's MCP tools (`mcp_drip_<tool>` assumed; the `drip_start` matcher is a suffix pattern); `contextFileName` taking a relative path (the repo-root copy relies on it); that the repository's Claude Code `hooks/hooks.json` is ignored or harmless when the repo itself is installed as the extension (the packaged extension has its own); `gemini extensions link` needing no consent flag; the agent frontmatter (`kind`, `tools`) of the subagent preview.
+
 ### T3 Code
 
 T3 Code (https://t3.codes, https://github.com/pingdotgg/t3code) is a front end that drives Codex, Claude Code, Cursor, OpenCode and other agents; it is not a harness with its own MCP, skills or hooks. Install Drip into the agent you run under it (`drip install --agent codex`, ...). Whether T3 Code passes each agent's configuration through unchanged is not documented on the pages read and was not tested; `drip install --agent t3code` says this and changes nothing.
@@ -128,6 +150,7 @@ The MCP Apps extension (https://github.com/modelcontextprotocol/ext-apps, stable
 
 ## Not done
 
+- Antigravity and Gemini CLI were not installed or run here: the unverified lists in their sections are the first things to check (`~/.drip/hosts/antigravity-payload.json` records a real Antigravity payload).
 - No host was run. Hook payload shapes marked unknown above are the first things to check on a real install (`drip hosts doctor <host>` reports what is installed, not that the host loads it).
 - Claude Desktop `.mcpb` was zipped and its manifest checked against the file layout; it was not loaded into Claude Desktop (the real Claude Desktop config was not touched).
 - Cowork's hook behaviour, Codex's image handling and Cursor's write-tool payload need a real run.

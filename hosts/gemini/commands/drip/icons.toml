@@ -1,0 +1,6 @@
+description = "Icon rules - choosing, sizing and placing icons from libraries such as Lucide, Phosphor, Tabler or Heroicons, icon buttons, toolbars, nav icons and integration logos. Use when adding or fixing icons, or when a screen uses emoji as icons, mixes icon sets or puts an icon on every heading."
+prompt = """
+Request: {{args}}
+
+Load the `drip-icons` skill and follow it.
+"""

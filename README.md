@@ -80,6 +80,22 @@ node mcp/dist/drip-mcp.mjs install --agent cursor   # or opencode, claude-deskto
 
 It registers Drip's local engine, copies the skills and the critic, and wires hooks where the app has them. Any other MCP client can run `node ~/drip/mcp/dist/drip-mcp.mjs` as a stdio server. What each app enforces: [docs/HOSTS.md](docs/HOSTS.md).
 
+**Antigravity** (`agy`, which replaced Gemini CLI for consumer tiers)
+
+```bash
+node ~/drip/mcp/dist/drip-mcp.mjs install --agent antigravity
+```
+
+It builds the Drip plugin and runs `agy plugin install` (or copies it to `~/.gemini/config/plugins/drip`). Restart Antigravity, then ask for `drip-ui`.
+
+**Gemini CLI** (legacy)
+
+```bash
+node ~/drip/mcp/dist/drip-mcp.mjs install --agent gemini   # runs: gemini extensions link <folder>
+```
+
+Then `/drip:ui a pricing page for my app`. Both are built from the docs and not yet run in the real apps: [docs/HOSTS.md](docs/HOSTS.md).
+
 Needs Node 22+ and Chrome or Edge for screenshots.
 
 ## Commands (Claude Code)
