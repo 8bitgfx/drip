@@ -28,13 +28,14 @@ Squircle corners read slightly smaller, so add about 20% to the radius. Fallback
 - A material is a translucent surface with background blur over the content behind it, used for **chrome**: bars, sheets, popovers, sidebars. Never for content cards.
 - Recipe: `background: oklch(0.98 0 0 / 0.72); backdrop-filter: blur(20px) saturate(1.6);` with a solid fallback in `@supports not (backdrop-filter: blur(1px))`.
 - Separate with a hairline (1 px, ink at 8-12%) instead of a heavy border. Text on a material must still pass 4.5:1 against the worst content scrolling under it.
-- One material layer per view. Glass on glass turns to mud.
+- One material layer per view. Glass on glass turns to mud. Instead of a 1 px divider, fade a gradient where content meets the bar. Over blur, use heavier text and +0.01em tracking, not grey.
 
 ## Text-style hierarchy
 Use a small set of named text styles, not ad-hoc sizes: large title, title 1, 2, 3, headline, body, callout, subhead, footnote, caption. Each role fixes size, weight and leading in one token.
 - Rank with **weight before size**: a semibold 17 beats a regular 22 as a heading in dense UI.
 - Respect the user's text size: set sizes in `rem`, test at 130%, let the layout reflow, never clip.
 - Body 16-17 px minimum; footnotes never below 12.
+- Tracking depends on size: display about -0.02em, body 0, small +0.01em. Leading tightens as size grows.
 
 ## Layout and targets
 - Use layout margins (16 px phone, 20-24 tablet) and respect safe areas: `padding: max(16px, env(safe-area-inset-left))`.
@@ -48,13 +49,16 @@ Use a small set of named text styles, not ad-hoc sizes: large title, title 1, 2,
 - Dark mode is full parity: every screen, every state, designed, not inverted (`color/dark-mode`).
 
 ## Motion
-- Use springs, not linear tweens. Feel: response 0.3-0.5 s, damping close to critical, so it settles with at most one small overshoot. In CSS: `linear()` easing or `cubic-bezier(0.2, 0.9, 0.3, 1)`, 350 ms.
+- Use springs, not linear tweens: **damping 1.0** (no overshoot), response 0.3-0.5 s. Use about 0.8 only after momentum (a flick or throw); sheets 0.8/0.3, rotation 0.8/0.4, repositioning 1.0/0.4. In CSS (no gesture): `cubic-bezier(0.2, 0.9, 0.3, 1)`, 350 ms.
+- **Feedback on pointer-down**, 1:1 tracking while dragging, rubber-band at edges: `o*D*0.55/(D+0.55*|o|)`.
 - **Continuity.** Motion starts from what the user touched: a card grows from its own rect, a sheet from its trigger.
-- **Interruptible.** Tapping mid-transition reverses from the current position; nothing locks input.
-- Under `prefers-reduced-motion`, swap movement for a 150 ms fade.
+- **Interruptible.** Tapping mid-transition reverses from the current position; nothing locks input. No CSS transitions on gesture-driven motion. Enter and exit along the same path.
+- Animate `transform` and `opacity` only. Under `prefers-reduced-motion`, swap movement for a 150 ms fade; also honour `prefers-reduced-transparency` (solid surface, no blur) and `prefers-contrast: more`.
 
 ## Symbols and text
 Icons scale with the text beside them, and their stroke weight matches the text weight: regular text, regular strokes; semibold text, heavier strokes. Size near the cap height, centred on the x-height. Measured by `craft/icon-size`, `craft/icon-baseline` and `craft/icon-weight`. One family only (`craft/icon-family`).
 
 ## Restraint
 One primary action per view. No decoration that does not explain something. If removing an effect changes nothing the user understands, remove it. Most of the finish is what you left out.
+
+Depth on fluid motion, gestures and materials: drip_guide interaction/fluid-interfaces.

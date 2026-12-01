@@ -12,3 +12,9 @@ Applies to every control and overlay. Call `drip_guide interaction` for the full
 - Visible feedback within 100ms of every press; hover effects only under `(hover: hover) and (pointer: fine)`, and nothing is reachable only by hover.
 - Popovers, menus and tooltips scale from their trigger; modals stay centred; Escape closes the topmost overlay.
 - Prefer optimistic updates with undo over confirmation dialogs.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Gesture-driven UI, springs, momentum, sheets, materials, reduced transparency | `drip_guide interaction/fluid-interfaces` |
+| State table per control, tooltips and menus, forms, drag and swipe | `drip_guide interaction/states`, `interaction/overlays`, `interaction/forms`, `interaction/gestures` |

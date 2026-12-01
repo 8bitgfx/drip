@@ -9,6 +9,7 @@ here with its notice; where it does not, Drip only paraphrases ideas (no copied 
 | [Impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Apache-2.0 | The design-director stance, surface modes, process, critique rubric, DESIGN.md convention |
 | [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | Anti-slop rules, one system / one section per screen, real imagery, finish gate |
 | [Emil Kowalski's skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | Interaction and animation craft |
+| [Emil Kowalski's apple-design](https://github.com/emilkowalski/skills/tree/main/skills/apple-design) | Emil Kowalski | MIT | Fluid interfaces: springs, gestures, momentum, materials (`skills/drip-interaction/reference/fluid-interfaces.md`, licence beside it) |
 | [Make Interfaces Feel Better](https://github.com/jakubkrehel/make-interfaces-feel-better) | Jakub Krehel | MIT | Detail checklist: surfaces, typography, icons, motion restraint |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Next Level Builder | MIT | Style, palette, font-pairing, chart and UX-guideline knowledge |
 | [Hallmark](https://github.com/Nutlope/hallmark) | Hallmark contributors | MIT | Brand truth, directions and genres, gates, anatomy |

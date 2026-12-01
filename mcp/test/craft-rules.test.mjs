@@ -92,3 +92,18 @@ test("no known Apple HIG phrasing is copied", () => {
     for (const p of HIG) assert.ok(!body.includes(p), `${path.basename(f)} contains "${p}"`);
   }
 });
+
+test("the fluid-interfaces reference resolves, is credited and licensed, and the budgets hold", () => {
+  const g = readGuide("interaction/fluid-interfaces");
+  assert.ok(g && g.includes("Adapted from emilkowalski/skills"), "topic resolves with its header");
+  for (const s of ["0.998", "0.55", "damping 1.0", "setPointerCapture", "prefers-reduced-transparency"]) assert.ok(g.includes(s), s);
+  const ref = path.join(root, "skills", "drip-interaction", "reference");
+  assert.ok(fs.statSync(path.join(ref, "fluid-interfaces.md")).size <= 14 * 1024, "fluid-interfaces.md <= 14 KB");
+  assert.match(fs.readFileSync(path.join(ref, "LICENSE-emil-skills"), "utf8"), /MIT License[\s\S]*Copyright \(c\) 2026 Emil Kowalski/);
+  assert.match(fs.readFileSync(path.join(root, "CREDITS.md"), "utf8"), /emilkowalski\/skills\/tree\/main\/skills\/apple-design/);
+  assert.ok(fs.readFileSync(path.join(root, "skills", "drip-interaction", "SKILL.md"), "utf8").includes("interaction/fluid-interfaces"));
+  assert.ok(fs.readFileSync(path.join(root, "skills", "drip-interaction", "guide.md"), "utf8").includes("interaction/fluid-interfaces"));
+  assert.ok(readGuide("apple").includes("drip_guide interaction/fluid-interfaces"));
+  assert.ok(fs.readFileSync(path.join(rules, "craft-digest.md"), "utf8").includes("springs: damping 1.0, response 0.3-0.5 s; interruptible; transform/opacity only"));
+  assert.ok(size("apple.md") <= 7 * 1024 && size("craft-digest.md") <= 1200);
+});
