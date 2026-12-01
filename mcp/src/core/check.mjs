@@ -98,7 +98,7 @@ function assetsHash(root) {
  * Run the checks. Options: changed (only what changed since the last run), full (ignore receipts), only ([names]),
  * project (root), strict (audit `high` findings fail instead of warn; also check.strict in config).
  */
-export async function runCheck({ changed = false, full = false, only, project, strict, config } = {}) {
+export async function runCheck({ changed = false, full = false, only, project, strict, config, sources } = {}) {
   const root = project || projectDir();
   const cfg = config || loadConfig();
   const chk = cfg.check || {};
@@ -216,9 +216,9 @@ export async function runCheck({ changed = false, full = false, only, project, s
     })();
     const craft = craftFindings(task);
     const toolKey = uiToolStatus(root).map((t) => `${t.id}@${t.version || "-"}${t.skip ? "!" : ""}`).join(",");
-    const hash = hashText([files.map((r) => `${r}:${hashText(readIf(path.join(root, r)))}`).join(","), toolKey, task?.fitcheck?.craft?.at || "", JSON.stringify(task?.fitcheck?.exceptions || []), cfgHash].join("|"));
+    const hash = hashText([files.map((r) => `${r}:${hashText(readIf(path.join(root, r)))}`).join(","), toolKey, task?.fitcheck?.craft?.at || "", JSON.stringify(task?.fitcheck?.exceptions || []), cfgHash, (sources || []).join(",")].join("|"));
     await withReceipt("uilint", hash, async () => {
-      const r = await runUiLint({ root, files, config: cfg });
+      const r = await runUiLint({ root, files, config: cfg, only: sources });
       const excepted = new Set((task?.fitcheck?.exceptions || []).map((e) => e.rule));
       const order = { error: 0, warn: 1, info: 2 };
       const all = [...r.findings, ...craft].filter((f) => !excepted.has(f.rule)).sort((a, b) => order[a.severity] - order[b.severity]);

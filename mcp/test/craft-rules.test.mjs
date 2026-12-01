@@ -11,13 +11,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const rules = path.join(root, "content", "rules");
 const size = (f) => fs.statSync(path.join(rules, f)).size;
 
-// The ids from the WS7 plan (item 6). Opus switches this to read content/data/craft-rules.json at merge.
-const CRAFT_IDS = new Set([
-  "padding-mismatch", "off-scale", "lopsided", "rhythm", "concentric",
-  "accent-overuse", "no-dominant", "too-many-hues",
-  "icon-size", "icon-baseline", "icon-optical", "icon-weight", "icon-family",
-  "measure", "leading", "display-tracking", "target",
-]);
+// The ids come from the rule data WS7 owns: content/data/craft-rules.json (ids are "craft/<id>").
+const CRAFT_IDS = new Set(JSON.parse(fs.readFileSync(path.join(root, "content", "data", "craft-rules.json"), "utf8")).rules.map((r) => r.id.replace(/^craft\//, "")));
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 // `craft/icon-*` is a family wildcard, not an id.

@@ -5,6 +5,34 @@ import path from "node:path";
 import { readJson } from "./jsonstore.mjs";
 import { homeDripDir, projectDripDir } from "./paths.mjs";
 
+/** Thresholds of the craft checks (core/craftaudit.mjs); config.craft overrides them key by key. */
+export const CRAFT_DEFAULTS = {
+  paddingTol: 2, // px: siblings of one kind may differ by this much
+  scaleBase: 4, // px: the spacing scale is multiples of this (plus --space-* tokens)
+  offScalePct: 15, // % of measured spacing values allowed off the scale
+  lopsidedTol: 2, // px: left vs right padding of a centred container
+  rhythmPct: 25, // %: top vs bottom padding of a section
+  concentricTol: 4, // px: inner radius vs outer radius minus padding
+  accentMax: 12, // % of the page
+  dominantMin: 50, // % of the page
+  neutralChroma: 0.035, // OKLCH chroma under which a colour is a neutral
+  mergeDeltaE: 6, // OKLab distance x100 under which two clusters are one colour
+  hueGapDeg: 30,
+  hueMinPct: 2,
+  maxHues: 3,
+  iconSize: [0.9, 1.3], // icon height / label cap height
+  baselineTol: 1.5, // px: icon centre vs the label's x-height centre
+  opticalPct: 6, // % of the icon box
+  strokeTol: 0.5, // px
+  measure: [45, 80], // characters per line
+  bodyLeadingMin: 1.3,
+  displayLeadingMax: 1.25,
+  displayPx: 48, // display type is bigger than this
+  target: 44, // px, at the phone width
+  colorWidth: 1200, // the colour split is measured at desktop widths only
+  photoLedMax: 40, // % of the page covered by img/video/canvas: the colour split is skipped
+};
+
 export const DEFAULTS = {
   // Turn whole tool groups on or off.
   modules: { refs: true, board: true, components: true, assets: true, gen: true, fitcheck: true, critic: true, logo: true, packs: true, project: true },
@@ -71,6 +99,8 @@ export const DEFAULTS = {
       gemini: { model: "gemini-2.5-flash-image" },
     },
   },
+
+  craft: { ...CRAFT_DEFAULTS },
 
   fitcheck: {
     sizes: [
