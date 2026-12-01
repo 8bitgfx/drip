@@ -12,3 +12,11 @@ Applies to screens people work in, not to marketing pages. Call `drip_guide app`
 - Every data region shows loading, empty, error and full states.
 - Accent on action, selection and state only.
 - Tables before cards for collections; state lives in the URL.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Choosing and styling a chart | `drip_guide app/charts` |
+| Dashboards: the question, KPI rows, layout | `drip_guide app/dashboards` |
+| Empty, loading, error, permission and offline states in an app | `drip_guide app/states` |
+| Tables, forms and settings screens | `drip_guide app/tables-forms` |

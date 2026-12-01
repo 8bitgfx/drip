@@ -12,3 +12,10 @@ Applies when the user asks Drip to become good at a niche. Call `drip_guide adap
 - Research order: hard constraints and official standards, references, shipped products, the 10-20 artists at the top end, public skills.
 - Every claim has a source in `sources.md`; a standard you couldn't confirm is marked "verify".
 - Defaults are testable (a number, a count, a named element); at least 70% of rules fail the swap test.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Sources behind a login (X lists, Pinterest boards, Discord, Figma files) | `drip_guide adapt/access` |
+| Writing the nine pack files; a worked example | `drip_guide adapt/pack-skeleton` |
+| Researching a niche: constraints, best work, makers, writing | `drip_guide adapt/research` |

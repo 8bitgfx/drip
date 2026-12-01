@@ -1,159 +1,113 @@
 # Interaction
 
-Good interaction feels like the interface is listening. A press answers in the same frame, focus is always findable, overlays come out of the thing you touched and go back to it, nothing makes you wait without telling you why, and mistakes are cheap because they can be undone. None of it calls attention to itself: people only notice interaction craft when it is missing. The bar is that a keyboard user, a touch user and a mouse user each get a complete, fast path, and that the 50th use of the day feels as good as the first.
+Good interaction feels like the interface is listening. A press answers in the same frame, focus is always findable, overlays come out of the thing you touched and go back to it, nothing makes you wait without saying why, and mistakes are cheap because they can be undone. Motion answers, shows where things came from and went, then gets out of the way. Keyboard, touch and mouse users each get a complete, fast path.
 
 ## The procedure
 
-1. **Inventory the controls.** List every interactive element in scope: buttons, links, inputs, toggles, tabs, rows, cards that link, icon buttons, drag handles. For each, note what it does and how often a person will hit it.
-2. **Use a primitive for anything with behaviour.** Dialogs, popovers, menus, selects, comboboxes, tabs, tooltips, toasts, drawers, date pickers: `components_find`, then `components_get` to read the code. Radix, Base UI and React Aria handle focus, keyboard, ARIA and dismissal; your job is the feel. See `drip_guide components`.
-3. **Write the state table** for each control type (see `interaction/states`): default, hover, active, focus-visible, disabled, and where relevant loading, selected, invalid, read-only. Use the project's tokens; if a state colour is missing, add a token, don't hard-code.
-4. **Set feedback and timing**: press within 100ms; hover colour 100-150ms; overlays per `interaction/overlays`; anything over 300ms gets a loading state; over 1s gets progress or a skeleton.
-5. **Walk every path three ways.** Mouse, keyboard only (Tab, Shift+Tab, Enter, Space, Escape, arrow keys) and touch (DevTools device mode at minimum). Every action reachable, every focus visible, nothing hover-only.
-6. **Break it on purpose.** Double-click submit, press Escape mid-open, hover in and out fast, drag off the element and release, go offline, paste 200 characters. See `interaction/forms` and `drip_guide polish` for edge states.
-7. **Capture states.** `fitcheck_shot` the rest, hover, focus and pressed states of the key controls; `fitcheck_lint`; then `fitcheck_done`.
+1. **Inventory the controls:** every interactive element in scope, what it does, how often it is hit.
+2. **Use a primitive for anything with behaviour** (dialogs, popovers, menus, selects, tabs, tooltips, toasts, drawers): `components_find`, then `components_get`. Radix, Base UI and React Aria own focus, keyboard, ARIA and dismissal; you own the feel. Prefer a ready piece (Sonner, Vaul).
+3. **Write the state table** per control type (`interaction/states`) from the project's tokens; add a token rather than hard-code.
+4. **Decide motion** (Motion section). Read the project's existing tokens (`--ease`, `--duration`, `@theme`, `motion/react`, `gsap`) and extend them, never a parallel set.
+5. **Walk every path three ways:** mouse, keyboard only (Tab, Enter, Space, Escape, arrows), touch. Nothing hover-only.
+6. **Break it:** double-click submit, Escape mid-open, hover in and out fast, drag off and release, offline, paste 200 characters, re-trigger an animation half way.
+7. **Capture:** animations at 10-20% speed, `prefers-reduced-motion` on, `fitcheck_shot` rest, hover, focus and pressed, `fitcheck_lint`, `fitcheck_done`.
 
 ## The craft
 
 ### Response time
 
-| Delay after input | What the person feels | What to show |
+Under 100ms: show the result or press state. 100ms-1s: press state at once, spinner only past ~300ms. 1-10s: skeleton or progress in place, rest of UI usable. Over 10s: determinate progress, what is happening, cancel. Update optimistically, roll back with a message.
+
+### Press, hover, focus
+
+- **Press:** `:active` scale 0.96-0.98 (cards 0.98-0.99), 140ms `--ease-out`, or one step darker. Feedback on `pointerdown`, act on `click`. `touch-action: manipulation`.
+- **Hover** is a hint, never the only path. Gate with `@media (hover: hover) and (pointer: fine)`. One colour step (4-8% lightness), 120-150ms `ease`. Linked cards lift 1-2px, no tilt or cursor glow. Row actions show on hover and focus-within, always on touch.
+- **Focus:** `:focus-visible` ring on `a, button, input, select, textarea, summary, [tabindex]` (inputs on any focus): `outline: 2px solid var(--ring); outline-offset: 2px`, 3:1 against control and page, no transition, never `box-shadow`. No positive `tabindex`; `scroll-padding-top` = sticky header height.
+
+### Disabled, loading, selected, feedback
+
+- Disabled: opacity 0.45-0.5, no hover or press change. To explain why, `aria-disabled="true"` (stays focusable) plus a tooltip. Read-only is not disabled.
+- Loading: keep the label's width, overlay the spinner, `aria-busy`, ignore repeat clicks; spinner after 150-300ms, visible 300-500ms.
+- Routine success is the result itself; toast only when off-screen or delayed. Destructive: do it, "Deleted. Undo" for 5-8s; confirm only the irreversible, button named for the action. Errors say what and how to fix, next to where; `aria-live="polite"`, toasts never take focus.
+
+### Perceived performance, keyboard
+
+Prefetch on `pointerenter`/`focus`; skeletons and frame first, never a blank screen with a centred spinner. 100+ uses a day gets a shortcut shown in menus and no animation; arrows, Home/End, type-ahead in lists; Escape walks back one level; never hijack Ctrl/Cmd+F.
+
+## Motion
+
+**Frequency gate.**
+
+| How often one person sees it | Decision |
+|---|---|
+| 100+ a day or keyboard-triggered | None; instant |
+| Tens a day (hover, row select, tab switch) | Colour/opacity 120-150ms, or nothing |
+| Occasional (menus, modals, sheets, toasts) | Standard motion below |
+| Rare or first-time (onboarding, success, hero) | One authored moment |
+
+**Purpose gate.** One word: feedback, continuity, state, relationship, explanation (marketing only), delight (rare tier). No word, no motion. Data being read or acted on never moves for style.
+
+**Cheapest tool.** CSS transition for state; `@starting-style` for mount; keyframes for one-shots and anything during load; WAAPI for JS control; Motion for springs, exits, layout moves, gestures.
+
+**Properties.** `transform`, `opacity`, `clip-path`, `filter: blur(2-4px)` on crossfades. Never `top`, `left`, `width`, `height`, `margin`, `padding`, never `transition: all`; name them. Cost tiers: `interaction/performance`.
+
+**Curves (tokens, defined once).**
+
+| Token | Value | For |
 |---|---|---|
-| under 100ms | Instant, caused by me | The result, or the press state |
-| 100ms-1s | Slight lag, still connected | Press state at once; spinner only if it passes ~300ms |
-| 1-10s | Waiting | Skeleton or progress in place; keep the rest of the UI usable |
-| over 10s | Lost | Determinate progress, what is happening, and a way to leave or cancel |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Entering or leaving: menus, toasts, modals, press release |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Moving while on screen: tab indicator, reorder, resize |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sheets and drawers |
+| `--ease-enter` | `cubic-bezier(0.22, 1, 0.36, 1)` | Authored entrance that settles |
+| `ease`, `linear` | keywords | Hover colour; progress, spinners, marquees |
 
-- **Do:** update the UI first (optimistic), reconcile with the server after, roll back with a message on failure.
-- **Don't:** block the whole screen with a spinner for a request that touches one row.
+Never `ease-in` on UI; never overshoot except drag release. Springs for anything grabbable or reversible: `{ type: "spring", duration: 0.35, bounce: 0 }`, bounce at most 0.3.
 
-### Press
+**Durations (UI motion is 120-300ms).**
 
-Press feedback confirms the interface heard the person.
+| Element | Enter | Exit |
+|---|---|---|
+| Press, hover colour | 120-150ms | 120ms |
+| Tooltip | 125-150ms | 120ms; 0 between neighbours |
+| Dropdown, popover, select | 150-200ms | 120-150ms |
+| Accordion, tab indicator | 200-240ms | 150-200ms |
+| Modal + backdrop | 200-240ms | 150-180ms |
+| Sheet, drawer, toast, view swap | 240-300ms | 180-240ms |
 
-- `:active` scale 0.96-0.98 on buttons and pressable chips, 140ms `--ease-out`; 0.98-0.99 on large cards. Or a one-step darker fill when movement would distract.
-- Press on `pointerdown`, act on `click` (release). Exceptions that act on press: drag starts, hold-to-confirm, game-like controls.
-- Add `touch-action: manipulation` to controls so double-tap-zoom doesn't delay taps, and `-webkit-tap-highlight-color: transparent` once you provide your own press state.
-- **Do:** `active:not-disabled:scale-[0.97]`. **Don't:** `active:scale-90`, or a press that only changes the cursor.
+Exit about 75% of enter, never under 120ms. Tokens per stack, springs, stagger, view swaps, choreography: `interaction/motion`. Films and video: `drip_guide video/craft`.
 
-### Hover
+**Enter and exit.** Start from `opacity: 0` plus `translateY(6-8px)` or `scale(0.96)`, never `scale(0)`. Popovers grow from the trigger, modals from centre. One entrance per container. Re-triggering reverses from where it is (transitions or springs, not keyframes).
 
-Hover is a hint, never the only path.
+**Scroll.** Product UI: nothing animates on scroll. Marketing: at most one scroll moment per page, once, with a static fallback (`animation-timeline: view()`).
 
-- Gate with `@media (hover: hover) and (pointer: fine)` (Tailwind v4's `hover:` already does this).
-- Change colour or background one step (about 4-8% lightness in OKLCH), 100-150ms `ease`. Links: underline appears or thickens.
-- Cards that link: lift 1-2px on an inner layer or darken the border one step. The hit area must not move.
-- Hover-to-open (menus, previews) waits for intent: ~100-150ms before opening, close delay ~150-300ms so the pointer can travel to the panel. Submenus need a safe path (a triangle from pointer to submenu) so diagonal moves don't close them.
-- **Do:** reveal row actions on hover and also on focus-within, and always on touch. **Don't:** hide the only delete button behind hover.
+**Reduced motion** means fewer and gentler, not none; ship it with the animation (`@media (prefers-reduced-motion: reduce)`: `transition-property: opacity`, `transform: none`, delays 0). Keep opacity and colour feedback, drop movement and overshoot, pause control for anything moving over 5s.
 
-### Focus
+## Slop for interaction and motion
 
-- `:focus-visible`, not `:focus`, for the ring: keyboard users see it, mouse clicks don't flash it. Inputs show focus on any focus (people need to know where they are typing).
-- Ring: 2px solid, 2px offset, a colour with 3:1 contrast against both the control and the page. Same ring everywhere. Appears in full at once, no transition.
-- Use `outline` (follows `border-radius` in modern browsers, survives forced-colours mode) rather than `box-shadow` rings, or add a transparent outline next to the shadow so Windows High Contrast still shows it.
-- Focus order follows reading order. Never positive `tabindex`. Overlays trap focus while open and give it back on close. After a route change, move focus to the main heading or `main`.
-- Sticky headers and cookie bars must not cover the focused element (`scroll-padding-top` = header height).
-
-```css
-:where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-```
-
-### Disabled, read-only, loading
-
-- Disabled: 0.45-0.5 opacity or a muted token, no hover or press change, `cursor: not-allowed` or default (pick one, use it everywhere). Native `disabled` removes it from tab order; when people need to learn *why* it's disabled, use `aria-disabled="true"` instead, keep it focusable and explain in a tooltip or helper text.
-- Read-only is not disabled: full-contrast text, no input chrome, still selectable and copyable.
-- Loading: keep the label's width (render the label invisible and overlay the spinner), set `aria-busy`, ignore repeat clicks. Delay the spinner ~150-300ms; once visible keep it ~300-500ms so it doesn't flicker.
-
-### Selection and toggles
-
-- Selected must differ from hover by more than colour alone: fill, weight, a check, an indicator bar. A selected item that is also hovered still reads selected.
-- Toggles (`aria-pressed`, switches) change instantly; a switch knob may slide 120-160ms. Settings that save on toggle show a quiet "Saved", not a toast per click.
-- Outline icon at rest, filled icon when active (`drip_guide icons`).
-
-### Feedback, errors and undo
-
-- Success for routine actions is the result itself (the row appears). Add a toast only when the result is off-screen or delayed.
-- Destructive actions: do it, show "Deleted. Undo" for 5-8s, actually delete after. Confirm dialogs only for irreversible, high-cost actions; the confirm button names the action and the count.
-- Errors say what happened and what to do, next to where it happened; they stay until fixed or dismissed. Toasts that auto-dismiss carry nothing the person must read.
-- Live regions: status updates via `aria-live="polite"`, errors that block via `role="alert"`; toasts never steal focus.
-
-### Perceived performance
-
-How fast it feels matters as much as how fast it is.
-
-- **Respond before the server does.** Optimistic updates for likes, toggles, renames, reorders, deletes; reconcile after.
-- **Start work on intent.** Prefetch a route or data on `pointerenter`/`focus` of a link (most clicks follow a hover by 100-300ms); start uploads as soon as a file is chosen, not on Submit.
-- **Show structure first.** Render the page frame and skeletons immediately, stream content into them; never a blank screen with a centred spinner.
-- **Keep the old content while refreshing**, with a small indicator; don't flash to empty.
-- **Make waits feel shorter**: a faster spinner (600-800ms per turn) reads as quicker work; determinate progress beats indeterminate past ~2s; say what is happening.
-- **Remove animation from frequent paths.** A 200ms open on something used 100 times a day costs 20 seconds a day and feels slow every time.
-- **After the first tooltip, the rest are instant.** Skipping both delay and animation for neighbours makes the whole toolbar feel faster.
-
-### Overlays
-
-Origin at the trigger, 150-200ms in, faster out, Escape closes, focus in and back, outside click closes non-modal ones, one overlay level at a time where possible. Full rules and timing: `interaction/overlays`.
-
-### Forms
-
-Labels always, Enter submits, validate on blur and submit, errors inline plus focus the first one, never pre-disable submit, never block paste, correct `type`, `inputmode` and `autocomplete`, 16px inputs on mobile. Full guide: `interaction/forms`.
-
-### Drag and gestures
-
-Pointer capture, multi-touch guard, velocity-based dismissal (about 0.11 px/ms as well as distance), rubber-band damping past edges, `pointercancel` cleanup, a non-drag alternative. Full guide: `interaction/gestures`.
-
-### Keyboard and frequency
-
-- Anything done 100+ times a day gets a shortcut and no animation. Show shortcuts in menus and tooltips (`⌘K`, `Ctrl K` on Windows).
-- Lists and menus support arrow keys, Home/End, type-ahead. Escape walks back one level, never two.
-- Don't hijack browser shortcuts (Ctrl/Cmd+F, Cmd+L, Backspace navigation) without a strong reason.
-
-## Slop tells and fixes
+Visual slop: `rules/slop-tells`.
 
 | Tell | Fix |
 |---|---|
-| `outline: none` / `focus:outline-none` with nothing in its place | `focus-visible` ring: 2px, 2px offset, 3:1 colour |
-| Buttons with hover but no press state | Add `:active` scale 0.97 or a deeper tone |
-| `hover:scale-105` on everything, including on touch | Gate hover; colour step instead of scale; cards lift 2px max |
-| Icon buttons 24px with 16px icons and no padding | 36-40px box (44 on touch); extend the hit area |
-| Disabled submit until the form is "valid" | Keep it enabled; on submit show what to fix |
-| Spinner replaces button text and the button shrinks | Keep width, overlay spinner, delay it 150-300ms |
-| "Are you sure?" for every delete | Do it, offer Undo; confirm only the irreversible |
-| Tooltip on a disabled button that never shows | Use `aria-disabled` so it can be hovered/focused, or explain inline |
-| Dropdown that grows from its centre | Use the library's transform-origin variable |
-| Toast for every save | Inline "Saved" or nothing; toast only for off-screen results |
-| Custom `<div onClick>` buttons | `<button type="button">`; links for navigation |
-| Placeholder used as the label | Visible label; placeholder only for an example value |
+| `hover:scale-105` everywhere, shadow bloom; no press state | Gate hover; colour step; lift 2px max; `:active` scale 0.97 |
+| `transition-all duration-300` | Named properties, 150-200ms, ease-out token |
+| Modal from `scale(0)`; dropdown from its centre | `scale(0.96)` + fade; trigger origin |
+| Every section fades up on scroll; bounce on buttons | Remove; one authored moment; bounce 0 |
+| Panel slides, then its rows cascade; 100ms stagger on 20 rows | One entrance; 30-50ms, capped after item 6 |
+| Submit disabled until valid; spinner shrinks the button | Enabled, show what to fix; keep width |
+| "Are you sure?" on every delete; toast on every save | Do it plus Undo; inline "Saved" |
 
 ## Done when
 
-- [ ] Every control shows distinct hover (pointer devices), active, focus-visible and disabled states; async ones show loading without layout shift.
-- [ ] Keyboard-only walk completes every task; focus is always visible and never hidden under sticky UI.
-- [ ] Nothing is reachable only by hover; touch has a path to every action.
-- [ ] Hit areas are at least 24px everywhere, 44px on touch layouts, with no overlaps.
-- [ ] Overlays open from their trigger, close on Escape, trap and return focus.
-- [ ] Destructive actions are undoable or confirmed with a named button.
-- [ ] Forms pass the `interaction/forms` checklist (labels, Enter, inline errors, focus first error, input kept).
-- [ ] Double-submit, mid-animation Escape, offline and long-input cases behave.
-- [ ] `fitcheck_shot` captured hover/focus/pressed states; `fitcheck_done` has run.
+- [ ] Every control shows hover (pointer only), active, focus-visible, disabled; async ones show loading without layout shift.
+- [ ] Keyboard-only walk completes every task; hit areas 44px on touch.
+- [ ] Overlays open from their trigger, close on Escape, trap and return focus; destructive actions undoable or confirmed by name.
+- [ ] Every animation passes the purpose and frequency gates, uses cheap properties and tokens (120-300ms), reverses smoothly mid-way, respects reduced motion.
+- [ ] `fitcheck_shot` captured hover/focus/pressed; `fitcheck_done` ran.
 
 ## Reference files
 
-- `drip_guide interaction/states` — the state table per control type with values and code.
-- `drip_guide interaction/overlays` — tooltip, popover, menu, dialog, sheet and toast behaviour.
-- `drip_guide interaction/forms` — forms that feel good, from labels to submit.
-- `drip_guide interaction/gestures` — drag, swipe, sliders and sheets.
-- `drip_guide interaction/fluid-interfaces` — springs, velocity handoff, momentum, rubber-banding, materials, reduced motion and transparency.
-
-Related: `drip_guide motion`, `drip_guide polish`, `drip_guide a11y`, `drip_guide mobile`.
+`drip_guide interaction/motion` (tokens, springs, stagger, choreography), `interaction/performance` (frame budget, property cost), `interaction/recipes` (working code), `interaction/states` (state table per control), `interaction/overlays` (tooltip to toast), `interaction/forms`, `interaction/gestures` (drag, swipe, sliders), `interaction/fluid-interfaces` (springs, velocity handoff, materials). Related: `drip_guide a11y`, `mobile`.
 
 ## Sources
 
-- Emil Kowalski, *apple-design* (MIT; `reference/LICENSE-emil-skills`): the fluid-interfaces reference.
-- Emil Kowalski, *emil-design-eng* (MIT): press scale, tooltip skip-delay, popover origin, drag velocity, damping, pointer capture, multi-touch guard, keyboard actions without animation.
-- *Make Interfaces Feel Better* (MIT): hit areas via pseudo-elements, icon states via `currentColor`, motion restraint.
-- Impeccable (Apache-2.0), *harden* and *polish*: the full state set, interrupted gestures, error and permission states, double-submit.
-- UI UX Pro Max (MIT): feedback timings, inline validation, undo, toast accessibility, disabled opacity.
-- Taste Skill (MIT): hover distances, focus ring drawn in full with no transition.
-- Vercel Web Interface Guidelines (no reuse licence; inspiration only, paraphrased): loading delays and minimums, keep submit enabled, allow paste, focus management, scroll padding for sticky headers.
+Emil Kowalski, *emil-design-eng* and *apple-design* (MIT; `reference/LICENSE-emil-skills`); *Make Interfaces Feel Better*, UI UX Pro Max, Taste Skill (MIT); Impeccable (Apache-2.0); Vercel guidelines, *animate*, *choreograph*, *animation-performance* (paraphrased only).

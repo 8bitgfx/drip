@@ -12,3 +12,9 @@ Applies to a built UI, before the fit check. Call `drip_guide polish` for the fu
 - Nested radii are concentric: outer radius = inner radius + padding.
 - Borders for structure, layered transparent shadows for elevation; one elevation scale.
 - Changing numbers use `tabular-nums`; every data view has designed empty, loading, error and long-content states.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Long names, huge lists, no signal, no permission | `drip_guide polish/edge-states` |
+| Radius, elevation, hairlines, image rules, materials | `drip_guide polish/surfaces` |

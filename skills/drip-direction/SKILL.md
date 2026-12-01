@@ -12,3 +12,9 @@ Full-loop step after the board; the fast loop takes its direction from `layout_d
 - Light or dark comes from the scene sentence (who, where, under what light), never from habit.
 - One genre leads; no hybrids. Check the built CSS against its `breaks_if` list.
 - The chosen direction is locked: sharpen it, never swap its idea, palette or type voice without asking.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Getting directions that differ in idea, not in paint | `drip_guide direction/alternatives` |
+| A working catalogue of genres and what breaks each | `drip_guide direction/genres` |

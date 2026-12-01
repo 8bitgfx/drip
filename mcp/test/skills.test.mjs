@@ -57,6 +57,7 @@ test("every reference file is listed in its guide", () => {
 // WS3: `drip_book` (WS3a) and the `effects` topic alias land with the Opus merge; until then the prose may name them.
 const PENDING_TOOLS = new Set();
 const PENDING_TOPICS = new Set();
+const BUDGET_SKILLS_BYTES = 765_000; // the size reached in WS4a + 5%
 
 test("every tool mentioned in skills, rules and commands exists", () => {
   const missing = [];
@@ -74,4 +75,53 @@ test("every drip_guide topic mentioned exists", () => {
       if (!["index", "with", "for", "topic", "is", "are", "and", "or", "to", "on", "first", "before"].includes(t) && !TOPICS.has(t) && !PENDING_TOPICS.has(t)) missing.push(`${path.relative(root, f)}: ${t}`);
     }
   assert.deepEqual(missing, []);
+});
+
+// WS4: one home per topic, small enough to read, and it stays that way.
+const topicOf = (s) => (s === "drip" ? "loop" : s.replace(/^drip-/, ""));
+
+test("every reference file is listed in its SKILL.md table", () => {
+  const missing = [];
+  for (const s of skills) {
+    const refDir = path.join(skillsDir, s, "reference");
+    if (!fs.existsSync(refDir)) continue;
+    const body = fs.readFileSync(path.join(skillsDir, s, "SKILL.md"), "utf8");
+    for (const f of fs.readdirSync(refDir).filter((x) => x.endsWith(".md"))) if (!body.includes(`${topicOf(s)}/${f.slice(0, -3)}`)) missing.push(`${s}/SKILL.md: ${topicOf(s)}/${f.slice(0, -3)}`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("every SKILL.md stays at 70 lines or fewer", () => {
+  const long = skills.map((s) => [s, fs.readFileSync(path.join(skillsDir, s, "SKILL.md"), "utf8").split("\n").length]).filter(([, n]) => n > 70);
+  assert.deepEqual(long, []);
+});
+
+// NEEDS (WS3 owner): drip-color/guide.md is 17 KB; trim it into its references, then drop it from this list.
+const OVER_BUDGET_GUIDES = new Set(["drip-color"]);
+
+test("every guide.md is 12 KB or smaller, genres 10 KB", () => {
+  const big = [];
+  for (const s of skills) {
+    const n = fs.statSync(path.join(skillsDir, s, "guide.md")).size;
+    if (n > 12_000 && !OVER_BUDGET_GUIDES.has(s)) big.push(`${s}/guide.md: ${n}`);
+  }
+  const genres = fs.statSync(path.join(skillsDir, "drip-direction", "reference", "genres.md")).size;
+  if (genres > 10_000) big.push(`direction/genres: ${genres}`);
+  assert.deepEqual(big, []);
+});
+
+test("the markdown under skills/ does not creep back", () => {
+  const total = walk(skillsDir).filter((f) => f.endsWith(".md")).reduce((n, f) => n + fs.statSync(f).size, 0);
+  assert.ok(total <= BUDGET_SKILLS_BYTES, `skills/ markdown is ${total} bytes; budget ${BUDGET_SKILLS_BYTES}. Cut words before adding any.`);
+});
+
+test("no prose mentions a deleted or merged topic", () => {
+  const gone = [/drip_guide[`\s(]+`?motion\b(?!_)/, /\bmotion\/(easing|choreography|performance|recipes)\b/, /polish\/checklist/, /slop-tells-visual/, /\bdrip-motion\b/];
+  const hits = [];
+  for (const f of mdFiles) {
+    const body = fs.readFileSync(f, "utf8");
+    for (const re of gone) if (re.test(body)) hits.push(`${path.relative(root, f)}: ${re}`);
+  }
+  assert.deepEqual(hits, []);
+  for (const gone of ["drip-motion", path.join("drip-polish", "reference", "checklist.md"), path.join("drip-fitcheck", "reference", "slop-tells-visual.md")]) assert.ok(!fs.existsSync(path.join(skillsDir, gone)), `${gone} was merged away`);
 });

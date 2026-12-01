@@ -12,3 +12,10 @@ Step 2 of the full loop; the fast loop looks with `refs_site` and `refs_gallery`
 - View the original full size; never study from a thumbnail.
 - Study with values (a size, ratio, hex, count or named type class); "clean" and "modern" are rejected.
 - Take one move per reference, never a whole composition; never copy illustration, photography, logos, copy or a signature effect.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Query patterns that find good work | `drip_guide refs/queries` |
+| Reference sources beyond Dribbble | `drip_guide refs/sources` |
+| Studying one reference: view, zoom, write what it does | `drip_guide refs/studying` |

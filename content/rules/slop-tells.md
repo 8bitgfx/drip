@@ -68,3 +68,21 @@ static ones are also checked by `fitcheck_lint` (data/slop.json).
 48. Desktop layout squeezed onto a phone: tiny text, horizontal scroll, side-by-side cards. → Real phone layout.
 49. `100vh` heroes that jump on mobile. → `100dvh` / `100svh`.
 50. Hover-only interactions on touch screens. → Visible affordances and tap targets.
+
+## More visual tells
+51. Gradient text on headlines. → Solid ink; emphasis by size and weight.
+52. Glass on many surfaces at once, or neon glow shadows on dark. → Solid surfaces; elevation by lightness steps.
+53. Accent colour on everything (headings, icons, borders, badges). → Accent on the primary action, active state, focus, one data series.
+54. Cream paper, polite serif and terracotta accent, unasked ("tasteful AI"). → Move one axis: accent first, then paper, then display face.
+55. A row of identical stat cards, all equally loud. → One figure large, the rest quiet, or figures in sentences.
+56. A thin section: a heading and one line adrift in a wide band, or a lone item on a grid's last row. → Add mass, merge, or change the column count.
+57. Sticky header covering content or the focused field. → `scroll-padding-top` equal to the header height.
+58. One heading word in the accent, italic or highlighted. → Set the heading one way.
+59. Heavy 800-900 weights on many headings. → 500-700; size and colour carry the hierarchy.
+60. Monospace as costume on labels and meta that aren't code or numbers. → Body face, a step smaller.
+61. Drawn SVG scenes (people, plants, offices), floating 3D shapes, or stock cliches (laptop on desk, handshake). → A real photograph, the product, or type.
+62. Two icon families or mismatched stroke weights. → One family, one stroke per surface.
+63. Fake browser or phone frame around styled divs posing as the product. → A real capture.
+64. Arrow suffixes on every button ("Learn more →"). → Name the destination; drop the arrow.
+65. Middle-dot strings ("Fast · Secure · Reliable"). → One fact, or columns.
+66. Thick coloured left border on cards and callouts. → 1px neutral border, a tint, or nothing.

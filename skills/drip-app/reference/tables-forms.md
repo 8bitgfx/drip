@@ -1,17 +1,14 @@
 # App: tables, forms and settings
 
-Tables and forms are most of the work in most apps. A good table scans in one pass: aligned columns, quiet rules, the row's name always in view, actions where the eye already is. A good form asks only what it needs, says what to type, catches mistakes kindly, and never throws the user's input away.
+A good table scans in one pass: aligned columns, quiet rules, the row's name always in view, actions where the eye already is. A good form asks only what it needs, says what to type, catches mistakes kindly, and never throws input away.
 
 ## Data tables
 
 ### Columns
-- **Alignment:** text left, numbers and money right (so decimals line up), dates left in one fixed format, status centred only if it is an icon-only column (prefer left with a word).
-- **Tabular figures** on every numeric column: `font-variant-numeric: tabular-nums`.
-- **Headers:** sentence case, never wrapping (`white-space: nowrap`), units in the header ("Amount (EUR)") so cells hold plain numbers. Header weight one step above cells; no uppercase tracking.
-- **The first column names the row** (customer, invoice number) and links to the record. It stays in view on narrow screens (sticky left).
-- **Order columns by the question:** identity, status, the values people compare, dates, then actions.
-- **Widths:** fixed tracks for status, dates and numbers; the name column flexes; long text truncates with an ellipsis and shows in full on hover, focus and in the detail view. Never truncate the value someone came to read.
-- **Empty cells:** a muted em dash (—), never blank and never "null".
+- **Alignment:** text left; numbers and money right with `tabular-nums`; dates left in one format; status left with a word.
+- **Headers:** sentence case, `nowrap`, units in the header ("Amount (EUR)"), no uppercase tracking.
+- **The first column names the row** and links to the record; sticky left on narrow screens. Order: identity, status, compared values, dates, actions.
+- **Widths:** fixed tracks for status, dates, numbers; the name column flexes; truncated text shows in full on hover, focus and in the detail view. Empty cells: a muted em dash.
 
 ### Rows
 | Density | Height | Padding |
@@ -20,100 +17,65 @@ Tables and forms are most of the work in most apps. A good table scans in one pa
 | Default | 40-44px | 10px / 12px |
 | Comfortable | 52-56px | 14px / 16px |
 
-- Horizontal rules only (1px, 6 to 10% ink), no outer border, no zebra by default (zebra helps only very wide tables without rules).
-- Row hover is a faint fill; the selected row uses the accent at low strength plus a left marker.
-- **Row actions:** the most common one as an inline button or link on the right, the rest in a `⋯` menu. Show inline actions on hover and focus, and always on touch.
-- Clicking a row opens the record (or a detail pane); checkboxes and inline controls stop propagation.
+- Horizontal rules only (1px, 6-10% ink), no zebra. Hover a faint fill; selected a low-strength accent plus left marker.
+- **Row actions:** the commonest inline on the right, the rest in `⋯`; shown on hover and focus, always on touch. Row click opens the record; checkboxes and inline controls stop propagation.
 
 ### Sort, filter, search
-- **Sort:** click the header; the active column shows an arrow and `aria-sort`; a second click reverses; default sort stated (newest first).
-- **Filters:** a filter row or a "Filter" button that adds chips above the table ("Status is Open ×"). Each chip removable; "Clear all" when two or more.
-- **Search** in the toolbar scoped to this table, debounced 200 to 300ms, with the query shown in the empty result.
-- **Saved views** (tabs over the table: All, Mine, Overdue) when users repeat the same filters.
-- All of it in the URL.
+- **Sort:** click the header; arrow and `aria-sort`; second click reverses; default stated.
+- **Filters:** a Filter button adding removable chips ("Status is Open x"); "Clear all" at two or more. **Search** debounced 200-300ms, query shown in the empty result. All in the URL.
 
 ### Selection and bulk actions
-- Checkbox column on the left; header checkbox selects the visible page, then offers "Select all 1,284".
-- When anything is selected, a bulk action bar replaces the toolbar (or floats at the bottom): "3 selected · Assign · Export · Delete · Clear".
-- Shift+click selects a range; Esc clears.
-- Bulk destructive actions say the count: "Delete 3 invoices".
+- Checkbox column left; header checkbox selects the visible page, then offers "Select all 1,284". A bulk bar: "3 selected · Assign · Export · Delete · Clear". Destructive bulk actions state the count ("Delete 3 invoices").
 
-### Pagination and volume
+### Volume, editing, phones
 | Rows | Approach |
 |---|---|
 | < 100 | Render all; client-side sort and filter |
-| 100 – 10,000 | Server-side pagination (25/50/100 per page) with total count, or virtualised scroll |
-| Feeds and logs | Infinite scroll with a "Jump to latest" and position kept on Back |
+| 100 - 10,000 | Server pagination (25/50/100) with total, or virtualised scroll |
+| Feeds, logs | Infinite scroll with "Jump to latest"; position kept on Back |
 
-Virtualise any list over ~200 rendered rows. Keep header and toolbar sticky inside the table's scroll area.
-
-### Editing in tables
-- Inline edit for single values people change often (status, assignee, a number): click or Enter to edit, Enter to save, Esc to cancel, a quiet saved tick.
-- Anything with validation or multiple fields opens a detail pane or page.
-- A changed value that feeds a total updates the total a beat later so the cause reads before the effect.
-
-### Tables on phones
-- Restack each row as a labelled block (name as the title, 2 to 4 key fields, the main action), or keep a table with the first column pinned and horizontal scroll inside the table only.
-- Never shrink to 10px to fit 8 columns.
-
-Use `components_find` for a headless data table (TanStack Table or the project's own) instead of writing sorting, selection and virtualisation by hand.
+- Virtualise past ~200 rendered rows; `components_find` for a headless table (TanStack Table).
+- **Inline edit** for single, frequently changed values: Enter saves, Esc cancels. Multi-field edits open a pane or page.
+- **Phones:** restack each row as a labelled block (name as title, 2-4 key fields), or pin the first column and scroll inside the table only. Never shrink to 10px.
 
 ## Forms
 
 ### Structure
-- **One column.** Two fields share a row only when they are one thing (first and last name, city and postcode, start and end date).
-- **Label above the field,** 4 to 8px gap; helper text below in a line that reserves its height; the error replaces the helper, never adds a line.
-- **Field width hints at length:** postcode short, email medium, address long. Don't stretch every input to 720px.
-- **Group** related fields under a fieldset heading; long forms split into sections or steps with a progress indicator. Ask the easy, certain things first.
-- **Mark the minority:** if most fields are required, mark the optional ones "(optional)"; otherwise mark required ones with a word or asterisk explained once.
-- **Primary action bottom-left** aligned with the fields (or bottom-right in dialogs, following the platform), labelled with the result ("Create project", not "Submit"); Cancel as a quiet button or link.
+- **One column.** Two fields share a row only when they are one thing (first/last name, city/postcode, start/end date).
+- **Label above** (4-8px gap); helper below on a line that reserves its height; the error replaces the helper. Width hints at length, not 720px for all.
+- **Group** with fieldset headings. Mark the minority: "(optional)" if most are required.
+- **Primary action** labelled with the result ("Create project", not "Submit"); Cancel quiet.
 
 ### Inputs
-- Correct `type`, `inputmode`, `autocomplete` and `name` on every field; `enterkeyhint` on mobile.
-- Placeholder shows a format ("ana@company.com", "DD/MM/YYYY"), never the label.
-- Native select for 6 to 15 options; a searchable combobox above that; radios or a segmented control for 2 to 5 visible options.
-- Date pickers accept typed input as well as the calendar. Number inputs accept spaces, commas and pasted formats; normalise before validating.
-- Never block paste. Support password managers and passkeys.
+- Correct `type`, `inputmode`, `autocomplete`. Placeholder shows a format ("ana@company.com"), never the label.
+- Native select for 6-15 options, combobox beyond, radios or segmented for 2-5. Date pickers accept typing; never block paste; support password managers and passkeys.
 
 ### Validation
-- Validate a field on blur once the user has entered something; after an error shows, re-check on every input and clear it the moment it is fixed.
-- Empty required fields are reported on submit, not when the user tabs past them.
-- **Error copy** names the field and what to do: "Enter a date after the start date". Not "Invalid input".
-- On a failed submit: focus moves to an error summary at the top (for long forms) linking to each field, or to the first invalid field.
-- `aria-invalid="true"` and `aria-describedby` pointing at the error text; never colour alone.
-- **Keep everything the user typed** after a failed submit or server error (except secrets).
+- Validate on blur once something is entered; after an error, re-check on every input. Empty required fields report on submit, not on tab-past.
+- Copy names the field and the fix: "Enter a date after the start date", not "Invalid input". `aria-invalid="true"` and `aria-describedby`; never colour alone.
+- Failed submit: focus an error summary linking to each field, or the first invalid field. **Keep everything typed** (except secrets).
 
 ### Submit
-- Submit is enabled at rest; disabled only while the request is in flight, with a spinner replacing or beside the label and the width fixed.
-- On success, show the result (the created record, an inline "Saved") rather than a toast alone. On failure, an inline error with Retry; the form stays filled.
-- Unsaved changes: track dirty state and warn on navigation and tab close only when something changed.
+- Enabled at rest; disabled only in flight (spinner, width fixed). Success shows the result, not a toast alone; failure an inline error with Retry. Warn on navigation only when dirty.
 
 ## Settings pages
 
-- **Navigation:** a left list of groups (General, Members, Billing, Security, Notifications, Integrations, Danger zone) when there are more than 5; tabs when there are 2 to 5. Each group is a URL.
-- **Row anatomy:** label and one-line description on the left (max ~50ch), the control on the right, aligned to one column; 16 to 24px between rows; groups separated by headings and space.
-- **Saving:** toggles and selects that apply instantly show a brief inline "Saved" by the control. Text fields and multi-field groups get an explicit Save per section, or a sticky save bar that appears when anything is dirty ("You have unsaved changes · Discard · Save").
-- **Danger zone last,** visually separated: each action described ("Delete this workspace and all its projects. This cannot be undone."), a danger-styled button, and a confirm dialog where the user types the workspace name.
-- **Read-only users** see values as text with a note on who can change them.
+- **Navigation:** a left list of groups past 5; tabs for 2-5; each a URL.
+- **Rows:** label and description left (max ~50ch), control right, 16-24px between rows.
+- **Saving:** instant toggles show inline "Saved"; text fields and groups get a Save per section or a sticky bar when dirty ("You have unsaved changes · Discard · Save").
+- **Danger zone last**, separated: each action described ("Delete this workspace and all its projects. This cannot be undone."), danger button, confirm dialog with type-the-name. Read-only users see values as text.
 
 ## Destructive and reversible actions
 
 | Action | Pattern |
 |---|---|
-| Archive, move, remove from list, mark done | Do it now, toast with Undo for 5 to 10s |
-| Delete a single item that can be restored from trash | Do it, Undo, item goes to trash |
-| Permanent delete, delete account, revoke all keys | Confirm dialog naming the object and consequence; type-to-confirm for the biggest ones; danger button labelled with the action ("Delete workspace") |
+| Archive, move, remove from list, mark done | Do it now, toast with Undo for 5-10s |
+| Permanent delete, delete account, revoke all keys | Confirm dialog naming object and consequence, type-to-confirm for the biggest, danger button labelled with the action ("Delete workspace") |
 
-## Slop tells
+## Slop
 
 | Tell | Fix |
 |---|---|
-| Uppercase tracked 11px table headers | Sentence case, 13px, 500 weight |
-| Centered numbers, proportional digits | Right-aligned, tabular |
-| Every row has five icon buttons always visible | One inline action, the rest in `⋯` |
-| Card grid for 300 invoices | A table |
-| Placeholder as the only label | Visible label above |
-| Red border with no message | A message under the field that says what to do |
-| Submit disabled until the form is valid, with no hint why | Enabled; show errors on click |
-| A wizard for a 4-field form | One short form |
-| "Are you sure?" with Yes/No | Undo, or a confirm that names the action on its button |
+| Uppercase tracked table heads; centred numbers | Sentence case; right-aligned, tabular |
+| Placeholder as the only label; red border with no message | Visible label; message saying what to do |
+| "Are you sure?" Yes/No | Undo, or a confirm naming the action on its button |

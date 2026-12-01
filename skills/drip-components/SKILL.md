@@ -12,3 +12,10 @@ Applies whenever a piece is chosen, installed, restyled or written. Call `drip_g
 - Behaviour from an accessible primitive (Radix, Base UI, React Aria, Ark); never a dialog, menu, select, combobox, tooltip or date picker from scratch.
 - Restyle every piece to the project's tokens before it ships; library defaults are a slop tell.
 - Variants describe intent (`primary`, `ghost`, `danger`); one library per job.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| What a finished component is made of: slots, variants, states | `drip_guide components/anatomy` |
+| Picking a primitive family and styled base by job | `drip_guide components/choosing-libraries` |
+| Restyling an installed component to the tokens | `drip_guide components/restyling` |

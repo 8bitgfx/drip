@@ -12,3 +12,10 @@ Applies to every text style on a page. Call `drip_guide type` for the full rules
 - A real scale: 5-7 sizes per surface; reading text 16px or more; nothing under 12px.
 - Body line-height 1.5-1.65, headings 1.05-1.25; measure 45-75 characters.
 - Three weights at most; `tabular-nums` on changing numbers; no tracked all-caps eyebrow, no gradient text.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Numerals, loading, variable fonts, punctuation | `drip_guide type/details` |
+| Choosing and pairing fonts | `drip_guide type/pairing` |
+| Type scales per surface | `drip_guide type/scales` |

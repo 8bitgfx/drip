@@ -12,3 +12,10 @@ Applies to every picture on a page. Call `drip_guide imagery` for the full rules
 - Every found image goes through `images_save`; never hotlink; an "unknown" licence never ships.
 - Big or not at all; one visual world per page; text on an image keeps 4.5:1.
 - A generated image gets an art-directed prompt; look at it full size before using it.
+
+## Read deeper when
+| Situation | Call |
+|---|---|
+| Writing a `gen_image` prompt as a shot brief | `drip_guide imagery/prompting` |
+| Finding and licensing photos | `drip_guide imagery/sourcing` |
+| One image treatment per page, in CSS | `drip_guide imagery/treatment` |
