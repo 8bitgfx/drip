@@ -47,7 +47,7 @@ the Drip hooks block writing UI files until it is read. No Drip task yet? Call `
 - Then **slop tells for this craft** (what AI-made UI does wrong here) and the fix for each.
 - End with **Done when** (a checklist Claude can verify by looking at a screenshot or the code) and **Sources** (which upstream skills the ideas came from).
 - Write in plain, direct English. Short sentences. No filler, no hype. Use tables for values.
-- Reference files go deeper on one sub-topic each (e.g. `color/dark-mode`, `motion/easing`). Every reference file must be listed in SKILL.md's "Read deeper when" table AND at the end of guide.md.
+- Reference files go deeper on one sub-topic each (e.g. `color/dark-mode`, `interaction/motion`). Every reference file must be listed in SKILL.md's "Read deeper when" table AND at the end of guide.md.
 - Point to other Drip guides by topic name (`drip_guide type`), never by file path.
 - Stack-neutral first, then concrete code for the common stack (React + Tailwind v4 + CSS variables) where it helps.
 
