@@ -16,7 +16,7 @@ export function startArt({ task, pk = [], memory, ctx }) {
   const t = newTask({ title: task, size: "quick", surface: "brand", guides: [topic], mode: "art", packs: pk });
   t.loop = "art";
   t.art = { kind: icons ? "icons" : "art" };
-  t.brief = { what: task, audience: "", job: "", feel: [], ambition: "polished", assumed: true, at: new Date().toISOString() };
+  t.brief = { what: task, audience: "", job: "", feel: [], ambition: "bold", assumed: true, at: new Date().toISOString() };
   t.noAsk = /\b(don'?t ask|no questions|just do it|decide for me|without asking|surprise me)\b/i.test(task);
   if (memory !== "fresh") t.memory = buildTaskMemory({ taskText: task, mode: memory });
   const guide = readGuide(topic);
@@ -46,7 +46,7 @@ export function startArt({ task, pk = [], memory, ctx }) {
       (others.length ? `Other sessions are working on Drip tasks in this folder (${others.map((o) => `"${o.title}"`).join(", ")}): never touch them.\n` : "") +
       (t.noAsk ? "The user said not to ask: decide the family, sizes and palette from the request and state them in one line.\n" : "") +
       `\n${steps}\n` +
-      "Tools: art_sheet (contact sheet), art_lint (SVG rules), art_export (SVGO + WebP/PNG). They are not in the short tool list: call them from drip_execute (await drip.art_sheet({ files: [...] })), or ToolSearch for them if your host loads tools on demand. No UI gates apply to this task; the sheet, the lint and the critic are the checks.\n" +
+      "Tools: art_sheet (contact sheet), art_lint (SVG rules), art_export (SVGO + WebP/PNG). They are in the core tool list. Before any SVG: drip_book (muse, idea, signature, refuse list) is required by the Book gate; then the sheet, the lint and the critic are the checks.\n" +
       "TALK: decisions first, 3-6 short lines per message; show the sheet instead of describing it; one question at a time with buttons; never paste tool output.\n\n" +
       (guide ? `=================== GUIDE: ${topic} ===================\n${guide}` : ""),
   );

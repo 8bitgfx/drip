@@ -23,7 +23,6 @@ Applies to illustration drawn as SVG; art tasks run in `drip_start` mode `art` (
 12. The set (hero, two spots, an empty state) reuses the same palette, figures and props. The critic sees the sheet once; the user chooses.
 
 ## Tools
-Not in your short tool list? Run them through `drip_execute` (`await drip.art_sheet({ files: [...] })`); `drip_search` finds them.
 - `art_sheet`: contact sheet of SVGs (sizes, light and dark). Thumbnails, full-size judging, icon sizes.
 - `art_lint`: viewBox, no text or raster, unique ids, colour count, stroke widths, filters, gradients, slivers.
 - `art_export`: SVGO when installed, then WebP and PNG at 1x and 2x.
