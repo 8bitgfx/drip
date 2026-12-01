@@ -174,6 +174,7 @@ Geometry is a starting point; the eye is the judge.
 - `drip_guide layout/responsive` — breakpoints, fluid sizing, containers and container queries, mobile patterns, tables and images
 - `drip_guide layout/composition` — page and section compositions, heroes, rhythm, bento, anatomy, how to vary
 - `drip_guide layout/density` — product UI: density levels, app shells, sidebars, tables, forms, dashboards
+- `drip_guide layout/spacing` — the spacing scale, proximity, optical padding, vertical rhythm, with CSS pairs
 
 ## Sources
 - Impeccable (Apache-2.0): the squint test, grouping by proximity before containers, rhythm from tight and generous intervals, 4px base, structure from priority, optical corrections after looking, product UI permissions.

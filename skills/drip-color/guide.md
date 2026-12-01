@@ -1,27 +1,67 @@
 # Colour
 
-Good colour is mostly neutral and completely intentional. The ground, surfaces, ink and lines do 90% of the work
-and are tuned so text reads easily and groups separate without boxes. One accent marks what you can act on and
-where you are; because it is rare, the eye finds it at once. States (error, success, warning) mean the same thing
-everywhere and never rely on hue alone. Dark mode is its own composed rendering of the same roles. Nothing is
-coloured "to add interest": every colour has a role, and you could say what it is.
+Good colour is mostly one thing, a little of a second, and a rare third, all organised by value. The ground, surfaces, ink and lines do most of the work and are tuned so text reads and groups separate without boxes. One accent marks what you can act on and where you are; because it is rare, the eye finds it at once. States (error, success, warning) mean the same everywhere and never rely on hue alone. Dark mode is its own composed rendering of the same roles. Every colour has a role, and you could say what it is. The rules below are measured on the rendered page by the `craft/*` checks in `fitcheck_shot` (ids in `drip_guide craft`).
+
+## Theory in ten lines
+
+1. **Hue, value, chroma.** Hue is the family, value (OKLCH L) is light to dark, chroma is strength. Hierarchy lives in value: squint, or greyscale the screenshot; the order of importance must survive. Hue only labels.
+2. **Temperature.** Warm advances, cool recedes. A warm accent on a cool ground leaps forward; a cool accent on a warm ground sinks.
+3. **Simultaneous contrast.** A colour shifts toward the opposite of its neighbour: a neutral grey beside blue looks warm, beside orange looks cool. Tune neutrals beside the real accent, not on a blank canvas.
+4. **Saturation is a budget.** The most saturated colour is the rarest. Chroma 0.15+ on more than a few percent of the area reads as a shout.
+5. **Tinted neutrals.** Greys carry a trace of the brand hue, chroma 0.005-0.02. Never pure black on pure white over large areas.
+6. **Harmonies are relationships, not recipes.** Pick one (monochrome, analogous, complementary, split-complementary, triadic) with its hue maths, then spend it unevenly: `drip_guide color/harmonies`.
+7. **Proportion decides the mood.** 60/30/10 by painted area is the default, 70/20/10 for calm pages, 80/15/5 for dark product UI: `drip_guide color/proportion`.
+8. **The accent has a job.** The primary action and the signal states. Nothing decorative.
+9. **Limit the palette before limiting the ideas.** Three hue families on a page is the ceiling (`craft/too-many-hues`).
+10. **Dark mode is rebuilt from the ramps**, not inverted: `drip_guide color/dark-mode`.
 
 ## The procedure
 
 1. **Read what exists.** Brand colours, the token file, `DESIGN.md`, logos. A confirmed brand colour is a constraint, not a suggestion. Never replace a brand palette under the name of "improving" it.
-2. **Name the strategy before picking a hue.** Write one line: temperature (warm / cool / neutral), dosage (restrained / committed / full palette / drenched, see below), light or dark first, and why the use scene asks for it (an office monitor all day, a phone in sunlight, a dark studio).
+2. **Name the strategy before picking a hue.** One line: temperature, harmony, proportion (60/30/10, 70/20/10 or 80/15/5), light or dark first, and why the use scene asks for it (an office monitor all day, a phone in sunlight, a dark studio).
 3. **Find the accent.** From the chosen board direction, the brand, or a reference: `palette_from_image` on the reference the user liked most (the largest shares are usually ground and neutrals; the accent is often a small share with high chroma). Choose the hue from the product's world (its material, its place, its subject), never from a category habit (blue for finance, green for health).
-4. **Generate the system.** `palette_generate` with the accent hex. Set `neutralTint` 0 for pure greys, 0.008-0.015 to tint them toward the accent. You get 11-step ramps (50-950) for accent, neutral, success, warning and danger, light and dark semantic tokens and a contrast report.
-5. **Assign roles.** Map ramp steps to semantic tokens (table below). Use the ramps you need; a token per step is not a palette.
+4. **Generate the system.** `palette_generate` with the accent hex. `neutralTint` 0 for pure greys, 0.008-0.015 to tint toward the accent. You get ramps (50-950) for accent, neutral and the states, light and dark semantic tokens and a contrast report.
+5. **Assign roles.** Map ramp steps to semantic tokens (table below). A token per step is not a palette.
 6. **Check every pair.** `palette_check` on: text, muted text, link and placeholder on each surface; text on accent; text on each state fill; focus ring on surface; input border on surface. Both themes. Fix by moving lightness, never by lowering the requirement.
-7. **Apply with dosage.** Build one real screen. Squint at it: the accent should land on the primary action and the current location, nowhere else.
-8. **Hand the tokens to the system step** (`drip_guide system`) and record the palette in DESIGN.md with named rules.
+7. **Apply with proportion.** Build one real screen and squint: the accent lands on the primary action and the current location, nowhere else. Then run `fitcheck_shot` and read the number line (`dominant 64% · secondary 27% · accent 9%`).
+8. **Hand the tokens to the system step** (`drip_guide system`) and record the palette, the harmony and the proportion in DESIGN.md with named rules.
 
 On a tweak: use the existing tokens; never add a new hue to fix one element.
 
 ## The craft
 
-### OKLCH in one table
+### Value structure first
+Before any hue, assign three tones: ground, mid (surfaces and secondary text), ink or accent. Lay the layout out in those, then add hue. If the design only works in colour, the hierarchy is hue-only and will fail colour-blind users and the squint test.
+
+- **Do** keep the accent's L at least 25 points from its neighbours' L, so it still reads in greyscale.
+- **Don't** pair two mid-value colours of different hue (a mid blue beside a mid orange vibrates and has no order).
+
+### Proportion
+
+60/30/10 by painted area (dominant, secondary, accent). Count it and defend it: `drip_guide color/proportion`.
+
+| Mix | Use | Accent carries |
+|---|---|---|
+| 60/30/10 | default: landing pages, marketing | primary action, signals, one hero moment |
+| 70/20/10 | calm: docs, editorial, wellness, finance | the primary action only |
+| 80/15/5 | dark product UI, dashboards, tools | primary action, selection, signals |
+
+- **Do** write the mix in DESIGN.md. A committed brand ground (a hero painted in the brand colour) is the dominant, not accent overuse.
+- **Don't** let the accent pass 12% (`craft/accent-overuse`) or let no colour reach 50% (`craft/no-dominant`). Five small accents read as noise; one region of strong colour reads as a decision.
+
+### Harmony in one table
+
+| Harmony | Hue maths (from base H) | Use | Risk |
+|---|---|---|---|
+| Monochrome | one hue, L and C vary | calm, serious, tools | flat without a value range |
+| Analogous | H, H+30, H-30 | warm, natural, brand-led | neighbours too close in value |
+| Complementary | H, H+180 | punchy; a tiny accent on a big ground | vibrates at equal areas |
+| Split-complementary | H, H+150, H+210 | an accent easier to live with than a straight pair | needs a value gap |
+| Triadic | H, H+120, H+240 | playful, editorial, kids | garish; one must lead |
+
+Worked palettes in OKLCH: `drip_guide color/harmonies`.
+
+### OKLCH numbers
 
 `oklch(L C H)`: L lightness 0-100%, C chroma (colourfulness) 0-~0.37, H hue angle 0-360.
 
@@ -63,18 +103,6 @@ On a tweak: use the existing tokens; never add a new hue to fix one element.
 
 - **Do** separate surfaces with a small L step or a hairline, not both plus a shadow.
 - **Don't** put pure white cards on a cream page (looks like paper scraps) or pure grey `#f3f4f6` panels on a warm page (looks dirty). Tint everything from the same hue.
-
-### Dosage: pick one posture
-
-| Posture | What carries colour | Accent share | Good for |
-|---|---|---|---|
-| Restrained (default) | neutrals; accent only on action, selection, focus | under 5% | product UI, docs, most sites |
-| Committed | one colour fills 30-60% of the surface (a hero ground, a band, the sidebar) | accent stays a signal | brand-led landing pages |
-| Full palette | 3-4 named roles, each with a job and a footprint | per role | editorial, playful, kids, events |
-| Drenched | the surface *is* the colour; ink and lines derive from it | n/a | posters, one-section moments |
-
-- **Do** declare the posture in DESIGN.md. A committed brand ground is not accent overuse.
-- **Don't** spray small accents everywhere (coloured icons, tags, borders, headings). Five small accents read as noise; one region of strong colour reads as a decision.
 
 ### Semantic roles from the ramps
 
@@ -184,18 +212,22 @@ Theme what the browser draws, or the page looks assembled: `::selection` (accent
 
 ## Done when
 - [ ] Palette is in OKLCH tokens; no raw colours in components.
-- [ ] One accent; on a screenshot it appears on the primary action, the current location and focus, and covers under 10% (restrained: under 5%).
-- [ ] Neutrals share one tint (or none); no pure #000 or #fff as ground or text in dark mode.
+- [ ] The harmony and the proportion (60/30/10, 70/20/10 or 80/15/5) are in DESIGN.md, and `fitcheck_shot` shows the measured split inside it.
+- [ ] One accent: it sits on the primary action, the current location and focus, and covers under 12% (calm pages under 8%).
+- [ ] The design reads in greyscale: the order of importance survives.
+- [ ] Neutrals share one tint (or none); no pure #000 on #fff for large areas.
 - [ ] `palette_check` passes for every text/surface pair, muted text, text on accent, state tones, focus ring and input borders, in every shipped theme.
 - [ ] Every state colour is paired with an icon or text.
 - [ ] No gradient text, no purple-blue/purple-pink default gradient, no glow shadows.
 - [ ] `::selection`, caret, native control `accent-color` and focus ring use the palette.
-- [ ] DESIGN.md records the posture, the roles and at least one named colour rule.
 
 ## Reference files
+- `drip_guide color/harmonies` — each harmony with its OKLCH hue maths and a worked palette
+- `drip_guide color/proportion` — 60/30/10 and its variants, how to count area, how `craft/accent-overuse` measures it
 - `drip_guide color/dark-mode` — re-deriving every token for dark, elevation, images, charts, testing
 - `drip_guide color/gradients` — gradients, mesh gradients, grain, glows and backgrounds that do not look generated
 - `drip_guide color/palettes-by-mood` — starting points by mood and product type, and how to make them your own
+- Related: `drip_guide craft` (all craft checks), `drip_guide layout/spacing`, `drip_guide apple`
 
 ## Sources
 - Impeccable (Apache-2.0): colour as roles not swatches, strategy before hue, OKLCH ramps with chroma falling near the extremes, explicit colours over alpha chains, contrast table.
