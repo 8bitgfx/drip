@@ -234,6 +234,72 @@ export function searchLaunches(queries, { per = 8, films = loadLaunches() } = {}
     .map(({ f }) => ({ from: "launch", brand: f.brand, title: `${f.brand}: ${f.title}${f.year ? ` (${f.year})` : ""}`, creator: f.brand, url: f.url, video: f.url, poster: f.poster || null, seconds: f.seconds, about: f.about || null, tags: f.tags || [], why: f.study === "story" ? `${f.why || ""} (mostly on camera: study it for the story, not the moves)`.trim() : f.why, launch: true }));
 }
 
+// ---- recommendations: 6 films for the Book's motion verbs and the kind of film --------------------------------------
+
+const VERB_WORDS = {
+  cut: /\b(cut|cuts|hard cut|match cut|jump cut)\b/,
+  fold: /\b(fold|folds|unfold|origami)\b/,
+  stamp: /\b(stamp|stamps|punch|slam|thud)\b/,
+  pour: /\b(pour|liquid|fluid|flow|melt|drip)\b/,
+  orbit: /\b(orbit|rotate|revolve|spin|turntable|camera move)\b/,
+  slide: /\b(slide|slides|pan|push|wipe|swipe)\b/,
+  morph: /\b(morph|transform|shape shift|transition)\b/,
+  type: /\b(type|typography|kinetic|lettering|text)\b/,
+  zoom: /\b(zoom|scale|dolly)\b/,
+  reveal: /\b(reveal|unveil|mask|uncover)\b/,
+  drop: /\b(drop|fall|gravity|bounce)\b/,
+  rise: /\b(rise|lift|float|levitate|ascend)\b/,
+};
+
+/** The tags a film carries for its moves: its own `verbs`, else read from its why/about text (missing tags are fine). */
+export function filmVerbs(f) {
+  if (Array.isArray(f.verbs) && f.verbs.length) return f.verbs.map((v) => String(v).toLowerCase());
+  const t = `${f.why || ""} ${f.about || ""} ${f.style || ""} ${(f.signature || []).join(" ")}`.toLowerCase();
+  return Object.keys(VERB_WORDS).filter((v) => VERB_WORDS[v].test(t));
+}
+
+/**
+ * Six films to choose from, matched to the Book's motion verbs and the kind of film: the launch films
+ * (launch-films.json) and the motion studios in muses.json (kind "motion"). Each has a one-line why and the move to study.
+ * `muses` is the muses list (null or empty is fine); `films` the launch films.
+ */
+export function recommendFilms({ verbs = [], brief = "", muses = [], films = loadLaunches(), per = 6 } = {}) {
+  const want = verbs.map((v) => String(v).toLowerCase());
+  const topics = new Set(topicsFor(brief));
+  const kinds = new Set(kindsFor(brief));
+  const launchy = LAUNCHY.test(brief);
+  const hit = (list) => want.filter((v) => list.includes(v) || list.some((x) => x.startsWith(v) || v.startsWith(x)));
+  const cands = [];
+  for (const f of films) {
+    const vs = filmVerbs(f);
+    const matched = hit(vs);
+    const shared = (f.tags || []).filter((t) => topics.has(t));
+    const s = matched.length * 4 + shared.length * 2 + matchScore(brief, `${f.title} ${f.why || ""} ${(f.tags || []).join(" ")}`) + (launchy && f.kind === "launch" ? 1 : 0) + (f.study === "story" ? -2 : 0);
+    const move = matched.length ? `how it uses ${matched.join(" and ")}` : f.study === "story" ? "how the product is revealed (mostly on camera: the story, not the moves)" : (f.why || "its choreography").split(/[.;:]/)[0].toLowerCase();
+    cands.push({ s, from: "launch", brand: f.brand, title: `${f.brand}: ${f.title}${f.year ? ` (${f.year})` : ""}`, url: f.url, why: `${matched.length ? `Your Book's verb ${matched.join(", ")}. ` : ""}${f.why || "A real launch film."}`, move });
+  }
+  for (const m of (muses || []).filter((x) => (x.kind || []).includes("motion"))) {
+    const txt = `${m.style || ""} ${(m.signature || []).join(" ")}`.toLowerCase();
+    const matched = hit(Object.keys(VERB_WORDS).filter((v) => VERB_WORDS[v].test(txt)));
+    const s = matched.length * 4 + matchScore(brief, `${m.name} ${txt}`) + (kinds.size ? 1 : 0) - 0.5;
+    cands.push({ s, from: "muse", brand: m.name, title: `${m.name} (studio reel)`, url: m.see, why: `${m.style || "A motion studio the Book can follow."}`, move: (m.signature || [])[0] || "the signature move of their reel", note: "find a reel to play (WebSearch \"<name> reel\"): this link is their site" });
+  }
+  // Best first; two per maker at most; films lead, but at least two studios when there are any.
+  const sorted = cands.sort((a, b) => b.s - a.s);
+  const seen = new Map();
+  const picked = [];
+  for (const c of sorted) {
+    const k = String(c.brand).toLowerCase();
+    if ((seen.get(k) || 0) >= 1) continue;
+    seen.set(k, 1);
+    picked.push(c);
+  }
+  const studios = picked.filter((c) => c.from === "muse").slice(0, 2);
+  const rest = picked.filter((c) => !studios.includes(c));
+  const out = [...rest.slice(0, Math.max(0, per - studios.length)), ...studios].sort((a, b) => b.s - a.s).slice(0, per);
+  return out.map(({ s, ...c }) => c);
+}
+
 /**
  * A post's own description, made readable for choosing a reference: no links, hashtag runs or "follow us" lines,
  * whitespace collapsed, cut at a sentence near `max` characters.

@@ -197,7 +197,8 @@ test('mode "art" is guessed from "make a vector illustration of our team" and st
   assert.equal(t.mode, "art");
   assert.equal(t.size, "quick");
   assert.deepEqual(t.requiredGuides.filter((g) => !t.guidesRead.includes(g)), [], "no guide is left to read: the art guide came inline");
-  assert.deepEqual(state.missingBeforeUi(t, { gates: { enforce: true } }), [], "an art task holds no UI gate");
+  assert.deepEqual(state.missingBeforeUi(t, { gates: { enforce: true } }).map((m) => m.need), ["book"], "an art task holds only the Book gate (the sheet, the lint and the critic are its other checks)");
+  assert.deepEqual(state.missingBeforeUi({ ...t, book: { path: "BOOK.md", muse: "x", signature: "x", at: "x" } }, { gates: { enforce: true } }), []);
   // the words the plan names
   for (const task of ["a spot illustration for the empty state", "corporate art for the annual report", "vector art of a city", "a flat scene for the about page"]) {
     const x = await call("drip_start", { task });

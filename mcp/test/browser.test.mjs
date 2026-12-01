@@ -25,6 +25,12 @@ test("browser tools", { skip, timeout: 240000 }, async (t) => {
   };
   try {
     await call("drip_start", { task: "portfolio site for a ceramics studio" });
+    // The kit is set from the Book: drip_kit refuses before one exists. (drip_book itself is covered in book.test.mjs.)
+    assert.match((await call("drip_kit")).t, /No Book yet/);
+    const stateFile = path.join(project, ".drip", "state.json");
+    const st = JSON.parse(fs.readFileSync(stateFile, "utf8"));
+    for (const tk of Object.values(st.tasks || {})) tk.book = { path: "BOOK.md", muse: "saul-bass", signature: "a diagonal cut", at: new Date().toISOString() };
+    fs.writeFileSync(stateFile, JSON.stringify(st));
     await call("drip_kit");
     const page = (css, body) => `<!doctype html><html><head><meta name=viewport content="width=device-width"><link rel=stylesheet href="styles/drip-base.css"><style>${css}</style></head><body>${body}</body></html>`;
     const pic = `<svg data-visual viewBox="0 0 10 10" style="width:100%;height:720px" preserveAspectRatio="none"><rect width="10" height="10" fill="#c33"/></svg>`;

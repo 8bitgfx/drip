@@ -9,8 +9,21 @@ import path from "node:path";
 import { readPackFile } from "./packs.mjs";
 import { examplesDir, rulesDir, skillsDir } from "./paths.mjs";
 
+// Topics renamed in 0.14: the old name still resolves (to the new file, or to the old one until the rename lands).
+export const TOPIC_ALIASES = { "logo/house-style": "logo/flat-mark", "video/house-style": "video/launch-film" };
+
 function topicFile(topic) {
   const t = topic.trim().replace(/^drip-/, "").replace(/\.md$/, "");
+  if (TOPIC_ALIASES[t]) {
+    const renamed = topicFileOf(TOPIC_ALIASES[t]);
+    return fs.existsSync(renamed) ? renamed : topicFileOf(t);
+  }
+  const f = topicFileOf(t);
+  const old = Object.keys(TOPIC_ALIASES).find((k) => TOPIC_ALIASES[k] === t);
+  return !fs.existsSync(f) && old ? topicFileOf(old) : f;
+}
+
+function topicFileOf(t) {
   if (t === "loop" || t === "drip") return path.join(skillsDir, "drip", "guide.md");
   if (t === "playbook") return path.join(skillsDir, "drip", "playbook.md");
   if (t === "fast") return path.join(skillsDir, "drip", "fast.md");
@@ -27,7 +40,7 @@ function topicFile(topic) {
 export function normalizeTopic(topic) {
   if (/^pack:/.test(topic.trim())) return topic.trim();
   const t = topic.trim().replace(/^drip-/, "").replace(/\.md$/, "");
-  return t === "drip" ? "loop" : t;
+  return t === "drip" ? "loop" : TOPIC_ALIASES[t] || t;
 }
 
 export function readGuide(topic) {

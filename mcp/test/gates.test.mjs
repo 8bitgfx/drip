@@ -429,15 +429,17 @@ test("web image results parse from Bing's markup", async () => {
   assert.equal(r[0].title, "Vineyard rows");
 });
 
-test("the fast loop asks only for a look and a deal before UI", async () => {
+test("the fast loop asks only for a look, the Book and a deal before UI", async () => {
   const { missingBeforeUi, newTask } = await import("../src/core/state.mjs");
   const { loadConfig } = await import("../src/core/config.mjs");
   const t = newTask({ title: "landing page for a saas", size: "full", surface: "landing", guides: ["fast"], mode: "design" });
   t.loop = "fast";
   const cfg = loadConfig();
-  assert.deepEqual(missingBeforeUi(t, cfg).map((m) => m.need), ["look", "deal"]);
+  assert.deepEqual(missingBeforeUi(t, cfg).map((m) => m.need), ["look", "book", "deal"]);
   t.toolUse = { refs_gallery: 1 };
   t.deal = { kind: "software", summary: "hero centred" };
+  assert.deepEqual(missingBeforeUi(t, cfg).map((m) => m.need), ["book"], "the Book gates the UI even after the look and the deal");
+  t.book = { path: "BOOK.md", muse: "saul-bass", signature: "a diagonal cut", at: new Date().toISOString() };
   assert.deepEqual(missingBeforeUi(t, cfg), []);
 });
 

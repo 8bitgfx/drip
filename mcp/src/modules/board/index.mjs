@@ -210,6 +210,29 @@ export function oldLookGate(directions, task) {
   return problems.length ? `The user asked for a completely fresh look, so the old site's look is out (keep only the logo and the real product material):\n- ${problems.join("\n- ")}` : null;
 }
 
+/** Normalised tokens of an idea: lowercase words of 2+ letters, plural s dropped. */
+const ideaTokens = (t) => new Set(String(t || "").toLowerCase().replace(/[^a-z0-9\s]+/g, " ").split(/\s+/).filter((w) => w.length > 1).map((w) => w.replace(/s$/, "")));
+
+/** Jaccard overlap of two ideas' tokens, 0..1. */
+export function ideaSimilarity(x, y) {
+  const A = ideaTokens(x);
+  const B = ideaTokens(y);
+  if (!A.size || !B.size) return 0;
+  let both = 0;
+  for (const w of A) if (B.has(w)) both++;
+  return both / (A.size + B.size - both);
+}
+
+/** A refusal when two directions' ideas are the same or near-duplicates (token Jaccard above 0.6), else null. */
+export function duplicateIdeas(directions) {
+  for (let i = 0; i < directions.length; i++)
+    for (let j = i + 1; j < directions.length; j++) {
+      const sim = ideaSimilarity(directions[i].idea, directions[j].idea);
+      if (sim > 0.6) return `"${directions[i].name}" and "${directions[j].name}" have the same idea (${Math.round(sim * 100)}% of their words overlap: "${directions[i].idea}" / "${directions[j].idea}"). Directions differ in IDEA, not in colour, faces or layout: give each a different answer to the brief (what the page is about, how the first screen works), each from the Book's Muse and one reference.`;
+    }
+  return null;
+}
+
 export function register(server, ctx) {
   server.registerTool(
     "board_create",
@@ -437,7 +460,7 @@ export function register(server, ctx) {
     {
       title: "Group the board into directions",
       description:
-        "Deal 3 directions that are different IDEAS, not one idea in different colours: each a different answer to the brief (what the page is about, how the first screen works), with the references it builds on, its palette in role order (ground, ink, accent, support), two faces, and the hero it implies. At least one must break something structural (the page's form, the medium: a scene, a product in its real context, 3D; or, in a redesign, the current brand), not only light vs dark. The critic ranks them; the weak ones are dropped and the user sees the best two. Before writing them, Read the gold page closest to this one (drip_guide examples/gold) and say what your best direction takes from its decisions. " +
+        "Deal 3 directions that are different IDEAS, not one idea in different colours: each a different answer to the brief (what the page is about, how the first screen works), with the references it builds on, its palette in role order (ground, ink, accent, support), two faces, and the hero it implies. Each has its own `idea` (identical or near-duplicate ideas are refused). At least one must break something structural (the page's form, the medium: a scene, a product in its real context, 3D; or, in a redesign, the current brand), not only light vs dark. The critic ranks them; the weak ones are dropped and the user sees the best two. Build them from the Book (BOOK.md): the Muse, the Signature and the refuse list; the gold pages are examples of craft, never of style. " +
         "Renders each as a first-viewport comp at 1440x900 with the real headline, sentence and action (playbook P8-P16). Replaces previous directions. " +
         "On a master board whose direction is already approved this only proposes: the approved one stays until the user approves a change.",
       inputSchema: {
@@ -453,7 +476,7 @@ export function register(server, ctx) {
               pattern: z
                 .enum(["product-mockup-glow", "card-fan", "bento-live-ui", "render-on-dark", "character-scene", "photo-full-bleed", "other"])
                 .optional()
-                .describe("The proven hero pattern it builds on (drip_guide examples/gold): product-mockup-glow (the real UI rising out of a soft light), card-fan (real outputs on tilted cards around a calm headline), bento-live-ui, render-on-dark (one product render lit on dark), character-scene (a mascot in a framed scene), photo-full-bleed. 'other' only on a bold brief"),
+                .describe("Optional: the hero pattern it builds on, when it builds on one (not required; the Book picks): product-mockup-glow (the real UI rising out of a soft light), card-fan (real outputs on tilted cards around a calm headline), bento-live-ui, render-on-dark (one product render lit on dark), character-scene (a mascot in a framed scene), photo-full-bleed. 'other' only on a bold brief"),
               idea: z.string().min(12).describe("The idea in one line, as different from the other directions' ideas as possible: 'the product as a technical drawing being annotated live', 'a lab notebook: the research pages are the page', 'a toy catalogue: the walker in play at full bleed'"),
               refuses: z.string().optional().describe("What this direction refuses that another one keeps"),
               takes: z
@@ -494,9 +517,9 @@ export function register(server, ctx) {
       if (fresh) refusals.push(fresh);
       const grounding = groundingGate(directions.map((d) => ({ ...d, items: [...d.items, ...(d.takes || []).map((t) => t.ref)] })), st0, live, ctx.config());
       if (grounding) refusals.push(grounding);
-      // Polished briefs build on the patterns that make heroes people save; an abstract idea with nothing real to look at is the failure mode.
-      if (st0?.brief?.ambition !== "bold" && directions.filter((d) => d.pattern && d.pattern !== "other").length < Math.min(2, directions.length))
-        refusals.push(`At least ${Math.min(2, directions.length)} directions build on a proven hero pattern (pattern: product-mockup-glow, card-fan, bento-live-ui, render-on-dark, character-scene, photo-full-bleed; see drip_guide examples/gold). Abstract heroes (contour lines, a dotted route, a big word alone) read as art pieces, not products: the brief is polished.`);
+      // The directions must differ in IDEA (a different answer to the brief), not in colour: near-duplicate ideas are refused.
+      const same = duplicateIdeas(directions);
+      if (same) refusals.push(same);
       const stale = oldLookGate(directions, st0);
       if (stale) refusals.push(stale);
       if (refusals.length) return text(refusals.join("\n\n"), true);

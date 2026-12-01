@@ -24,6 +24,7 @@ import { shootComposition } from "../motion/capture.mjs";
 import { fmtT } from "../motion/capture.mjs";
 import { storyboardBrief } from "../motion/story.mjs";
 import { traceTarget } from "../motion/index.mjs";
+import { readBook } from "../workflow/book.mjs";
 
 /** The first phrase in a critic context that argues for the work instead of stating a fact, or null. */
 export function defends(context) {
@@ -106,11 +107,21 @@ const KIND_BRIEF = {
   motion:
     "You are judging a MOTION DESIGN FILM from sheets of its real rendered frames (timestamped; read them left to right, top to bottom, as time) close-up strips around each transition (frames 0.1-0.25s apart), and for compositions a DOPESHEET and ONION SKINS measured from the page (timing, spacing, easing and choreography as data). You can't see playback, so judge what these show: the hook in the first two seconds, one clear focal point per frame, composition and type at each pause, whether each transition carries something across (a shape, a position, a colour) or just swaps slides, the rhythm of busy and calm, whether mid-transition frames are clean (no collisions or clipped text; a frame caught inside a reveal or a morph is mid-motion, not unfinished: judge the transition, not one of its in-betweens), whether any PRODUCT UI on screen meets a good UI bar (real content, not lorem or a generic dashboard; clear hierarchy; one type family and one accent; readable at video size; states that change because of something; UI feedback at real UI speed, not slow and floaty), whether there is ENOUGH TO LOOK AT (light, depth, layered visuals, the product as a rich object, something new starting about every second; a launch film of flat shapes on an empty ground with one move per beat is basic, however clean), and whether it looks like a studio made it or like a template (everything fading in, floating particles, glowing gradients, one bounce on everything, feature cards one after another). SIZES: the sheets are reduced (each tile is about a quarter of the real frame); judge type, chip and label sizes ONLY from the FULL-SIZE frames, at the film's real resolution. THE STORYBOARD is the plan; where the film departs from it on purpose (a line dropped, a beat changed), judge whether the film works, never ask for what the plan listed. Name timestamps for every problem.",
   logo:
-    "You are judging LOGO concepts or a finished logo (renders at large and small sizes, light and dark). Judge the idea (one clear thought, not a cliché), the construction (curve quality, optical balance, consistent stroke and spacing, no wobbly or lumpy shapes), small-size survival (16-32px), the wordmark's type, and whether it would look at home next to the best marks in its field. Rank concepts if several. THE HOUSE STYLE IS FLAT: judge the mark in solid palette colours, and never ask for gradients, foil, glass, chrome, glow, lit edges, emboss or texture (a user rejected exactly those: \"I'm asking for the logo to be flat and good\"); flag any you see as a flaw. Prefer one bold silhouette over layered detail; never ask for inner cuts or a separate small-size version. For a BRAND BOARD (one image of tiles): judge it as a post seen at about 600px wide: is every word readable (nothing under 19px at 1600 wide), does it use one brand-colour ground and only palette colours for tiles, is there anything but a solid colour behind the mark or a sentence, and would it sit next to the best single-image brand boards on Dribbble.",
+    "You are judging LOGO concepts or a finished logo (renders at large and small sizes, light and dark). Judge the idea (one clear thought, not a cliché), the construction (curve quality, optical balance, consistent stroke and spacing, no wobbly or lumpy shapes), small-size survival (16-32px), the wordmark's type, and whether it would look at home next to the best marks in its field. Rank concepts if several. Judge the mark against the Book (its Muse, Signature and refuse list) and the route it was built on (flat mark, cut-paper, type-as-image or grid-built): concepts should come from at least two routes. Whatever the route, colours are solid palette colours; gradients, foil, glass, chrome, glow, lit edges, emboss and texture are flaws unless the Book allows them. Prefer one bold shape over layered detail; never ask for inner cuts or a separate small-size version. For a BRAND BOARD (one image of tiles): judge it as a post seen at about 600px wide: is every word readable (nothing under 19px at 1600 wide), does it use one brand-colour ground and only palette colours for tiles, is there anything but a solid colour behind the mark or a sentence, and would it sit next to the best single-image brand boards on Dribbble.",
   pack:
     "You are judging a NICHE PACK: written guidance meant to make a designer excellent in one niche. Is it specific to the niche (real standards, real artists, real techniques, real numbers) or generic design advice with the niche's name pasted in? Name every generic or wrong statement and what's missing.",
+  art:
+    "You are judging VECTOR ART (an illustration, a spot, a hero scene or a drawn icon set) on a contact sheet at full size and 25%, on light and dark. Judge the idea (one sentence, from this client, not a stock scene), one family kept pure, the palette (5-6 flat colours, no strays), the shapes and line weights, the figures, the composition (one focal point, calm), and whether it holds at 25%. Name every stock-vector tell: gradients, bubble people, confetti, clones, drop shadows, the laptop and lightbulb.",
   any: "You are judging a design. Judge only what you see against the brief (if any).",
 };
+
+// What the Book adds to every review: four criteria, scored against BOOK.md.
+export const BOOK_CRITERIA = [
+  "Follows the Muse (0-10, weight 2): does it use the Muse's moves hard, and nothing generic in between?",
+  "The Signature is present on 3 or more surfaces (0-10, weight 2): name each surface where you see it; fewer than 3 is a 4 at best",
+  "Swap test (pass or fail): put a competitor's name on it. If it still works, FAIL: every score is capped at 6 and the verdict cannot be pass. Say 'Swap test: FAIL' or 'Swap test: PASS' on its own line",
+  "Breaks its own refuse list: every item of the Book's Refuse list that the work does is a BLOCKER; list each one by name",
+];
 
 const AXES = {
   directions: ["appeal", "craft potential", "brief fit", "eye candy", "different ideas"],
@@ -118,6 +129,7 @@ const AXES = {
   logo: ["idea", "distinctiveness", "construction", "small-size", "typography", "versatility"],
   motion: ["hook", "concept & metaphor", "composition & type", "choreography & timing", "continuity", "pacing & rest", "brand & product fit", "finish", "not generic"],
   pack: ["specificity", "accuracy", "usefulness", "coverage"],
+  art: ["idea", "family & palette", "shape & line", "figures & composition", "reads at 25%", "not stock"],
   any: ["appeal", "polish & craft", "hierarchy", "typography", "colour", "composition", "imagery & eye candy"],
 };
 
@@ -132,7 +144,7 @@ function briefBlock(task) {
     `Feel: ${b.feel.join(", ")}`,
     b.loves?.length ? `Loves: ${b.loves.join(", ")}` : "",
     b.hates?.length ? `Hates: ${b.hates.join(", ")}` : "",
-    `Ambition: ${b.ambition}${b.ambition === "bold" ? " (the client asked for loud, distinctive work)" : b.ambition === "conservative" ? " (the category standard done perfectly)" : " (beautiful and polished: proven structure is fine; judge appeal, craft and feel, never mark good familiar work down as safe)"}`,
+    `Ambition: ${b.ambition}${b.ambition === "conservative" ? " (the category standard done perfectly)" : " (bold within the Book: the Muse followed hard and one Signature move; judge it against the Book, never against what is merely familiar or safe)"}`,
     b.constraints ? `Constraints: ${b.constraints}` : "",
   ]
     .filter(Boolean)
@@ -167,10 +179,11 @@ export function register(server, ctx) {
       description:
         "Prepares an independent review by the drip:critic subagent (Sonnet, no history, harsh). It renders the work to image files and returns the exact prompt to pass to the subagent: " +
         'Agent({ subagent_type: "drip:critic", description: "Critic review", prompt: <returned prompt> }). Pass the prompt unchanged; never add your own defence of the work. ' +
-        "kind: directions (uses the board's first-viewport comps), build (screenshots the URL(s) at phone + desktop), logo (renders SVG/PNG files light/dark + small), motion (a film: its composition .html or a rendered .mp4/.webm, shot as timestamped frame sheets plus strips around each transition), pack (a niche pack id), any. " +
+        "kind: directions (uses the board's first-viewport comps), build (screenshots the URL(s) at phone + desktop), logo (renders SVG/PNG files light/dark + small), motion (a film: its composition .html or a rendered .mp4/.webm, shot as timestamped frame sheets plus strips around each transition), art (a vector illustration or icon sheet: SVG/PNG files), pack (a niche pack id), any. " +
+        "The critic is given BOOK.md and the craft exceptions recorded for the task, and scores the Book's criteria (follows the Muse, the Signature on 3+ surfaces, the swap test, refuse-list hits). " +
         'Examples: critic_prepare({ kind: "directions" }) · critic_prepare({ kind: "build", targets: ["http://localhost:3000"] }) · critic_prepare({ kind: "logo", targets: ["brand/concepts.png"] })',
       inputSchema: {
-        kind: z.enum(["directions", "build", "logo", "motion", "pack", "any"]),
+        kind: z.enum(["directions", "build", "logo", "motion", "art", "pack", "any"]),
         targets: z.array(z.string()).optional().describe("URLs, file paths (png/jpg/svg/html) or, for kind pack, the pack id. Pass every state of an app screen at once (?state=typing, ?state=result, ...): each keeps its own screenshots"),
         context: z.string().optional().describe("Facts the critic needs that aren't visible (e.g. 'this is the mobile app's settings screen'). Never excuses."),
         steps: z.array(STEP).optional().describe("build: interactions to show the critic as extra screenshots (hover, click, open, generate...), same as fitcheck_shot steps. For a transition, add waits of ~150ms between shots: the critic judges motion from that frame strip"),
@@ -385,6 +398,15 @@ export function register(server, ctx) {
               "Scores must reflect progress: an axis whose problems are fixed goes up unless something visibly got worse; do not swap in fresh nitpicks to hold a score down.",
           ].join("\n")
         : "";
+      // The Book (who this follows, its idea, its Signature, what it refuses) and the craft exceptions the director recorded.
+      const book = kind === "pack" ? null : readBook(task);
+      const bookBlock = book
+        ? `\nTHE BOOK (${path.relative(projectDir(), book.file) || "BOOK.md"}; the work was made to this. Judge against it; a refuse-list hit is a blocker):\n${book.text.slice(0, 4500)}\n\nTHE BOOK'S CRITERIA (score these too):\n${BOOK_CRITERIA.map((c) => `- ${c}`).join("\n")}`
+        : "";
+      const exc = task?.fitcheck?.exceptions || [];
+      const exceptionsBlock = exc.length
+        ? `\nCRAFT EXCEPTIONS the director recorded (a craft rule broken on purpose; each needs a reason that stands, and a weak reason is a finding):\n${exc.map((e) => `- ${e.rule}${e.reason || e.why ? `: ${e.reason || e.why}` : ""}`).join("\n")}`
+        : "";
       const id = `c${Date.now().toString(36)}`;
       const prompt = [
         `DRIP CRITIC REVIEW ${id} · kind: ${kind}`,
@@ -393,6 +415,8 @@ export function register(server, ctx) {
         "THE BRIEF",
         briefBlock(task),
         task?.board?.chosen && kind === "build" ? `Chosen direction: ${task.board.chosen}` : "",
+        bookBlock,
+        exceptionsBlock,
         doc
           ? `\nTHE LOCKED DIRECTION AND SYSTEM (${doc.rel}; the client chose this. Judge the build against it. A suggestion that breaks one of its rules, e.g. a second accent in a one-accent system, is allowed only labelled [OFF-DIRECTION] in FIXES and never lowers Fit or System):\n${doc.text.slice(0, 4000)}`
           : "",
@@ -409,7 +433,8 @@ export function register(server, ctx) {
         files.length ? `IMAGES (open every one with the Read tool before judging):\n${files.map((f, i) => `${i + 1}. ${f}${notes[i] ? `  — ${notes[i]}` : ""}`).join("\n")}` : "",
         packText ? `\nTHE PACK\n${packText}` : "",
         "",
-        `Score these axes 1-10: ${AXES[kind].join(", ")}.`,
+        `Score these axes 1-10: ${[...AXES[kind], ...(book ? ["follows the Muse", "signature on 3+ surfaces"] : [])].join(", ")}.`,
+        book ? "Also state 'Swap test: PASS' or 'Swap test: FAIL' and list every refuse-list hit." : "",
         "Answer in your standard format (VERDICT, SCORES, RANKING if several, WORST PROBLEM, WHAT'S GENERIC, FIXES, ONE-LINE SUMMARY).",
       ]
         .filter((x) => x !== "")
@@ -435,7 +460,7 @@ export function register(server, ctx) {
         "verdict: pass (ship it / show it), revise (fix the listed problems), reject (start over / replace). For directions, include perDirection so the board shows the critic's ranking. " +
         'Example: critic_record({ kind: "build", verdict: "revise", scores: { concept: 6, typography: 4 }, worst: "the hero has nothing to look at: a headline on a flat ground", fixes: ["put the real product UI as layered cards beside the headline", "cut the three equal cards"], summary: "competent template, not a portfolio anyone remembers" })',
       inputSchema: {
-        kind: z.enum(["directions", "build", "logo", "motion", "pack", "any"]),
+        kind: z.enum(["directions", "build", "logo", "motion", "art", "pack", "any"]),
         verdict: z.enum(["pass", "revise", "reject"]),
         scores: z.record(z.string(), z.number().min(1).max(10)),
         worst: z.string(),
@@ -443,6 +468,8 @@ export function register(server, ctx) {
         summary: z.string(),
         ranking: z.array(z.string()).optional(),
         perDirection: z.array(z.object({ name: z.string(), score: z.number(), verdict: z.enum(["keep", "rework", "cut"]), note: z.string() })).optional(),
+        swapTest: z.enum(["pass", "fail"]).optional().describe("The critic's swap-test line. fail caps every score at 6 and the verdict cannot be pass (also read from 'Swap test: FAIL' in worst, fixes or summary)"),
+        refuseHits: z.array(z.string()).optional().describe("Items of the Book's refuse list that the work does: each is a blocker"),
       },
     },
     safe(async (rec) => {
@@ -451,6 +478,17 @@ export function register(server, ctx) {
         const pending = task.critic?.pending;
         const ran = (task.critic?.runs || []).some((r) => !pending || r >= pending.at);
         if (!ran) return text('No drip:critic run found after critic_prepare. Launch it: Agent({ subagent_type: "drip:critic", prompt: <prompt from critic_prepare> }). Then record its verdict.', true);
+      }
+      // The Book's swap test: a design that works with a competitor's name on it is capped at 6, and refuse-list hits block a pass.
+      const swapFailed = rec.swapTest === "fail" || /\bswap test\b[^.\n]{0,24}\bfail/i.test([rec.worst, rec.summary, ...(rec.fixes || [])].join(" "));
+      if (swapFailed) {
+        rec.scores = Object.fromEntries(Object.entries(rec.scores).map(([k, v]) => [k, Math.min(6, v)]));
+        rec.swapTest = "fail";
+        if (rec.verdict === "pass") rec.verdict = "revise";
+      }
+      if (rec.refuseHits?.length) {
+        rec.fixes = [...rec.refuseHits.map((h) => `[BLOCKER: breaks the Book's refuse list] ${h}`), ...rec.fixes];
+        if (rec.verdict === "pass") rec.verdict = "revise";
       }
       // Measured blockers outrank any verdict: a page with tiny text or 12 type sizes can't PASS.
       const measuredBlockers = task?.critic?.pending?.blockers || [];

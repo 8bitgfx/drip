@@ -29,7 +29,7 @@ export const KITS = ["Aceternity Pro", "Magic UI Pro", "bencho Pro", "Breeze UI"
 /** The switches the page offers: [id, label, help, read(config), patch(on)]. */
 export const SWITCHES = [
   ["checks", "Checks", "Drip holds UI writes until the work has been looked at, and checks the page before you see it. Off: advice only, nothing is blocked.", (c) => c.gates.enforce !== false, (on) => ({ gates: { enforce: on } })],
-  ["critic", "Critic on every page", "An independent Sonnet review before a page is handed over. Off: offered at the end, run when you ask.", (c) => !!c.gates.fastCritic, (on) => ({ gates: { fastCritic: on } })],
+  ["critic", "Critic on every page", "An independent Sonnet review, once, before a page is handed over. Off: offered at the end, run when you ask.", (c) => !!c.gates.fastCritic, (on) => ({ gates: { fastCritic: on } })],
   ["builders", "Builders", "The session directs and one or two Sonnet builders write the code. Off: the session builds alone.", (c) => c.swarm !== false, (on) => ({ swarm: on })],
   ["full", "Full process by default", "Moodboard, three directions and a design system before building. Off: the fast loop (a page in about ten minutes).", (c) => c.loop === "full", (on) => ({ loop: on ? "full" : "fast" })],
 ];

@@ -16,13 +16,14 @@ import { text } from "../../core/result.mjs";
 import { isProjectPack, matchPacks } from "../../core/packs.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { kitDir, projectDir, projectDripDir, sessionDir, setWorkspace, workspaceFor } from "../../core/paths.mjs";
+import { kitDir, projectDir, projectDripDir, rulesDir, sessionDir, setWorkspace, workspaceFor } from "../../core/paths.mjs";
 import { setupNotes } from "../../core/setup.mjs";
 import { hostHasSubagents, swarmInstructions, swarmOn } from "../swarm/index.mjs";
 import { ownedKits } from "../parts/pieces.mjs";
 import { finishFilm, openLiveFilm } from "../film/index.mjs";
 import { startRendererSetup } from "../motion/index.mjs";
 import { startArt } from "../art/start.mjs";
+import { register as registerBook } from "./book.mjs";
 
 const SURFACE_WORDS = {
   readme: /\b(readme|github page|repo page|repository page|github profile)\b/i,
@@ -95,6 +96,16 @@ function requiredGuides(size, surface, task, mode, packs) {
 }
 
 export function nextStep(task, config) {
+  if (task.mode === "art") {
+    const missing = missingBeforeUi(task, config);
+    if (missing.length) return `NEXT: ${missing.map((m) => m.how).join("; then ")}. (Brief in a line, then the Muse and 3 references: refs_search / refs_view / refs_study, before the Book.)`;
+    const used = task.toolUse || {};
+    if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; the user picks. Then build the piece in code.";
+    if (!used.art_lint) return "NEXT: build the piece in code (art/src/<name>.mjs, seeded), then art_lint every file and fix the errors.";
+    const rec = (task.critic?.records || []).some((r) => r.kind === "art");
+    if (!rec) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
+    return "NEXT: art_export (SVG plus WebP/PNG at 1x and 2x), update ART.md, drip_end.";
+  }
   if (task.mode === "motion") {
     const missing = missingBeforeUi(task, config);
     if (missing.length) return `NEXT: ${missing.map((m) => m.how).join("; then ")}.`;
@@ -117,7 +128,7 @@ export function nextStep(task, config) {
         : "NEXT: tokens from the chosen direction (drip_kit for the type roles and floor), then drip_mark system. No DESIGN.md until the user asks for one.";
   if (PERSUADE(task.surface, task.mode) && task.size === "full" && !task.fitcheck?.heroPassedAt)
     return "NEXT: plan the sections (playbook P23), then build the nav + hero ONLY and run fitcheck_shot({ url, hero: true }). No section before the hero gate passes.";
-  return "NEXT: build the sections in plan order. Then fitcheck_shot (the page gate), fix every blocker, the critic once (critic_prepare kind 'build' -> Agent drip:critic -> critic_record), one confirming round, fitcheck_done.";
+  return "NEXT: build the sections in plan order. Then fitcheck_shot (the page gate), fix every blocker, the critic exactly once against the Book (critic_prepare kind 'build' -> Agent drip:critic -> critic_record), fix what it lists, fitcheck_done, drip_end.";
 }
 
 // Intake asks only what the request (and the project) leave open. Agents pad a "up to 4" round to 4 every time,
@@ -134,7 +145,7 @@ export function intakePlan(taskText, t = {}) {
   const answered = [];
   if (has(MATERIAL_WORDS) || (brand && /\b(brand|logo|sheet|board|identity|kit)\b/i.test(taskText))) answered.push("material (the request or the project's brand says what to show)");
   else open.push("MATERIAL: what can it show? e.g. \"Real screenshots/photos I'll give you\" / \"The work itself, rebuilt in HTML\" / \"Generate pictures\" / \"Find pictures\"");
-  if (has(FEEL_WORDS) || (brand && t.memory?.mode === "fidelity")) answered.push(brand && t.memory?.mode === "fidelity" ? "feel (the approved direction)" : "feel (the request's own words; default ambition polished)");
+  if (has(FEEL_WORDS) || (brand && t.memory?.mode === "fidelity")) answered.push(brand && t.memory?.mode === "fidelity" ? "feel (the approved direction)" : "feel (the request's own words; default ambition bold within the Book)");
   else open.push("FEEL: 3-4 OPPOSED looks, each a vivid one-liner of the first screen: e.g. soft premium light (a fan of real cards on white), dark product glow (the UI rising out of a soft light), 3D or illustrated (a render or character in a scene), editorial (calm serif, big photography); plus \"Decide for me\"");
   if (has(AUDIENCE_WORDS) || ["logo", "polish"].includes(t.mode) || t.surface === "readme") answered.push("audience and action (clear enough from the request)");
   else open.push("ONLY IF two readings would build different things: who it's for / the one action, as 2-4 concrete readings");
@@ -160,10 +171,19 @@ function intakeText(plan) {
     `Fewer is better; zero is fine when the project answers them. Never pad the round.\n` +
     plan.open.map((q, i) => `${i + 1}. ${q}`).join("\n") +
     (plan.answered.length ? `\nDon't ask about: ${plan.answered.join("; ")}.` : "") +
-    "\nThen drip_brief (asked: the number you asked). Default ambition is POLISHED (beautiful, Dribbble-level craft); bold only if they asked for loud or experimental, conservative if they asked for plain."
+    "\nThen drip_brief (asked: the number you asked). Default ambition is bold within the Book (a real point of view, finished to a high craft bar); conservative only if they asked for plain."
   );
 }
 
+
+/** The craft digest (content/rules/craft-digest.md), read at runtime: colour, spacing, corners, optics, motion, targets. "" when absent. */
+export function craftDigest() {
+  try {
+    return fs.readFileSync(path.join(rulesDir, "craft-digest.md"), "utf8").trim();
+  } catch {
+    return "";
+  }
+}
 
 /** A concrete research plan: shipped sites first (measured), Dribbble only for gaps. */
 function refPlan(task, surface, mode) {
@@ -175,7 +195,7 @@ function refPlan(task, surface, mode) {
       .replace(/\s+/g, " ")
       .trim() || "product";
   if (mode === "logo")
-    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. THE DEFAULT LOGO is the house style (drip_guide logo/house-style): read its section 1, what a user rejected in their own words (layered marks the critic pushed, gradient foil, glows, textures, busy imagery behind the logo, small unreadable boards), before you sketch. Flat palette colour; the user sees finalists after one critic round; the presentation is one board per logo from drip_kit({ template: "logo-board" }).`;
+    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are four construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher) and grid-built (Vignelli); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees finalists after one critic round; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
   if (surface === "readme")
     return (
       `REFERENCE PLAN (README): TASTE first: refs_gallery({ query: "${subject} landing page" }) and refs_tag "landing page" (popular): the hero art, bentos and diagrams worth stealing ideas from; refs_view the 3-4 best, refs_study them. ` +
@@ -224,9 +244,9 @@ const UI_FILM = /\b(app|apps|saas|software|platform|dashboard|tool|product|ui|in
 function startMotion({ task, pk, memory, ctx }) {
   const t = newTask({ title: task, size: "full", surface: "other", guides: ["video"], mode: "motion", packs: pk });
   t.loop = "motion";
-  t.brief = { what: task, audience: "", job: "", feel: [], ambition: "polished", assumed: true, at: new Date().toISOString() };
+  t.brief = { what: task, audience: "", job: "", feel: [], ambition: "bold", assumed: true, at: new Date().toISOString() };
   t.noAsk = /\b(don'?t ask|no questions|just do it|decide for me|without asking|surprise me)\b/i.test(task);
-  t.motion = { studied: [], renders: [] };
+  t.motion ={ studied: [], renders: [] };
   if (memory !== "fresh") t.memory = buildTaskMemory({ taskText: task, mode: memory });
   const memCtx = t.memory ? projectContext({ task: t }) : null;
   const guide = readGuide("video");
@@ -263,14 +283,13 @@ function startMotion({ task, pk, memory, ctx }) {
       (memCtx ? `PROJECT BRAND (${t.memory.mode}): ${memCtx.text}\n` : "") +
       (packs.length ? `Niche packs on: ${packs.join(", ")} (drip_guide pack:<id>).\n` : "") +
       (t.noAsk
-        ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line.\n"
-        : "ASK ONCE (one AskUserQuestion round, only what the request leaves open, your pick first): what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up.\n") +
+        ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n"
+        : 'ASK ONCE (one AskUserQuestion round, only what the request leaves open, your pick first). The FIRST question is always: "Send 1-3 films you love (YouTube/Vimeo/X/local file). I\'ll study their moves." with the options "I\'ll paste links" and "Recommend some". Then what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up.\n') +
       "\nFIRST CALLS (one message):\n" +
-      '1. motion_refs({ queries: [<the moves you need, e.g. "shape morph transition">, <the look, e.g. "minimal product launch type">] }).\n' +
-      "   For a launch, product, AI or SaaS film it lists real brands' LAUNCH FILMS first. In the same message, WebSearch the 1-2 closest real launches it may lack (the category leader's latest, the competitors': \"<brand> launch video\"); their YouTube, X or Vimeo post URLs play in motion_study.\n" +
-      "2. When back: motion_study the 1-3 best (pass the video or post URL; role moves / look / story): at least one launch film for a launch. Read them as a motion designer.\n" +
-      "3. The concept, then motion_storyboard. Composition files are held until the storyboard is recorded.\n" +
-      "THE DEFAULT FILM is the launch film (drip_guide video/house-style): read its section 1, what a user rejected in their own words (glows, blur-ins, highlight boxes, selection boxes that select nothing, invisible cursors and clicks that change nothing, slideshow holds, game music), before you storyboard.\n" +
+      '1. The films the user loves. If they paste links: motion_study each (given: true; role moves / look / story). If they pick "Recommend some": motion_refs({ recommend: true }) returns 6 films matched to the Book\'s motion verbs and the kind of film, each with why and the move to study; the user picks 1-3 and you motion_study them. At least one film the user gave or picked is required.\n' +
+      '2. More moves and looks: motion_refs({ queries: [<the moves you need, e.g. "shape morph transition">, <the look, e.g. "minimal product launch type">] }). For a launch, product, AI or SaaS film it lists real brands\' LAUNCH FILMS first; WebSearch the 1-2 closest real launches it may lack ("<brand> launch video"); their YouTube, X or Vimeo post URLs play in motion_study.\n' +
+      "3. The Muse and the Book: drip_book({ muse, idea, signature, refuse, motionVerbs, references: [the films you studied] }). The Book picks the film's style: the launch film (drip_guide video/launch-film) is one style among the Muse's, an option a reference has to earn, never the default.\n" +
+      "4. The concept, then motion_storyboard. Composition files are held until the storyboard is recorded.\n" +
       "MUSIC: search, analyse 3-4, then motion_music listen so the user picks by ear; time the film on that track's beat grid.\n" +
       'Then: drip_kit({ template: "motion" }) into the film\'s folder (the launch engine, a working film to re-skin), style frames first (motion_frames at those times), the whole timeline, motion_frames sweep and around the transitions, motion_export({ draft: true }) and motion_study it, the critic once (critic_prepare kind "motion"), fix, the final render, motion_study the file, drip_end.\n' +
       "Builders: a film has ONE clock and one choreography, and you own the master timeline. A drip:builder may build a self-contained piece (a procedural background, a UI mock, a 3D object) to your spec via build_prepare; it never times the film.\n" +
@@ -284,13 +303,15 @@ function startMotion({ task, pk, memory, ctx }) {
 }
 
 export function register(server, ctx) {
+  registerBook(server, ctx);
   server.registerTool(
     "drip_start",
     {
       title: "Start a design task",
       description:
         "Start a Drip design task (the user ran /drip:ui or /drip:logo or asked for Drip / a proper design process): a new page, screen, component, redesign, or a polish pass. " +
-        "It decides the loop (full for new/redesigned UI, quick for tweaks) and returns the one guide you need (the playbook for pages) in full, so no extra reads. " +
+        "It decides the loop (fast or full for new/redesigned UI, quick for tweaks) and returns the task, the first calls, the guides the loop needs and a short craft digest, so no extra reads. " +
+        "Every design, logo, film and art task picks a Muse and writes a Book (drip_book) before any UI. " +
         "While the task is open, the plugin blocks writing UI files until its requirements are met; close it with drip_end.",
       inputSchema: {
         task: z.string().describe("What you are designing, in the user's words plus context. e.g. 'portfolio site for Claude', 'logo for a bakery called Crumb', 'polish the pricing cards'"),
@@ -301,7 +322,7 @@ export function register(server, ctx) {
         memory: z.enum(["fidelity", "redesign", "fresh"]).optional().describe("How to treat the project's approved design (when it has one). fidelity (default): extend the existing system, new content only. redesign: explore a new direction as a proposal; the approved one stays until the user approves. fresh: ignore it (a new brand inside this repo)."),
         loop: z.enum(["fast", "full"]).optional().describe("fast (default for design): look, deal, build, check once (the critic on request): a page in ~10 minutes. full: the old process (intake, references by role, three comps, critic, design system, plan) for big brand projects or when the user asks for it."),
         project: z.string().optional().describe("A folder for this task's work and Drip state (.drip, renders, the film) when it does not belong to the repo the session is open in, e.g. a launch film made in C:/Dev/drip-lab/<name>. Hooks and tools follow it until drip_end. Created if missing."),
-        swarm: z.boolean().optional().describe("Swarm Mode: you direct; cheap subagents scout references (haiku), build sections (sonnet) and re-check the page (haiku), so your context stays on decisions. On by default; pass false for a small job, or set \"swarm\": false in .drip/config.json."),
+        swarm: z.boolean().optional().describe("Swarm Mode: you direct and study the references yourself; one or two builders (sonnet) write the sections, so your context stays on decisions. On by default; pass false for a small job, or set \"swarm\": false in .drip/config.json."),
       },
     },
     async ({ task, mode, size, surface, packs, memory, swarm, loop, project }) => {
@@ -326,7 +347,7 @@ export function register(server, ctx) {
         // Passes: the hero first, shown to the user, then the sections. In one go only when the request says so.
         // The whole page in one go is the default; the user can ask to see the hero first.
         t.whole = !/\b(hero (first|only)|just the hero|only the hero|show me the hero|step by step|one (pass|section) at a time)\b/i.test(task);
-        t.brief = { what: task, audience: "", job: "", feel: [], ambition: "polished", assumed: true, at: new Date().toISOString() };
+        t.brief = { what: task, audience: "", job: "", feel: [], ambition: "bold", assumed: true, at: new Date().toISOString() };
         // One round of questions, unless the user said not to ask.
         t.noAsk = /\b(don'?t ask|no questions|just do it|decide for me|without asking|surprise me)\b/i.test(task);
       }
@@ -370,12 +391,17 @@ export function register(server, ctx) {
       // The live film opens in the user's browser once per task, so they can watch the work from the first reference on.
       const live = ["design", "board"].includes(m) ? await openLiveFilm(t).catch(() => ({ url: "" })) : { url: "" };
       const filmLine = live.url ? `Film (live${live.opened ? ", opened in the user's browser" : ""}): ${live.url}${live.opened ? "" : " (give the user the link)"}\n` : "";
+      // Every UI task carries the short craft rules; drip_guide craft / apple go deeper.
+      const digest = (m === "design" || ["app", "landing", "component"].includes(sf)) && m !== "logo" && sf !== "readme" ? craftDigest() : "";
+      const digestBlock = digest ? `${digest}
+
+` : "";
       if (t.loop === "fast") {
         const kind = /\b(game|gaming)\b/i.test(task) ? "gaming" : /\b(hardware|device|gadget|controller|headphone|keyboard|drone|robot)\b/i.test(task) ? "tech" : /\b(cafe|café|bakery|restaurant|bar|hotel|shop|store|gym|salon|florist|guesthouse)\b/i.test(task) ? "place" : /\b(clinic|agency|studio|law|consult|dentist|architect)\b/i.test(task) ? "service" : /\b(saas|app|ai|platform|tool|api|dashboard|software|startup|fintech)\b/i.test(task) ? "software" : "product";
         return text(
-          `Drip task started (task id ${t.id}): FAST LOOP, surface ${sf}, kind ${kind}. Ambition: polished (a cooler, cleaner take on proven designs; never "unique" for its own sake).\n` +
+          `Drip task started (task id ${t.id}): FAST LOOP, surface ${sf}, kind ${kind}. Ambition: bold within the Book (stick to the Muse and the references, hard; then one decision they didn't make: the Signature).\n` +
             filmLine +
-            (!memCtx && !redesignUrl ? `LOOK: unless the brief or brand says otherwise, the default look in taste.md ("The default look"): calm but insanely clean and premium; beautiful art and cool visuals (blobs, blur, light, renders, painted or abstract art), amazing bentos with live cells, insane visualisations, smooth motion and library effects everywhere, small and big components in every section; a calm large headline and one rounded action${sf === "app" ? "" : ", the product rising out of the art"}. The deal's layout and type apply; take the palette from the art.\n` : "") +
+            (!memCtx && !redesignUrl ? `THE BOOK, NOT A DEFAULT LOOK: pick the Muse and the references first, then write the Book (drip_book: muse, idea, signature, refuse). Drip's own defaults (blob/aurora, bentos, the launch film, the flat brand board) are options a reference has to earn, never the starting point. The deal's layout, palette and type are options: pick by the Book, reject any that match its refuse list.\n` : "") +
             (others.length ? `Other sessions are working on Drip tasks in this folder (${others.map((o) => `"${o.title}"`).join(", ")}): never touch them.\n` : "") +
             (memCtx ? `PROJECT MEMORY (${t.memory.mode}): ${memCtx.text}\n` : "") +
             (skills.length ? `The workspace has its own rules: ${skills.map((k) => `${k.name} (${k.file})`).join("; ")}. Load them.\n` : "") +
@@ -391,9 +417,11 @@ export function register(server, ctx) {
             (ownedKits() === null ? `ONCE (alongside the first calls): ask which paid UI kits the user owns (AskUserQuestion, multiSelect: Aceternity Pro, Magic UI Pro, bencho Pro, Breeze UI, Tailark, efferd Pro, Skiper UI, shadcnblocks; or none), then drip_kits({ owned }).\n` : "") +
             `\nFIRST CALLS (one message):\n` +
             `1. refs_site({ urls: [3-4 shipped sites people compare this with, or the best in the category] })${redesignUrl ? " (the client's site goes in its own call with before: true)" : ""} and refs_gallery({ ${sf === "app" ? 'query: "<the product kind> app screen"' : 'need: "hero"'} }); when they are back, ONE refs_study of the 3 best (with motion: what hover, scroll and load do).\n` +
-            `2. layout_deal({ kind: "${kind}", trade: "<what is sold>", has: [<ui|photo|object>], out: "<new page folder>"${sf === "app" ? ', surface: "app"' : ""} }).\n` +
-            `3. Right after: ONE drip_execute that runs components_find for every section's need (the recipe is in "Code Mode" below), then ONE pieces_preview of the best.\n` +
-            `Then the loop below from step 4 (build, check once).${t.whole ? " Build the whole page in this turn: the hero, its check, then every section; show the user the finished page." : " The user asked to see the hero first: stop after it and show it."}\n\n` +
+            `2. The Muse and the Book: drip_book({ muse, idea, signature, refuse: [3+, one of Drip's defaults], references: [the studied ids] }). The Book gate holds the deal and all UI until it passes; answer its swap-test question in your reply.\n` +
+            `3. layout_deal({ kind: "${kind}", trade: "<what is sold>", has: [<ui|photo|object>], out: "<new page folder>"${sf === "app" ? ', surface: "app"' : ""} }).\n` +
+            `4. Right after: ONE drip_execute that runs components_find for every section's need (the recipe is in "Code Mode" below), then ONE pieces_preview of the best.\n` +
+            `Then the loop below from step 5 (build, check, the critic once, drip_end).${t.whole ? " Build the whole page in this turn: the hero, its check, then every section; show the user the finished page." : " The user asked to see the hero first: stop after it and show it."}\n\n` +
+            digestBlock +
             bodies.map(([x, b]) => `=================== GUIDE: ${x} ===================\n${b}`).join("\n\n"),
         );
       }
@@ -423,6 +451,7 @@ export function register(server, ctx) {
             }
           })() +
           `${TALK}\n\n${nextStep(t, config)}\n\n` +
+          digestBlock +
           bodies.map(([x, b]) => `=================== GUIDE: ${x} ===================\n${b}`).join("\n\n"),
       );
     },
@@ -433,9 +462,9 @@ export function register(server, ctx) {
     {
       title: "Copy the base kit into the project",
       description:
-        "Writes Drip's kit/base.css into the project: the seven type roles (Display ~127px at 1440 down to Small 14px), the 12-column grid and container, the spacing scale, .button with every state, " +
-        "focus, reduced motion and overflow-x: clip. Fill in --font-display, --font-text and the colour roles from the chosen direction; never add an eighth size. Example: drip_kit({ out: \"src/styles/base.css\" }). " +
-        "Other templates: template \"design-md\" (DESIGN.md skeleton the critic and fitcheck_lint check against), \"comp\" (a first-viewport comp to copy into .drip/comps/ for board_tile custom comps), \"brand-board\" (the HTML board_brand fills), \"logo-board\" (the default one-image logo presentation, 1600x1200: drip_guide logo/house-style), \"readme-art\" (a neutral script that renders a README hero banner and light/dark bento grid to PNG; see drip_guide readme/art).",
+        "Writes Drip's kit/base.css into the project: the seven type roles (Display from the Book, a clamp() you set, down to Small 14px), the 12-column grid and container, the spacing scale, .button with every state, " +
+        "focus, reduced motion and overflow-x: clip. Fill in --font-display, --font-text, the colour roles and the Display size from BOOK.md (the placeholders say SET FROM BOOK.md); never add an eighth size. Refuses until the Book exists (drip_book). Example: drip_kit({ out: \"src/styles/base.css\" }). " +
+        "Other templates: template \"design-md\" (DESIGN.md skeleton the critic and fitcheck_lint check against), \"comp\" (a first-viewport comp to copy into .drip/comps/ for board_tile custom comps), \"brand-board\" (the HTML board_brand fills), \"logo-board\" (a one-image logo presentation, 1600x1200: one option, drip_guide logo/flat-mark), \"readme-art\" (a neutral script that renders a README hero banner and light/dark bento grid to PNG; see drip_guide readme/art).",
       inputSchema: {
         template: z.enum(["base-css", "design-md", "comp", "brand-board", "logo-board", "readme-art", "system", "motion", "motion-visuals"]).optional().describe("Default base-css. motion: a seekable film composition (Drip Motion), with the seekable visuals library next to it. motion-visuals: a layered demo film using every visual (light field, glow, grain, 3D planes, light sweep, particles to shape, dot globe, orbiting cards, liquid blob, line draw, numbers, depth stack, type reveal) to copy from"),
         out: z.string().optional().describe("Path in the project (default styles/drip-base.css or src/styles/drip-base.css; DESIGN.md; .drip/comps/comp.html; .drip/brand/brand-board.html; brand/board/logo-board.html; assets/readme/src/readme-art.mjs)"),
@@ -444,6 +473,10 @@ export function register(server, ctx) {
     },
     async ({ template = "base-css", out, overwrite }) => {
       const root = projectDir();
+      // The kit's colours, faces and Display size come from the Book: no Book, no kit.
+      const cur = loadState().task;
+      if (cur && !cur.skipped && !cur.book && ctx.config().gates.enforce && ["design", "logo", "motion", "art"].includes(cur.mode || "design") && cur.surface !== "readme")
+        return text("No Book yet: the kit's colours, faces and Display size are set from BOOK.md. drip_book({ muse, idea, signature, refuse, references }) first (the Muse, the one idea, the Signature, what it refuses).", true);
       if (template === "base-css" && loadState().task?.surface === "readme")
         return text("GitHub strips CSS from READMEs, so base.css does nothing there. For README art use drip_kit({ template: \"readme-art\" }), render it with render_html (scale 2), and check it with readme_check.", true);
       const SRC = { "base-css": "base.css", "design-md": "DESIGN.template.md", comp: "comp.html", "brand-board": "brand-board.html", "logo-board": "logo-board.html", "readme-art": "readme-art.mjs", system: "system.html", motion: "motion.html", "motion-visuals": "motion-visuals-demo.html" };
@@ -465,7 +498,7 @@ export function register(server, ctx) {
       if (template === "system") return text(`Wrote ${rel}: the living design system. It reads every colour, type role and spacing step from the project's drip-base.css (set the link at the top if it lives elsewhere), so it never drifts. Add a specimen for every component the pages use, in its states, and build them here first. Shoot it with fitcheck_shot to check it.`);
       if (template === "motion")
         return text(
-          `Wrote ${rel}: the launch film engine, already a working 20 s film (drip_guide video/house-style). Re-skin it, don't start over: set BPM from the analysed track (every start is B(n)), replace every CHANGE ME with the brand's type, colours, copy, motif and the product's real screens as cards. Keep its rules: words rise one per beat in one colour, cards fly outside the text band, a click always changes the UI's state, the lockup holds still. Never use timers or real time. ` +
+          `Wrote ${rel}: the launch film engine, already a working 20 s film (one style among the Muse's: drip_guide video/launch-film). Re-skin it to the Book, don't start over: set BPM from the analysed track (every start is B(n)), replace every CHANGE ME with the brand's type, colours, copy, motif and the product's real screens as cards. Keep its rules: words rise one per beat in one colour, cards fly outside the text band, a click always changes the UI's state, the lockup holds still. Never use timers or real time. ` +
             "Open it in a browser to scrub (space plays, arrow keys step a frame, ?t=3.2 opens at a time). motion_frames sees exactly what the render will.\n" +
             "motion-visuals.js sits beside it: seekable light fields, glows, grain, 3D planes, light sweeps, particles that form shapes, dot globes, orbiting cards, numbers and more (drip_guide video/visuals). Load it with a <script src> and give every beat its visual; DripVisuals.drive(tl, [...]) keeps them on the clock.",
         );
@@ -473,7 +506,7 @@ export function register(server, ctx) {
         return text(`Wrote ${rel}: a layered demo film using the visuals library (motion-visuals.js beside it). Open it to see what each visual looks like, motion_frames it, and copy the pieces you need into the film.`);
       if (template === "logo-board")
         return text(
-          `Wrote ${rel}: the default logo board (drip_guide logo/house-style), one postable image at 1600x1200. Re-skin it, don't start over: set the palette and faces in :root, paste the mark once into the <symbol> (solid fills: var(--body) for the body, var(--acc) for the idea's part), swap the name for the outlined wordmark, draw the construction in the mark's coordinates, and point the phone and card tiles at flat renders (mockup_render, blender_render, transparent backgrounds). ` +
+          `Wrote ${rel}: a logo board (one option: drip_guide logo/flat-mark), one postable image at 1600x1200. Re-skin it, don't start over: set the palette and faces in :root, paste the mark once into the <symbol> (solid fills: var(--body) for the body, var(--acc) for the idea's part), swap the name for the outlined wordmark, draw the construction in the mark's coordinates, and point the phone and card tiles at flat renders (mockup_render, blender_render, transparent backgrounds). ` +
             "Keep its rules: flat palette colours only (no gradients, glow, foil or texture), nothing but a solid colour behind the mark or a sentence, nothing under 19px. Render it with render_html at scale 2, look at it at 600px wide, one board per logo.",
         );
       if (template === "brand-board") return text(`Wrote ${rel}: the brand board template. board_brand fills it for you; edit this copy only for a custom layout.`);
@@ -490,7 +523,7 @@ export function register(server, ctx) {
       title: "Record the brief",
       description:
         "Record the user's answers to the intake questions (or your stated assumptions when they said 'decide for me'). Required before research on full loops. " +
-        "Example: drip_brief({ what: 'portfolio site for Claude', audience: 'developers and curious people meeting Claude', job: 'show what Claude makes and how it works', feel: ['calm', 'crafted', 'warm light'], loves: ['the real work shown big', 'smooth hover and entrance motion'], hates: ['empty template sections'], ambition: 'polished' })",
+        "Example: drip_brief({ what: 'portfolio site for Claude', audience: 'developers and curious people meeting Claude', job: 'show what Claude makes and how it works', feel: ['calm', 'crafted', 'warm light'], loves: ['the real work shown big', 'smooth hover and entrance motion'], hates: ['empty template sections'], ambition: 'bold' })",
       inputSchema: {
         what: z.string(),
         audience: z.string(),
@@ -498,7 +531,7 @@ export function register(server, ctx) {
         feel: z.array(z.string()).min(1).describe("The chosen feel words / options"),
         loves: z.array(z.string()).optional(),
         hates: z.array(z.string()).optional(),
-        ambition: z.enum(["polished", "bold", "balanced", "conservative"]).optional().describe("Default polished: beautiful, proven structure, superb craft, rich pictures, smooth motion. bold ONLY if the user asked for loud / playful / experimental / brutalist. conservative if they asked for plain / corporate."),
+        ambition: z.enum(["polished", "bold", "balanced", "conservative"]).optional().describe("Default bold within the Book: a real point of view (the Muse, the Signature), finished to a high craft bar. conservative only if the user asked for plain / corporate. polished and balanced are the same as bold here."),
         constraints: z.string().optional(),
         assumptions: z.string().optional().describe("What you assumed without asking"),
         asked: z.number().int().min(0).max(4).optional().describe("How many questions you asked (drip_start gives the cap; often 0-2)"),
@@ -506,10 +539,8 @@ export function register(server, ctx) {
       },
     },
     async (brief) => {
-      // Bold is the user's word, never the agent's reading of "award worthy" or "beautiful": those mean polished.
-      const asked = `${loadState().task?.title || ""} ${(brief.feel || []).join(" ")}`;
-      const loud = /\b(loud|bold|brutal\w*|experimental|edgy|wild|crazy|weird|punk|maximal\w*|in your face|out there|unhinged|chaotic)\b/i.test(asked);
-      const ambition = brief.ambition === "bold" && !loud ? "polished" : brief.ambition === "balanced" ? "polished" : brief.ambition || "polished";
+      // Bold within the Book is the default; only "conservative" (the user asked for plain) changes it.
+      const ambition = brief.ambition === "conservative" ? "conservative" : "bold";
       const b = { ...brief, ambition, at: new Date().toISOString() };
       const st = updateState((s) => {
         if (s.task) s.task.brief = b;
@@ -525,10 +556,8 @@ export function register(server, ctx) {
               ? "KEEP THE BRAND: logo, colours and fonts stay; everything else (layout, hierarchy, pictures, sections) is open.\n"
               : "") +
           (b.ambition === "bold"
-            ? "Ambition BOLD (the user asked for it): a signature risk is welcome, still beautifully made (rules/ambition).\n"
-            : b.ambition === "polished"
-              ? "Ambition POLISHED: beautiful first, at the level of the best Dribbble shots and Awwwards sites. Proven structure is fine; rich pictures (product UI cards, renders, photos), calm confident type, depth, one colour story and smooth motion make it. No screaming posters (rules/ambition).\n"
-              : "") +
+            ? "Ambition BOLD WITHIN THE BOOK: stick to the Muse and the references, hard, then make the one decision they didn't (the Signature). Beautifully made, never random (rules/ambition).\n"
+            : "Ambition CONSERVATIVE (the user asked for plain): the category standard, done perfectly; the Book still names the Muse and what it refuses.\n") +
           `${nextStep(st.task, ctx.config())}`,
       );
     },
@@ -541,7 +570,7 @@ export function register(server, ctx) {
       description:
         "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it " +
         "(e.g. 'motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, " +
-        "components, interaction, motion, imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, adapt, readme, rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
+        "components, interaction, motion, imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, adapt, readme, rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
         "Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
       inputSchema: { topic: z.string().describe("Guide topic, e.g. 'color' or 'color/dark-mode' or 'rules/slop-tells' or 'index'") },
     },

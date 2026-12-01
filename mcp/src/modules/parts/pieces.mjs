@@ -30,15 +30,29 @@ export function pieceUrl(p, patterns = registryPatterns()) {
   return pat ? pat.replace("{name}", p.name) : null;
 }
 
-// Which roles a page wants, in order, by kind. Grounds (shaders) only where taste-skill allows them: software, gaming, tech.
+// The pool of sections a page may use, by kind: options to choose from by the Book, never a fixed stack. Grounds (shaders)
+// only where taste-skill allows them: software, gaming, tech. logos, numbers and proof are dealt only when the user gave
+// real ones (see realMaterial): a stock "trusted by" row, invented numbers and made-up praise are the slop.
 const ROLES = {
-  software: ["nav", "ground", "headline", "showcase", "logos", "features", "features", "numbers", "proof", "pricing", "faq", "cta", "footer"],
-  gaming: ["nav", "ground", "headline", "showcase", "features", "features", "proof", "cta", "footer"],
+  software: ["nav", "ground", "headline", "showcase", "features", "features", "scroll", "logos", "numbers", "proof", "pricing", "faq", "cta", "footer"],
+  gaming: ["nav", "ground", "headline", "showcase", "features", "features", "scroll", "proof", "cta", "footer"],
   tech: ["nav", "ground", "headline", "showcase", "features", "scroll", "proof", "cta", "footer"],
   product: ["nav", "headline", "showcase", "features", "scroll", "proof", "cta", "footer"],
   service: ["nav", "headline", "features", "proof", "faq", "cta", "footer"],
   place: ["nav", "headline", "features", "proof", "footer"],
 };
+const NEEDS_REAL = ["logos", "numbers", "proof"];
+
+/** Did the user give real logos, numbers or praise (the task's brief mentions them)? { logos, numbers, proof } booleans. */
+export function realMaterial(task) {
+  const b = task?.brief || {};
+  const said = [task?.title, b.what, b.job, b.constraints, b.assumptions, ...(b.loves || []), ...(b.feel || [])].filter(Boolean).join(" ");
+  return {
+    logos: /\b(customer|client|partner|press|brand) logos?\b|\blogos? (wall|row|strip|of (our|my|the))\b|\btrusted by\b|\bas seen (in|on)\b/i.test(said),
+    numbers: /\b(real|our|my|actual|given|these) (numbers|stats|metrics|figures)\b|\b\d[\d,.]*\s?(%|k\b|m\b|\+|x\b|users|customers|downloads)/i.test(said),
+    proof: /\b(testimonials?|reviews?|press quotes?|case stud(y|ies)|real quotes?)\b/i.test(said),
+  };
+}
 const SHADER_OK = new Set(["software", "gaming", "tech"]);
 // App screens (dashboards, tools, settings, editors): the shell first, then data, input, feedback.
 const APP_ROLES = ["shell", "auth", "chart", "table", "board", "input", "media", "feedback", "status", "command"];
@@ -82,9 +96,9 @@ function shuffle(a, rnd) {
  * Deal pieces for a page: for each role, two options (one for nav/footer/cta), never repeating what the last pages got.
  * Returns [{ role, options: [{ lib, name, look, url, heavy, stack }] }].
  */
-export function dealPieces({ kind, stack = "react", surface = "landing", historyFile, rnd = Math.random, htmlParts = null }) {
+export function dealPieces({ kind, stack = "react", surface = "landing", historyFile, rnd = Math.random, htmlParts = null, real = {} }) {
   const app = surface === "app";
-  const roles = app ? APP_ROLES : ROLES[kind] || ROLES.product;
+  const roles = app ? APP_ROLES : (ROLES[kind] || ROLES.product).filter((r) => !NEEDS_REAL.includes(r) || real[r]);
   const hist = historyFile ? read(historyFile, []) : [];
   const recent = new Set(hist.slice(-30));
   const patterns = registryPatterns();
@@ -125,7 +139,7 @@ export function formatPieces(dealt, { stack, owned } = {}) {
       : `[${p.lib}] ${p.name}: ${p.look}${p.heavy ? " (WebGL: lazy-load, still fallback, pause off-screen)" : ""} · ${pieceStack(p) === "html" ? `download ${p.url}, load with a script tag` : p.url}`;
   const own = owned?.length ? `\nThe user owns: ${owned.join(", ")}. Their Pro pieces are fair game too (installed with the user's own login or registry token; never print it).` : "";
   return (
-    `PIECES ON OFFER: a starting shortlist, not a cage. A few proven pieces per section, varied from page to page. You pick: one of these, or anything better from components_find({ need: "image comparison" }), which searches ~3,300 components across 14 free libraries. pieces_preview shows several on one sheet before you choose. Every section is built on a piece, or its spec says why it is custom.\n` +
+    `PIECES ON OFFER: a pool of options, not orders: keep what serves the Book's idea, drop the rest, add what it needs. There is no logo row, numbers band or proof section unless the user gave real ones. A few proven pieces per section, varied from page to page. You pick: one of these, or anything better from components_find({ need: "image comparison" }), which searches ~3,300 components across 14 free libraries. pieces_preview shows several on one sheet before you choose. Every section is built on a piece, or its spec says why it is custom.\n` +
     dealt.map((r) => `- ${r.role}: ${r.options.map(line).join("\n    or ")}`).join("\n") +
     (stack === "react" ? `\nInstall the chosen ones in ONE call before the builders start: pieces_install({ page, urls: [...] }) (shadcn CLI; parallel installs would fight over npm).` : `\nCopy the chosen taste parts with one parts_get; more: parts_list, components_find.`) +
     own

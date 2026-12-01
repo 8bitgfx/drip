@@ -13,9 +13,9 @@ import { screenshot } from "../../core/chrome.mjs";
 import { serveDir } from "../../core/serve.mjs";
 import { projectDir } from "../../core/paths.mjs";
 import { vendor0 } from "../../core/setup.mjs";
-import { updateState } from "../../core/state.mjs";
+import { loadState, updateState } from "../../core/state.mjs";
 import { slug as slugOf } from "../../core/util.mjs";
-import { dealPieces, formatPieces, ownedKits, saveKits } from "./pieces.mjs";
+import { dealPieces, formatPieces, ownedKits, realMaterial, saveKits } from "./pieces.mjs";
 import { componentHashes, installSnapshot, tidyInstall } from "../../core/pieces-check.mjs";
 import { filmRecord } from "../film/record.mjs";
 import { ensureInstalled, isReactPage, scaffoldReact, sh } from "./react.mjs";
@@ -221,6 +221,16 @@ export function register(server, ctx) {
 
 // ---- dealing: the hero layout, palettes and pairings, and the section variants come from taste-skill's dealers, with a
 // history so pages differ. A dealt set is a strong default to build on, never a cage: the brief and the user's brand win.
+// The deal is a set of options. The Book (BOOK.md) picks among them and refuses some.
+const DEAL_RULE = "OPTIONS, NOT ORDERS: the hero, palettes, pairings and sections above are a pool. Pick by the Book; reject any option that matches its refuse list; keep what serves the idea and drop the rest.";
+function readBookText(task) {
+  try {
+    const f = path.resolve(projectDir(), task?.book?.path || "BOOK.md");
+    return fs.existsSync(f) ? `\n\nTHE BOOK (${path.relative(projectDir(), f) || "BOOK.md"}; it overrides the dealt set where they disagree):\n${fs.readFileSync(f, "utf8").slice(0, 3500)}` : "";
+  } catch {
+    return "";
+  }
+}
 export const KINDS = ["software", "gaming", "tech", "product", "service", "place"];
 const PAGE_TYPE = { software: "software", gaming: "software", tech: "product", product: "product", service: "service", place: "place" };
 const LISTS = {
@@ -401,7 +411,7 @@ export function registerDeal(server, ctx) {
       title: "Deal a page set (hero, palette, type, sections)",
       description:
         "Deals a starting set for a page from taste-skill's dealers, with a history so pages differ: a hero layout (with its exact grid, sizes and motion at 1440 and 390), three palettes made for the trade, three font pairings, and the nav, footer, closing section, rhythm, button style and mark. " +
-        "directions: 3 deals three different sets in ONE call, one per board direction. Build on a set; the brief and the client's own brand win where they speak.",
+        "directions: 3 deals three different sets in ONE call, one per board direction. The set is a pool of options, not orders: pick by the Book (BOOK.md, which the deal reads when it exists), reject options matching its refuse list; the brief and the client's own brand win where they speak. No logo row, numbers or proof section unless the user gave real ones.",
       inputSchema: {
         kind: z.enum(KINDS).describe("software (app, SaaS, AI, dev tool, fintech app) · gaming · tech (hardware) · product (physical goods) · service (clinic, agency, studio) · place (cafe, shop, hotel)"),
         trade: z.string().describe("What is sold, in a few words, e.g. 'vineyard operations saas'"),
@@ -440,7 +450,8 @@ export function registerDeal(server, ctx) {
       const palette = (first.match(/^ {2}([a-z0-9-]+) {2,}[A-Z]/m) || [])[1];
       const summary = [hero && `hero ${hero}`, palette && `palette ${palette}`, kind].filter(Boolean).join(", ");
       const htmlParts = stack === "html" ? Object.fromEntries(["effect", "ui", "component", "moment"].map((k) => [k, familyItems(k)])) : null;
-      const dealt = dealPieces({ kind, stack, surface, historyFile: path.join(work, "pieces-history.json"), htmlParts });
+      const dealt = dealPieces({ kind, stack, surface, historyFile: path.join(work, "pieces-history.json"), htmlParts, real: realMaterial(loadState().task) });
+      const book = readBookText(loadState().task);
       const piecesText = formatPieces(dealt, { stack, owned: ownedKits() });
       updateState((st) => {
         if (st.task) st.task.deal = { kind, trade, summary, stack, at: new Date().toISOString() };
@@ -454,10 +465,11 @@ export function registerDeal(server, ctx) {
         else made = await scaffoldPage({ out: outDir, kind, hero, palette, type, nav: s.nav, footer: s.footer, close: s.close, buttons: s.buttons, mark: s.mark, radius });
         return text(
           `${out.join("\n\n")}\n\n${piecesText}\n\n${made}\n` +
+            `${DEAL_RULE}${book}\n` +
             `Next (pass 1): choose the hero's pieces (and the nav's), then ONE build_prepare for the hero${stack === "react" ? " (with the nav: one builder, the pieces installed first with pieces_install)" : ""} and launch its drip:builder. While it builds, nothing else to write: the builder writes the code. Then fitcheck_shot({ url, hero: true }) once.`,
         );
       }
-      return text(`${out.join("\n\n")}\n\n${piecesText}\n\nThe hero demos and section recipes: parts_get({ items: [{ kind: "hero", id: "<hero id>" }] }) copies the hero's demo; its README (layout-v4) has the recipes. Take the first palette and pairing unless they clash with the client's own colours.`);
+      return text(`${out.join("\n\n")}\n\n${piecesText}\n\nThe hero demos and section recipes: parts_get({ items: [{ kind: "hero", id: "<hero id>" }] }) copies the hero's demo; its README (layout-v4) has the recipes. ${DEAL_RULE}${book}`);
     }),
   );
 }
