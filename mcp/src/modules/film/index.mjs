@@ -1,22 +1,25 @@
 // Drip Film, the server half: frames of the page while the swarm builds it, film.json for the viewer, the viewer served
-// on localhost (works from any IDE), and a montage at drip_end (an MP4 too when ffmpeg is installed).
-import { execFile } from "node:child_process";
+// on localhost (works from any IDE), and the reel at drip_end (an MP4 too, through the same render as the viewer's Download button).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Jimp } from "jimp";
 import { z } from "zod";
-import { addFrame, buildFilm, filmDir, lastChangeAt, pendingTargets, readFrames, readJsonIn, saveTargets } from "../../core/film.mjs";
+import { MIN_GAP_MS, SETTLE_MS, addFrame, buildFilm, filmDir, lastChangeAt, pendingTargets, readFrames, readJsonIn, saveTargets } from "../../core/film.mjs";
+import { loadConfig } from "../../core/config.mjs";
 import { filmViewerDir, projectDripDir } from "../../core/paths.mjs";
 import { openInBrowser } from "../../core/localpage.mjs";
 import { openPage, withTab } from "../../core/browser.mjs";
-import { serveDir } from "../../core/serve.mjs";
 import { filmFlush } from "./record.mjs";
+import { downloadsDir, findFfmpeg, reelName } from "./render.mjs";
+import { serveFilm } from "./server.mjs";
+import { SECTIONS_PROBE, frameChange } from "./sections.mjs";
 import { loadState, updateState } from "../../core/state.mjs";
 import { safe, text } from "../../core/result.mjs";
 
 const TICK_MS = 5000;
-const MIN_GAP_MS = 12000; // at most one frame every 12 s, and only after the page changed
+const SECOND_SHOT_MS = 400; // a second shot this much later: rows that differ between the two are animated
+const RENDER_WAIT_MS = 90000; // drip_end waits this long for the reel before it carries on (it keeps rendering)
 const RETRY_MS = 8000; // a skipped frame (error overlay, blank, loading) is tried again soon
 const VIEW_W = 1440;
 const VIEW_H = 900;
@@ -27,6 +30,14 @@ let lastShot = 0;
 let shotFor = ""; // the change the last kept (or unchanged) frame showed: not shot again
 let lastBuilt = "";
 let busy = false;
+let configOf = () => loadConfig();
+
+/** Should the recorder shoot now? Only after a write or stitch the last frame doesn't show, once nothing has been written
+ *  for SETTLE_MS (a half-built page is never a frame) and at least MIN_GAP_MS after the last shot. */
+export function shouldShoot({ changedAt, lastFrameAt = "", shotFor: seen = "", lastShotAt = 0, now = Date.now(), claimed = true }) {
+  if (!claimed || !changedAt || changedAt <= lastFrameAt || changedAt === seen) return false;
+  return now - Date.parse(changedAt) >= SETTLE_MS && now - lastShotAt > MIN_GAP_MS;
+}
 
 // What the page shows right now: a dev server's error overlay (Vite, Next), still loading, or how much content.
 const FRAME_PROBE = `(() => {
@@ -76,15 +87,26 @@ const BOXES = (items) => `((items) => {
     }
     return best;
   };
+  // The hint that names the page most exactly wins (a data-section or id beats a landmark tag or a class that says it):
+  // a write's hints come in file order and the first is often just the header.
+  const score = (h, el) => {
+    if (el.getAttribute('data-section') && el.getAttribute('data-section').toLowerCase() === h) return 4;
+    if (el.id && el.id.toLowerCase() === h) return 4;
+    if (['header', 'nav', 'footer', 'main'].includes(h)) return 1;
+    return 2;
+  };
   const out = {};
   for (const it of items) {
+    let best = null;
     for (const h of it.hints) {
       const el = find(h);
       if (!el) continue;
-      const r = el.getBoundingClientRect();
-      out[it.key] = { selector: path(el), hint: h, x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) };
-      break;
+      const sc = score(h, el);
+      if (!best || sc > best.sc) best = { h, el, sc };
     }
+    if (!best) continue;
+    const r = best.el.getBoundingClientRect();
+    out[it.key] = { selector: path(best.el), hint: best.h, x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) };
   }
   return out;
 })(${JSON.stringify(items)})`;
@@ -130,13 +152,27 @@ export async function shootPage(url, items, config) {
     const boxes = items.length ? (await run(BOXES(items))) || {} : {};
     const total = Math.max(VIEW_H, Math.min(probe.height || VIEW_H, MAX_PAGE_H));
     const scale = FRAME_W / VIEW_W;
-    const { data } = await s("Page.captureScreenshot", { format: "jpeg", quality: 70, captureBeyondViewport: true, clip: { x: 0, y: 0, width: VIEW_W, height: total, scale } });
-    return { buf: Buffer.from(data, "base64"), probe, boxes, scale, width: FRAME_W, height: Math.round(total * scale), pageHeight: probe.height };
+    const sections = ((await run(SECTIONS_PROBE).catch(() => null)) || []).filter((x) => x.y < total).map((x) => ({ id: x.id, y: Math.round(x.y * scale), h: Math.max(1, Math.round(Math.min(x.h, total - x.y) * scale)), textHash: x.textHash }));
+    const shoot = async () => Buffer.from((await s("Page.captureScreenshot", { format: "jpeg", quality: 70, captureBeyondViewport: true, clip: { x: 0, y: 0, width: VIEW_W, height: total, scale } })).data, "base64");
+    const buf = await shoot();
+    await new Promise((r) => setTimeout(r, SECOND_SHOT_MS));
+    const buf2 = await shoot().catch(() => null);
+    return { buf, buf2, probe, boxes, sections, scale, width: FRAME_W, height: Math.round(total * scale), pageHeight: probe.height };
   });
 }
 
+function count(d, why) {
+  try {
+    const skipped = readJsonIn(d, "skipped.json", {});
+    skipped[why] = (skipped[why] || 0) + 1;
+    fs.writeFileSync(path.join(d, "skipped.json"), JSON.stringify(skipped));
+  } catch {
+    /* bookkeeping only */
+  }
+}
+
 /** One frame of the page, kept only when it is a real page (not an error overlay, blank or loading) and it changed. */
-async function frame(task, config, caption, change = "") {
+async function frame(task, config, caption, change = "", { force = false } = {}) {
   if (!task.filmUrl) return null;
   lastShot = Date.now() - MIN_GAP_MS + RETRY_MS; // a failed or skipped attempt tries again in RETRY_MS
   // A dev server that is down or restarting gives the browser's error page: never a frame.
@@ -151,14 +187,7 @@ async function frame(task, config, caption, change = "") {
   const d = filmDir(task.id);
   const why = shot.skip || frameVerdict(shot.probe, await flatShare(shot.buf).catch(() => 0));
   if (why) {
-    // never a frame; counted in skipped.json so a film with few frames can say why
-    try {
-      const skipped = readJsonIn(d, "skipped.json", {});
-      skipped[why] = (skipped[why] || 0) + 1;
-      fs.writeFileSync(path.join(d, "skipped.json"), JSON.stringify(skipped));
-    } catch {
-      /* bookkeeping only */
-    }
+    count(d, why); // never a frame; counted in skipped.json so a film with few frames can say why
     return null;
   }
   const prev = readFrames(d).at(-1);
@@ -166,10 +195,19 @@ async function frame(task, config, caption, change = "") {
   lastShot = Date.now();
   shotFor = change;
   if (prev?.hash === hash) return null; // the same page as the last frame
-  const file = addFrame(task, shot.buf, { caption, width: shot.width, height: shot.height, scale: shot.scale, pageHeight: shot.pageHeight, url: task.filmUrl });
-  const frames = readFrames(d);
-  frames.at(-1).hash = hash;
-  fs.writeFileSync(path.join(d, "frames.json"), JSON.stringify(frames));
+  // Perceptual dedupe: animated rows (a marquee) are masked, and a frame is kept only when the rest of the page changed.
+  let prevBuf = null;
+  try {
+    prevBuf = prev ? fs.readFileSync(path.join(d, prev.file)) : null;
+  } catch {
+    /* the picture is gone: this frame stands alone */
+  }
+  const ch = await frameChange({ buf: shot.buf, buf2: shot.buf2, prevBuf, prevMask: prev?.mask || [], prevH: prev?.height, sections: shot.sections, frameH: shot.height }).catch(() => null);
+  if (ch && !ch.keep && !force) {
+    count(d, "unchanged");
+    return null;
+  }
+  const file = addFrame(task, shot.buf, { caption, width: shot.width, height: shot.height, scale: shot.scale, pageHeight: shot.pageHeight, url: task.filmUrl, extra: { hash, ...(ch ? { sections: ch.sections, areas: ch.areas, mask: ch.mask } : {}) } });
   // Boxes at the frame's scale, so the viewer can draw them on the frame as it is.
   const found = {};
   for (const [key, b] of Object.entries(shot.boxes || {})) found[key] = { selector: b.selector, hint: b.hint, x: Math.round(b.x * shot.scale), y: Math.round(b.y * shot.scale), w: Math.round(b.w * shot.scale), h: Math.round(b.h * shot.scale), frame: file };
@@ -203,10 +241,9 @@ export async function tick(config) {
   try {
     const task = loadState().task;
     if (!task || task.film === false) return;
-    const changed = lastChangeAt(task);
     const frames = readFrames(filmDir(task.id));
-    const lastFrameAt = frames.at(-1)?.t || "";
-    if (task.filmUrl && claimRecorder(task) && changed && changed > lastFrameAt && changed !== shotFor && Date.now() - lastShot > MIN_GAP_MS) await frame(task, config, "", changed).catch(() => {});
+    const changed = lastChangeAt(task);
+    if (task.filmUrl && shouldShoot({ changedAt: changed, lastFrameAt: frames.at(-1)?.t || "", shotFor, lastShotAt: lastShot, claimed: claimRecorder(task) })) await frame(task, config, "", changed).catch(() => {});
     const d = filmDir(task.id);
     const stamp = ["events.jsonl", "frames.json", "targets.json"].map((f) => {
       try {
@@ -244,7 +281,20 @@ function placeViewer(d) {
 }
 
 /** Opens our own local viewer only (no browser: the link is in drip_end's reply). */
-const openViewer = (url) => /^http:\/\/127\.0\.0\.1:\d+\/index\.html$/.test(url) && openInBrowser(url);
+const openViewer = (url) => /^http:\/\/127\.0\.0\.1:\d+\/index\.html(\?k=[0-9a-f]+)?$/.test(url) && openInBrowser(url);
+
+/** The film server for a folder, with what a render needs: the film rebuilt first (the open task's), the settings, and
+ *  whether the file also goes to Downloads (config.film.saveToDownloads, on by default). */
+async function filmServer(d) {
+  return serveFilm(d, {
+    prepare: () => {
+      const cur = loadState().task;
+      if (cur?.id && filmDir(cur.id) === d && cur.film !== false) buildFilm(cur);
+    },
+    config: () => configOf(),
+    saveToDownloads: () => configOf().film?.saveToDownloads !== false,
+  });
+}
 
 /** drip_start: the live film, opened in the user's browser once per task (never in tests or CI; DRIP_FILM_OPEN=0 turns it
  *  off). Returns { url, opened } (url "" when there is none). The viewer polls film.json, so it follows the task. */
@@ -254,9 +304,9 @@ export async function openLiveFilm(task) {
   fs.mkdirSync(d, { recursive: true });
   buildFilm(task);
   placeViewer(d);
-  const base = await serveDir(d).catch(() => null);
-  if (!base) return { url: "", opened: false };
-  const url = `${base}/index.html`;
+  const srv = await filmServer(d).catch(() => null);
+  if (!srv) return { url: "", opened: false };
+  const url = srv.url;
   const quiet = process.env.DRIP_FILM_OPEN === "0" || process.env.NODE_TEST_CONTEXT || process.env.CI;
   const opened = !task.filmOpened && !quiet && openViewer(url);
   if (opened)
@@ -266,39 +316,59 @@ export async function openLiveFilm(task) {
   return { url, opened };
 }
 
-function ffmpeg(args, cwd) {
-  return new Promise((res) => execFile("ffmpeg", args, { cwd, windowsHide: true, timeout: 120000 }, (e) => res(!e)));
+/** Where the reel will be written, and its name: Downloads when it exists and config allows, else the film's folder. */
+function reelTarget(film, d) {
+  const name = reelName(film);
+  const dl = configOf().film?.saveToDownloads !== false ? downloadsDir() : null;
+  return { name, file: dl ? path.join(dl, name) : path.join(d, "reel.mp4") };
 }
 
-/** drip_end: a last frame, the film closed, the montage (MP4 with ffmpeg). Returns one line for the hand-off. */
+/** drip_end: a last frame, the film closed, the reel (MP4, through the same /render path as the viewer's button; ffmpeg
+ *  and Chrome needed). Returns one line for the hand-off. */
 export async function finishFilm(task, config) {
   if (!task?.id || task.film === false) return "";
   const d = filmDir(task.id);
   if (!fs.existsSync(path.join(d, "events.jsonl")) && !readFrames(d).length) return "";
-  await frame(task, config, "done").catch(() => {});
+  configOf = () => config || loadConfig();
+  await frame(task, config, "done", "", { force: true }).catch(() => {});
   await filmFlush(); // thumbnails still being made
   const film = buildFilm({ ...task, endedAt: new Date().toISOString() });
   placeViewer(d);
-  let mp4 = "";
-  if (film.frames.length >= 2 && (await ffmpeg(["-y", "-framerate", "3", "-i", "frames/%04d.jpg", "-vf", "scale=1440:-2,format=yuv420p", "montage.mp4"], d))) mp4 = " and montage.mp4";
-  const base = await serveDir(d).catch(() => null);
-  // Open the montage for the user when the work is done (any IDE: their default browser). DRIP_FILM_OPEN=0 turns it off.
-  if (base && film.frames.length && process.env.DRIP_FILM_OPEN !== "0") openViewer(`${base}/index.html`);
+  const srv = await filmServer(d).catch(() => null);
+  if (srv) srv.hooks.prepare = () => {}; // the film is closed: render exactly this one
+  const url = srv ? srv.url : path.relative(process.cwd(), path.join(d, "index.html"));
+  // Open the film for the user when the work is done (any IDE: their default browser). DRIP_FILM_OPEN=0 turns it off.
+  if (srv && film.frames.length && process.env.DRIP_FILM_OPEN !== "0") openViewer(srv.url);
+  let reel = "";
+  const wanted = film.frames.length >= 1 && (!process.env.NODE_TEST_CONTEXT || process.env.DRIP_FILM_RENDER === "1") && process.env.DRIP_FILM_RENDER !== "0";
+  if (wanted && srv && findFfmpeg()) {
+    const target = reelTarget(film, d);
+    const job = srv.render({ name: target.name });
+    const done = await Promise.race([job, new Promise((r) => setTimeout(() => r(null), RENDER_WAIT_MS))]);
+    if (done?.state === "done") reel = ` MP4: ${done.file}.`;
+    else if (done) reel = ` The MP4 failed (${done.error}); render.log is in ${d}. The viewer's Download MP4 button tries again.`;
+    else reel = ` MP4: rendering in the background, it will be at ${target.file}.`;
+  } else if (wanted && srv) reel = " No ffmpeg found, so no MP4 was rendered: the viewer's Download MP4 button records the tab instead.";
   const helpers = film.agents.filter((a) => a.id !== "main");
-  return `Film: ${helpers.length} agent(s), ${film.frames.length} frame(s), ${film.events.length} events. Watch the montage: ${base ? `${base}/index.html` : path.relative(process.cwd(), path.join(d, "index.html"))}${mp4 ? ` (${path.join(d, "montage.mp4")})` : ""}. Show the user the link.`;
+  return `Film: ${helpers.length} agent(s), ${film.frames.length} frame(s), ${film.rounds?.length || 1} round(s), ${film.events.length} events. Watch the reel: ${url}.${reel} Show the user the link.`;
 }
 
 export function register(server, ctx) {
+  configOf = () => ctx?.config?.() || loadConfig();
   server.registerTool(
     "drip_film",
     {
       title: "Watch the swarm build the page",
       description:
-        "Opens the film of a Drip task: every agent (director, builders, helpers) as a lane with its job and piece, the event feed, and frames of the page as it was built. Live while the task runs; a montage (time-lapse with the agents' timeline) once it ends. " +
-        "A plain local page, so it works from any IDE. Give the user the URL at the start of a build so they can watch.",
-      inputSchema: { task: z.string().optional().describe("A past task id (default: the open task, else the newest film)") },
+        "Opens the film of a Drip task, the Drip Reel: the references, the pieces, then the page built section by section, with a chapter for each revision. Live while the task runs; once it ends it is the finished reel. " +
+        "A plain local page, so it works from any IDE; its Download MP4 button saves a 1920x1080 MP4 to Downloads. Give the user the URL at the start of a build so they can watch. " +
+        "render: true renders the MP4 now (it takes a minute or two) and returns its path.",
+      inputSchema: {
+        task: z.string().optional().describe("A past task id (default: the open task, else the newest film)"),
+        render: z.boolean().optional().describe("Render the reel to an MP4 (saved to Downloads) and return the path"),
+      },
     },
-    safe(async ({ task: id }) => {
+    safe(async ({ task: id, render }) => {
       const cur = loadState().task;
       let d;
       if (id || !cur) {
@@ -313,7 +383,7 @@ export function register(server, ctx) {
         buildFilm(cur);
       }
       const kind = placeViewer(d);
-      const base = await serveDir(d);
+      const srv = await filmServer(d);
       let film = {};
       try {
         film = JSON.parse(fs.readFileSync(path.join(d, "film.json"), "utf8"));
@@ -321,9 +391,14 @@ export function register(server, ctx) {
         /* empty film */
       }
       const live = !film.task?.endedAt;
-      return text(
-        `${live ? "Live" : "Montage"}: ${base}/index.html (${kind} viewer). ${(film.agents || []).length} agent(s), ${(film.frames || []).length} frame(s) so far.${live ? " It updates every few seconds; frames come once the page is served (drip_serve) and changes." : ""} Give the user the link.`,
-      );
+      const base = `${live ? "Live" : "Reel"}: ${srv.url} (${kind} viewer). ${(film.agents || []).length} agent(s), ${(film.frames || []).length} frame(s), ${(film.rounds || []).length || 1} round(s) so far.`;
+      if (render) {
+        if (!(film.frames || []).length) return text(`${base} No frames yet, so there is nothing to render.`, true);
+        if (!findFfmpeg()) return text(`${base} No ffmpeg found (Drip's setup installs ffmpeg-static; or put ffmpeg on PATH): the viewer's Download button records the tab instead.`, true);
+        const job = await srv.render({ name: reelTarget(film, d).name });
+        return job.state === "done" ? text(`${base} MP4 (${job.seconds.toFixed(1)} s, 1920x1080): ${job.file}. Tell the user where it is.`) : text(`${base} The render failed: ${job.error} (log: ${path.join(d, "render.log")}).`, true);
+      }
+      return text(`${base}${live ? " It updates every few seconds; frames come once the page is served (drip_serve) and settles." : ""} Give the user the link.`);
     }),
   );
 }

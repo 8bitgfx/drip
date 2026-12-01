@@ -1,0 +1,29 @@
+{"t":"2026-11-25T10:00:00.000Z","kind":"round","n":1,"label":"build the landing page","ms":1795600800000}
+{"t":"2026-11-25T10:00:01.000Z","agent":"main","kind":"tool","tool":"drip_start","summary":"drip start"}
+{"t":"2026-11-25T10:00:20.000Z","kind":"ref","tool":"refs_site","title":"Ceramic studio, warm editorial","url":"https://www.ceramicstudio.example/","from":"refs_site","image":"thumbs/ref-1.jpg"}
+{"t":"2026-11-25T10:00:30.000Z","kind":"ref","tool":"refs_site","title":"Workshop booking, calm grid","url":"https://www.workshops.example/","from":"refs_site","image":"thumbs/ref-2.jpg"}
+{"t":"2026-11-25T10:00:40.000Z","kind":"ref","tool":"refs_site","title":"Craft shop, product first","url":"https://www.craftshop.example/","from":"refs_site","image":"thumbs/ref-3.jpg"}
+{"t":"2026-11-25T10:00:50.000Z","kind":"ref","tool":"refs_site","title":"Pottery school, dark hero","url":"https://www.potteryschool.example/","from":"refs_site","image":"thumbs/ref-4.jpg"}
+{"t":"2026-11-25T10:01:10.000Z","kind":"piece","tool":"pieces_preview","name":"bento-grid","url":"https://magicui.design/r/bento-grid.json","image":"thumbs/piece-1.jpg"}
+{"t":"2026-11-25T10:01:15.000Z","kind":"piece","tool":"pieces_install","name":"pricing-cards","url":"https://ui.example/r/pricing-cards.json","picked":true,"image":"thumbs/piece-2.jpg"}
+{"t":"2026-11-25T10:01:20.000Z","kind":"asset","tool":"images_save","file":"public/img/hero.webp","assetKind":"photo","src":"https://unsplash.com/x","image":"thumbs/asset-1.jpg"}
+{"t":"2026-11-25T10:01:40.000Z","kind":"start","type":"builder","label":"Build the page","job":"section nav, hero, features, pricing, footer","piece":null}
+{"t":"2026-11-25T10:01:55.000Z","agent":"b1","type":"drip:builder","kind":"write","tool":"Write","file":"src/components/Nav.tsx","hints":["nav"],"changes":{"added":20,"removed":0,"rewrite":true},"summary":"wrote Nav.tsx"}
+{"t":"2026-11-25T10:02:05.000Z","agent":"b1","type":"drip:builder","kind":"write","tool":"Write","file":"src/components/Hero.tsx","hints":["hero"],"changes":{"added":40,"removed":0,"rewrite":true},"summary":"wrote Hero.tsx"}
+{"t":"2026-11-25T10:02:30.000Z","agent":"main","kind":"frame","image":"frames/0001.jpg","url":"http://127.0.0.1:5173/","width":720,"height":450}
+{"t":"2026-11-25T10:03:20.000Z","agent":"b1","type":"drip:builder","kind":"write","tool":"Write","file":"src/components/Features.tsx","hints":["features"],"changes":{"added":60,"removed":0,"rewrite":true},"summary":"wrote Features.tsx"}
+{"t":"2026-11-25T10:04:00.000Z","agent":"main","kind":"frame","image":"frames/0002.jpg","url":"http://127.0.0.1:5173/","width":720,"height":850}
+{"t":"2026-11-25T10:04:50.000Z","agent":"b1","type":"drip:builder","kind":"write","tool":"Write","file":"src/components/Pricing.tsx","hints":["pricing"],"changes":{"added":70,"removed":0,"rewrite":true},"summary":"wrote Pricing.tsx"}
+{"t":"2026-11-25T10:05:00.000Z","agent":"b1","type":"drip:builder","kind":"write","tool":"Write","file":"src/components/Footer.tsx","hints":["footer"],"changes":{"added":14,"removed":0,"rewrite":true},"summary":"wrote Footer.tsx"}
+{"t":"2026-11-25T10:05:30.000Z","agent":"main","kind":"frame","image":"frames/0003.jpg","url":"http://127.0.0.1:5173/","width":720,"height":1350}
+{"t":"2026-11-25T10:05:40.000Z","kind":"end","agent":"b1","type":"drip:builder"}
+{"t":"2026-11-25T10:10:00.000Z","kind":"round","n":2,"label":"make the hero bolder","ms":1795601400000}
+{"t":"2026-11-25T10:10:10.000Z","kind":"ref","tool":"refs_site","title":"Bold serif hero, tight crop","url":"https://www.boldhero.example/","from":"refs_site","image":"thumbs/ref-5.jpg"}
+{"t":"2026-11-25T10:10:20.000Z","kind":"ref","tool":"refs_site","title":"Poster type on clay","url":"https://www.posterclay.example/","from":"refs_site","image":"thumbs/ref-6.jpg"}
+{"t":"2026-11-25T10:10:30.000Z","kind":"piece","tool":"pieces_preview","name":"marquee","url":"https://magicui.design/r/marquee.json","image":"thumbs/piece-3.jpg"}
+{"t":"2026-11-25T10:10:50.000Z","agent":"main","kind":"write","tool":"Write","file":"src/App.tsx","hints":["hero"],"changes":{"added":31,"removed":29,"rewrite":true},"summary":"wrote App.tsx (240 lines)"}
+{"t":"2026-11-25T10:10:55.000Z","agent":"main","kind":"write","tool":"Edit","file":"src/lib/utils.ts","hints":[],"changes":{"added":1,"removed":0,"rewrite":false},"summary":"edited utils.ts"}
+{"t":"2026-11-25T10:11:00.000Z","agent":"main","kind":"frame","image":"frames/0004.jpg","url":"http://127.0.0.1:5173/","width":720,"height":1350}
+{"t":"2026-11-25T10:11:20.000Z","agent":"main","kind":"frame","image":"frames/0005.jpg","url":"http://127.0.0.1:5173/","width":720,"height":1250}
+{"t":"2026-11-25T10:11:40.000Z","agent":"main","kind":"frame","image":"frames/0006.jpg","url":"http://127.0.0.1:5173/","width":720,"height":1350}
+{"t":"2026-11-25T10:12:00.000Z","kind":"done","agent":"main","at":"2026-11-25T10:12:00.000Z"}
