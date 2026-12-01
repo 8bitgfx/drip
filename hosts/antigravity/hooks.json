@@ -1,0 +1,55 @@
+{
+  "drip": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "node \"${PLUGIN_ROOT}/hooks/hosts/antigravity.mjs\" session-start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "command": "node \"${PLUGIN_ROOT}/hooks/hosts/antigravity.mjs\" pre-write",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "command": "node \"${PLUGIN_ROOT}/hooks/hosts/antigravity.mjs\" post-write",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "drip_start|drip_drip_start",
+        "hooks": [
+          {
+            "command": "node \"${PLUGIN_ROOT}/hooks/hosts/antigravity.mjs\" post-write",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "node \"${PLUGIN_ROOT}/hooks/hosts/antigravity.mjs\" stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

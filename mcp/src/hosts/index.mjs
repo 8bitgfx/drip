@@ -4,14 +4,19 @@
 //   uninstall(agent, opts)         -> { ok, removed, ... }
 //   doctor(agent?, opts)           -> { ok, summary, checks } (one host, or all)
 // `home` and `env` are injectable so tests never touch a real machine. Claude Code keeps its native plugin (nothing to install here).
+import * as antigravity from "./antigravity.mjs";
 import * as chatgpt from "./chatgpt.mjs";
 import * as claudeDesktop from "./claude-desktop.mjs";
 import * as codex from "./codex.mjs";
 import * as cursor from "./cursor.mjs";
+import * as gemini from "./gemini.mjs";
 import * as opencode from "./opencode.mjs";
 import { resolveOpts } from "./common.mjs";
 
-const NATIVE = [codex, cursor, opencode, claudeDesktop, chatgpt];
+/** resolveOpts plus `run`, an injectable command runner (tests pass a fake so agy and gemini are never started). */
+const withRun = (opts) => ({ ...resolveOpts(opts), run: opts.run });
+
+const NATIVE = [codex, cursor, opencode, claudeDesktop, chatgpt, antigravity, gemini];
 
 const INFO = [
   {
@@ -49,7 +54,7 @@ const INFO = [
   },
 ];
 
-const ALIASES = { claude: "claude-desktop", cowork: "claude-desktop", "claude-cowork": "claude-desktop", "chatgpt-desktop": "chatgpt", "chatgpt-work": "chatgpt", openai: "chatgpt", t3: "t3code", "t3-code": "t3code", claudecode: "claude-code" };
+const ALIASES = { claude: "claude-desktop", cowork: "claude-desktop", "claude-cowork": "claude-desktop", "chatgpt-desktop": "chatgpt", "chatgpt-work": "chatgpt", openai: "chatgpt", t3: "t3code", "t3-code": "t3code", claudecode: "claude-code", agy: "antigravity", "antigravity-cli": "antigravity", "gemini-cli": "gemini" };
 
 const byId = (id) => {
   const key = ALIASES[String(id).toLowerCase()] || String(id).toLowerCase();
@@ -77,13 +82,13 @@ function notInstallable(info) {
 export async function install(agent, opts = {}) {
   const { native, info } = resolve(agent);
   if (!native) return notInstallable(info);
-  return native.install(resolveOpts(opts));
+  return native.install(withRun(opts));
 }
 
 export async function uninstall(agent, opts = {}) {
   const { native, info } = resolve(agent);
   if (!native) return { ...notInstallable(info), removed: [] };
-  return native.uninstall(resolveOpts(opts));
+  return native.uninstall(withRun(opts));
 }
 
 /**
@@ -109,7 +114,7 @@ export async function doctor(agent, opts = {}) {
   if (!agent) {
     const checks = [];
     for (const m of NATIVE) {
-      const r = await m.doctor(resolveOpts(opts));
+      const r = await m.doctor(withRun(opts));
       checks.push({ id: m.meta.id, status: r.ok ? "ok" : "fail", detail: `${m.meta.label}: ${r.summary}` });
     }
     const machine = await machineChecks(opts);
@@ -118,7 +123,7 @@ export async function doctor(agent, opts = {}) {
     return { ok: !bad.length && !mbad.length, summary: bad.length || mbad.length ? [bad.length ? `${bad.length} host${bad.length === 1 ? "" : "s"} need attention` : "", mbad.length ? `${mbad.length} machine problem${mbad.length === 1 ? "" : "s"}` : ""].filter(Boolean).join("; ") : "ready", checks: [...checks, ...machine] };
   }
   const { native, info } = resolve(agent);
-  if (native) return withMachine(await native.doctor(resolveOpts(opts)), await machineChecks(opts));
+  if (native) return withMachine(await native.doctor(withRun(opts)), await machineChecks(opts));
   return { host: info.id, ok: info.kind !== "deferred", summary: info.summary, checks: [{ id: "note", status: "info", detail: info.summary }] };
 }
 

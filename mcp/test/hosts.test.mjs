@@ -8,6 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { adaptText } from "../src/hosts/adapt.mjs";
+import { MANIFEST_KEYS } from "../src/hosts/antigravity.mjs";
 import * as hosts from "../src/hosts/index.mjs";
 import { packMcpb, packPlugin, renderTemplates } from "../build-hosts.mjs";
 import { readZip, zipDir } from "../src/hosts/zip.mjs";
@@ -235,7 +236,7 @@ test("chatgpt: builds a self-contained plugin folder and a local marketplace ent
 });
 
 test("dry run changes nothing; unbuilt checkout is refused with the fix", { skip: !built }, async () => {
-  for (const id of ["codex", "cursor", "opencode", "claude-desktop", "chatgpt"]) {
+  for (const id of ["codex", "cursor", "opencode", "claude-desktop", "chatgpt", "antigravity", "gemini"]) {
     const home = tmp(`dry-${id}`);
     const r = await hosts.install(id, opts(home, { dryRun: true }));
     assert.equal(r.dryRun, true);
@@ -248,7 +249,7 @@ test("dry run changes nothing; unbuilt checkout is refused with the fix", { skip
 
 test("hosts list, aliases, deferred and indirect hosts", async () => {
   const list = hosts.listHosts();
-  for (const id of ["claude-code", "codex", "cursor", "opencode", "t3code", "claude-desktop", "chatgpt", "claude-web", "chatgpt-web"]) assert.ok(list.some((h) => h.id === id), id);
+  for (const id of ["claude-code", "codex", "cursor", "opencode", "t3code", "claude-desktop", "chatgpt", "antigravity", "gemini", "claude-web", "chatgpt-web"]) assert.ok(list.some((h) => h.id === id), id);
   for (const h of list) assert.ok(h.label && h.summary && h.capabilities, h.id);
   for (const h of list.filter((x) => x.installable)) for (const k of ["mcpTools", "skills", "writeHook", "stopHook", "criticSubagent"]) assert.ok(["supported", "partial", "unsupported", "unknown"].includes(h.capabilities[k]), `${h.id}.${k}`);
   assert.equal((await hosts.install("t3", { home: tmp("t3") })).ok, true);
@@ -374,8 +375,8 @@ test("opencode adapter: write gate, note after write, no stop gate", () => {
 });
 
 test("adapters never break the host: garbage input exits 0 with no output", () => {
-  for (const [h, ev] of [["codex", "PreToolUse"], ["cursor", "preToolUse"], ["opencode", "pre-write"]]) {
-    const r = spawnSync(process.execPath, [path.join(root, "hooks", "hosts", `${h}.mjs`), ev], { input: "not json at all", encoding: "utf8", timeout: 20000 });
+  for (const [h, ev] of [["codex", "PreToolUse"], ["cursor", "preToolUse"], ["opencode", "pre-write"], ["antigravity", "pre-write"], ["gemini", "pre-write"]]) {
+    const r = spawnSync(process.execPath, [path.join(root, "hooks", "hosts", `${h}.mjs`), ev], { input: "not json at all", encoding: "utf8", timeout: 20000, env: { ...process.env, HOME: tmp("garbage"), USERPROFILE: tmp("garbage") } });
     assert.equal(r.status, 0);
     assert.equal(r.stdout.trim(), "");
   }
@@ -394,7 +395,7 @@ test("adapted skills and rules contain no Claude Code only wording", () => {
   };
   walk(path.join(root, "skills"));
   walk(path.join(root, "content", "rules"));
-  for (const host of ["codex", "cursor", "opencode", "claude-desktop", "chatgpt"]) {
+  for (const host of ["codex", "cursor", "opencode", "claude-desktop", "chatgpt", "antigravity", "gemini"]) {
     for (const f of files) {
       const t = adaptText(read(f), host);
       assert.ok(!/ToolSearch|mcp__plugin_drip_drip__|AskUserQuestion/.test(t), `${host}: ${path.relative(root, f)}`);
@@ -410,7 +411,7 @@ test("hosts/ is generated and up to date; every file parses", () => {
     assert.ok(fs.existsSync(f), `hosts/${rel} missing: run npm run build:hosts`);
     assert.equal(read(f).replace(/\r\n/g, "\n"), content, `hosts/${rel} is stale: run npm run build:hosts`);
     if (rel.endsWith(".json")) JSON.parse(content);
-    if (rel.endsWith(".toml") && !rel.includes("agents/")) miniToml(content);
+    if (rel.endsWith(".toml") && !rel.includes("agents/") && !rel.includes("commands/")) miniToml(content);
   }
   assert.ok(!Object.values(files).some((c) => c.includes(os.homedir()) || /C:\\Dev|C:\/Dev/.test(c)), "no machine-specific paths");
 });
@@ -471,4 +472,240 @@ test("zip writer round trip, deterministic", () => {
   const z = readZip(f1);
   assert.equal(z["a/x.txt"].toString(), "hello ".repeat(1000));
   assert.deepEqual([...z["b.bin"]], [0, 1, 2, 3, 255]);
+});
+
+// ---- Antigravity plugin and Gemini CLI extension ----
+
+const fakeBin = (name) => {
+  const dir = tmp("bin");
+  fs.writeFileSync(path.join(dir, name), "#!/bin/sh\n");
+  return dir;
+};
+
+function assertAntigravityTemplate(get, dir) {
+  const plugin = JSON.parse(get("plugin.json"));
+  // The Antigravity manifest schema has additionalProperties: false.
+  for (const k of Object.keys(plugin)) assert.ok(MANIFEST_KEYS.includes(k), `plugin.json key ${k} is not in the schema`);
+  assert.equal(plugin.name, "drip");
+  assert.ok(plugin.displayName && plugin.description && plugin.version && plugin.license && plugin.repository);
+  assert.ok(Array.isArray(plugin.suggestedPrompts) && plugin.suggestedPrompts.length > 0 && plugin.suggestedPrompts.length <= 3);
+  const mcp = JSON.parse(get("mcp_config.json"));
+  assert.deepEqual(Object.keys(mcp), ["mcpServers"]);
+  assert.equal(mcp.mcpServers.drip.command, "node");
+  assert.equal(mcp.mcpServers.drip.env.DRIP_HOST, "antigravity");
+  const hooks = JSON.parse(get("hooks.json"));
+  assert.deepEqual(Object.keys(hooks), ["drip"], "hooks.json is { <hookName>: { <Event>: [...] } }");
+  for (const ev of ["SessionStart", "PreToolUse", "PostToolUse", "Stop"]) assert.ok(Array.isArray(hooks.drip[ev]), ev);
+  assert.ok(hooks.drip.PreToolUse.every((g) => g.matcher && g.hooks.every((h) => /antigravity\.mjs" pre-write$/.test(h.command) && h.timeout > 0)));
+  for (const ev of ["SessionStart", "Stop"]) assert.ok(hooks.drip[ev].every((g) => g.matcher === undefined), `${ev} takes no matcher`);
+  const critic = get("agents/critic.md");
+  assert.match(critic, /^---\nname: drip-critic\n[\s\S]*tools: \[read_file, list_dir\]\nmodel: inherit\ncommandExecutionPolicy: off\n---/);
+  assert.match(get("agents/builder.md"), /^---\nname: drip-builder\n[\s\S]*model: flash\n[\s\S]*---/);
+  const rule = get("rules/AGENTS.md");
+  assert.match(rule, /^---\ntrigger: always_on\n---/);
+  assert.ok(Buffer.byteLength(rule) < 2048, "the rule stays under 2 KB");
+  assert.match(get("skills/drip-ui/SKILL.md"), /^---\nname: drip-ui\ndescription: /);
+  assert.ok(!/ToolSearch|mcp__plugin_drip|AskUserQuestion|\$ARGUMENTS/.test(get("skills/drip-ui/SKILL.md")));
+  assert.ok(!fs.existsSync(path.join(dir, "commands")), "no commands/ folder (Antigravity does not load it)");
+  return { hooks, mcp };
+}
+
+test("antigravity: the generated template matches the manifest schema and Antigravity's hook, agent and rule shapes", () => {
+  const dir = path.join(root, "hosts", "antigravity");
+  assertAntigravityTemplate((rel) => read(path.join(dir, rel)), dir);
+});
+
+test("antigravity: install builds a self-contained plugin in ~/.gemini/config/plugins/drip; uninstall removes it; a foreign folder is never touched", { skip: !built }, async () => {
+  const home = tmp("agy");
+  const r = await hosts.install("antigravity", opts(home));
+  assert.equal(r.ok, true);
+  assert.equal(r.viaAgy, false);
+  const dest = path.join(home, ".gemini", "config", "plugins", "drip");
+  assert.equal(r.plugin, dest);
+  const { hooks, mcp } = assertAntigravityTemplate((rel) => read(path.join(dest, rel)), dest);
+  assert.ok(fs.existsSync(mcp.mcpServers.drip.args[0]) && mcp.mcpServers.drip.args[0].startsWith(dest.split(path.sep).join("/")), "absolute server path inside the plugin");
+  const hookFile = /"([^"]+)"/.exec(hooks.drip.PreToolUse[0].hooks[0].command)[1];
+  assert.ok(fs.existsSync(hookFile), "hook adapter exists");
+  assert.ok(fs.existsSync(path.join(dest, "skills", "drip", "SKILL.md")) && !/ToolSearch/.test(read(path.join(dest, "skills", "drip", "SKILL.md"))));
+  assert.ok(fs.existsSync(path.join(dest, "skills", "drip-logo", "SKILL.md")));
+  assert.ok(!fs.readdirSync(path.join(dest, "agents")).some((f) => !/^(critic|builder)\.md$/.test(f)), "only Antigravity-format agents");
+  assert.ok(fs.existsSync(path.join(home, ".drip", "hosts", "antigravity.json")));
+  assert.match(r.warnings.join("\n"), /agy was not found/);
+  const doc = await hosts.doctor("antigravity", opts(home, { machine: false }));
+  assert.equal(doc.ok, true, JSON.stringify(doc.checks.filter((c) => c.status === "fail")));
+  const u = await hosts.uninstall("antigravity", opts(home));
+  assert.ok(u.removed.length >= 1);
+  assert.ok(!fs.existsSync(dest));
+
+  const home2 = tmp("agy-foreign");
+  const mine = path.join(home2, ".gemini", "config", "plugins", "drip");
+  fs.mkdirSync(mine, { recursive: true });
+  fs.writeFileSync(path.join(mine, "plugin.json"), "{}");
+  const r2 = await hosts.install("antigravity", opts(home2));
+  assert.match(r2.warnings.join("\n"), /not Drip's/);
+  assert.equal(read(path.join(mine, "plugin.json")), "{}");
+  await hosts.uninstall("antigravity", opts(home2));
+  assert.equal(read(path.join(mine, "plugin.json")), "{}");
+});
+
+test("antigravity: with agy on PATH install validates and runs `agy plugin install <dir>`", { skip: !built }, async () => {
+  const home = tmp("agy-path");
+  const calls = [];
+  const run = (file, args) => {
+    calls.push([path.basename(file), ...args]);
+    return { code: 0, stdout: "", stderr: "" };
+  };
+  const r = await hosts.install("antigravity", opts(home, { env: { PATH: fakeBin("agy") }, run }));
+  const staged = path.join(home, ".drip", "hosts", "antigravity-plugin");
+  assert.equal(r.viaAgy, true);
+  assert.deepEqual(calls.map((c) => c.slice(1, 3).join(" ")), ["plugin validate", "plugin install"]);
+  assert.equal(calls[0][3], "--strict");
+  assert.equal(calls[1][3], staged);
+  assert.ok(fs.existsSync(path.join(staged, "plugin.json")));
+  assert.ok(!fs.existsSync(path.join(home, ".gemini")), "nothing copied by hand when agy installs");
+  const u = await hosts.uninstall("antigravity", opts(home));
+  assert.match(u.note, /agy plugin uninstall drip/);
+  assert.ok(!fs.existsSync(staged));
+});
+
+test("gemini: the generated extension matches the Gemini CLI shapes; the repo-root manifest points at the committed context file", () => {
+  const dir = path.join(root, "hosts", "gemini");
+  const ext = rj(path.join(dir, "gemini-extension.json"));
+  assert.equal(ext.name, "drip");
+  assert.equal(ext.contextFileName, "GEMINI.md");
+  assert.deepEqual(ext.mcpServers.drip.args, ["${extensionPath}${/}mcp${/}dist${/}drip-mcp.mjs"]);
+  assert.equal(ext.mcpServers.drip.env.DRIP_HOST, "gemini");
+  assert.ok(fs.existsSync(path.join(dir, "GEMINI.md")));
+  const rootExt = rj(path.join(root, "gemini-extension.json"));
+  assert.equal(rootExt.version, ext.version);
+  assert.ok(fs.existsSync(path.join(root, rootExt.contextFileName)), "root manifest's context file exists");
+  const hooks = rj(path.join(dir, "hooks", "hooks.json"));
+  for (const ev of ["SessionStart", "BeforeTool", "AfterTool", "AfterAgent"]) assert.ok(Array.isArray(hooks.hooks[ev]), ev);
+  assert.equal(hooks.hooks.BeforeTool[0].matcher, "write_file|replace");
+  const h = hooks.hooks.BeforeTool[0].hooks[0];
+  assert.equal(h.type, "command");
+  assert.match(h.command, /\$\{extensionPath\}\/hooks\/hosts\/gemini\.mjs" pre-write$/);
+  assert.equal(h.timeout, 10000, "Gemini timeouts are milliseconds");
+  const cmds = fs.readdirSync(path.join(dir, "commands", "drip")).filter((f) => f.endsWith(".toml"));
+  for (const c of ["ui", "logo", "motion"]) assert.ok(cmds.includes(`${c}.toml`), c);
+  for (const f of cmds) {
+    const t = read(path.join(dir, "commands", "drip", f));
+    assert.match(t, /^description = ".+"\nprompt = """\n[\s\S]*\n"""\n$/, f);
+    assert.match(t, /\{\{args\}\}/, `${f} takes {{args}}`);
+    assert.ok(!/\$ARGUMENTS|ToolSearch|mcp__plugin_drip/.test(t), f);
+  }
+  assert.match(read(path.join(dir, "agents", "critic.md")), /^---\nname: drip-critic\n[\s\S]*kind: local\ntools:\n {2}- read_file/);
+  assert.ok(fs.existsSync(path.join(dir, "skills", "drip-ui", "SKILL.md")));
+});
+
+test("gemini: install builds the extension folder and links it when gemini is on PATH; uninstall removes it", { skip: !built }, async () => {
+  const home = tmp("gem");
+  const r = await hosts.install("gemini", opts(home));
+  const dest = path.join(home, ".drip", "hosts", "gemini-extension");
+  assert.equal(r.linked, false);
+  assert.match(r.warnings.join("\n"), /gemini was not found[\s\S]*superseded by the Antigravity CLI/);
+  for (const rel of ["gemini-extension.json", "GEMINI.md", "hooks/hooks.json", "hooks/hosts/gemini.mjs", "mcp/dist/drip-mcp.mjs", "commands/drip/ui.toml", "skills/drip/SKILL.md", "agents/critic.md"]) assert.ok(fs.existsSync(path.join(dest, rel)), rel);
+  assert.ok(!fs.existsSync(path.join(dest, "agents", "builder.md")) && !fs.existsSync(path.join(dest, "agents", "scout.md")), "only the Gemini-format critic agent");
+  assert.ok(!/CLAUDE_PLUGIN_ROOT/.test(read(path.join(dest, "hooks", "hooks.json"))), "hooks/hooks.json is Gemini's, not Claude's");
+  const doc = await hosts.doctor("gemini", opts(home, { machine: false }));
+  assert.equal(doc.ok, true, JSON.stringify(doc.checks.filter((c) => c.status === "fail")));
+  await hosts.uninstall("gemini", opts(home));
+  assert.ok(!fs.existsSync(dest));
+
+  const home2 = tmp("gem-path");
+  const calls = [];
+  const r2 = await hosts.install("gemini", opts(home2, { env: { PATH: fakeBin("gemini") }, run: (file, args) => (calls.push(args), { code: 0, stdout: "", stderr: "" }) }));
+  assert.equal(r2.linked, true);
+  assert.deepEqual(calls, [["extensions", "link", path.join(home2, ".drip", "hosts", "gemini-extension")]]);
+  assert.match((await hosts.uninstall("gemini", opts(home2))).note, /gemini extensions uninstall drip/);
+});
+
+test("build:hosts --check covers hosts/antigravity, hosts/gemini and the root gemini-extension.json", () => {
+  const files = Object.keys(renderTemplates());
+  for (const rel of ["antigravity/plugin.json", "antigravity/mcp_config.json", "antigravity/hooks.json", "antigravity/agents/critic.md", "antigravity/rules/AGENTS.md", "gemini/gemini-extension.json", "gemini/GEMINI.md", "gemini/hooks/hooks.json", "gemini/commands/drip/ui.toml"]) assert.ok(files.includes(rel), rel);
+  const check = () => spawnSync(process.execPath, [path.join(root, "mcp", "build-hosts.mjs"), "--check"], { encoding: "utf8" });
+  assert.equal(check().status, 0, check().stderr);
+  // A stale generated file is reported by name (and the file is put back).
+  for (const [f, name] of [[path.join(root, "hosts", "gemini", "GEMINI.md"), /gemini\/GEMINI\.md/], [path.join(root, "gemini-extension.json"), /gemini-extension\.json/]]) {
+    const keep = fs.readFileSync(f);
+    try {
+      fs.writeFileSync(f, "stale");
+      const bad = check();
+      assert.equal(bad.status, 1);
+      assert.match(bad.stderr, name);
+    } finally {
+      fs.writeFileSync(f, keep);
+    }
+  }
+});
+
+// Antigravity and Gemini adapters, with sample payloads in each host's shape.
+
+function runHome(host, event, payload, project, home = tmp("home")) {
+  const r = spawnSync(process.execPath, [path.join(root, "hooks", "hosts", `${host}.mjs`), event], { input: JSON.stringify(payload), encoding: "utf8", env: { ...adapterEnv(project), HOME: home, USERPROFILE: home }, timeout: 30000 });
+  return { ...r, json: r.stdout.trim() ? JSON.parse(r.stdout) : null, home };
+}
+
+test("antigravity adapter: camelCase payloads in, deny out; other tools and logic files pass; the first payload is logged once", () => {
+  const project = projectWithTask();
+  const home = tmp("agyhome");
+  const hero = { sessionId: "a1", workspace: project, hookEventName: "PreToolUse", toolName: "write_to_file", toolInput: { TargetFile: path.join(project, "src", "Hero.tsx"), CodeContent: "export const H = () => <div className=\"p-4 bg-red-500\" />" } };
+  const deny = runHome("antigravity", "pre-write", hero, project, home);
+  assert.equal(deny.status, 0, deny.stderr);
+  assert.equal(deny.json.decision, "deny");
+  assert.match(deny.json.reason, /^\[Drip\] Not yet/);
+  assert.ok(!/ToolSearch|mcp__plugin_drip/.test(deny.json.reason));
+  // The chunked edit tool, a logic file, a shell command.
+  const chunks = runHome("antigravity", "pre-write", { workspace: project, toolName: "multi_replace_file_content", toolInput: { TargetFile: path.join(project, "src", "Nav.tsx"), ReplacementChunks: [{ ReplacementContent: "<nav className=\"p-4\" />" }] } }, project, home);
+  assert.equal(chunks.json.decision, "deny");
+  assert.equal(runHome("antigravity", "pre-write", { workspace: project, toolName: "write_to_file", toolInput: { TargetFile: path.join(project, "util.js"), CodeContent: "export const a = 1;" } }, project, home).json, null);
+  assert.equal(runHome("antigravity", "pre-write", { workspace: project, toolName: "run_command", toolInput: { CommandLine: "ls" } }, project, home).json, null);
+  const log = rj(path.join(home, ".drip", "hosts", "antigravity-payload.json"));
+  assert.equal(log["pre-write"].payload.toolName, "write_to_file", "the first payload is kept");
+  assert.equal(log["pre-write"].payload.toolInput.TargetFile, hero.toolInput.TargetFile);
+});
+
+test("antigravity adapter: post-write records UI, stop continues until a fit check, session start adds context, drip_start binds the session", () => {
+  const project = projectWithTask({ brief: { at: new Date().toISOString() } });
+  const home = tmp("agyhome2");
+  const post = runHome("antigravity", "post-write", { sessionId: "a2", workspace: project, toolName: "write_to_file", toolInput: { TargetFile: path.join(project, "src", "Card.tsx"), CodeContent: "<div className=\"p-4\">x</div>" } }, project, home);
+  assert.equal(post.status, 0, post.stderr);
+  assert.ok(loadState(project).task.uiWrites.some((w) => w.file.endsWith("Card.tsx")));
+  const stop = runHome("antigravity", "stop", { sessionId: "a2", workspace: project }, project, home);
+  assert.equal(stop.json.decision, "continue");
+  assert.match(stop.json.reason, /\[Drip\] You changed UI/);
+  assert.equal(runHome("antigravity", "stop", {}, tmp("agy-empty"), home).json, null, "no task, no stop gate");
+  const start = runHome("antigravity", "session-start", { sessionId: "a3", workspace: project }, project, home);
+  assert.match(start.json.additionalContext, /design task from an earlier session/);
+  const id = loadState(project).task.id;
+  runHome("antigravity", "post-write", { sessionId: "a3", workspace: project, toolName: "drip_drip_start", toolResponse: `Started. task id ${id} ready` }, project, home);
+  assert.equal(rj(path.join(project, ".drip", "state.json")).sessions.a3, id);
+});
+
+test("gemini adapter: BeforeTool deny is exit 2 with the reason on stderr; AfterTool records; AfterAgent denies until a fit check", () => {
+  const project = projectWithTask();
+  const base = { session_id: "g1", cwd: project };
+  const deny = runHome("gemini", "pre-write", { ...base, hook_event_name: "BeforeTool", tool_name: "write_file", tool_input: { file_path: path.join(project, "src", "Hero.tsx"), content: "export const H = () => <div className=\"p-4 bg-red-500\" />" } }, project);
+  assert.equal(deny.status, 2);
+  assert.match(deny.stderr, /^\[Drip\] Not yet/);
+  assert.equal(deny.stdout, "");
+  const replace = runHome("gemini", "pre-write", { ...base, tool_name: "replace", tool_input: { file_path: path.join(project, "src", "Nav.tsx"), old_string: "a", new_string: "<nav className=\"p-4\" />" } }, project);
+  assert.equal(replace.status, 2);
+  for (const ok of [{ tool_name: "write_file", tool_input: { file_path: path.join(project, "util.js"), content: "1" } }, { tool_name: "run_shell_command", tool_input: { command: "ls" } }, { tool_name: "read_file", tool_input: { file_path: "x.tsx" } }]) {
+    const r = runHome("gemini", "pre-write", { ...base, ...ok }, project);
+    assert.equal(r.status, 0);
+    assert.equal(r.stderr, "");
+  }
+  const project2 = projectWithTask({ brief: { at: new Date().toISOString() } });
+  runHome("gemini", "post-write", { session_id: "g2", cwd: project2, tool_name: "write_file", tool_input: { file_path: path.join(project2, "src", "Card.tsx"), content: "<div className=\"p-4\">x</div>" }, tool_response: { llmContent: "ok" } }, project2);
+  assert.ok(loadState(project2).task.uiWrites.some((w) => w.file.endsWith("Card.tsx")));
+  const stop = runHome("gemini", "stop", { session_id: "g2", cwd: project2, hook_event_name: "AfterAgent", stop_hook_active: false }, project2);
+  assert.equal(stop.status, 0);
+  assert.equal(stop.json.decision, "deny");
+  assert.match(stop.json.reason, /\[Drip\] You changed UI/);
+  const start = runHome("gemini", "session-start", { session_id: "g3", cwd: project2 }, project2);
+  assert.match(start.json.hookSpecificOutput.additionalContext, /design task from an earlier session/);
+  const id = loadState(project2).task.id;
+  runHome("gemini", "post-write", { session_id: "g3", cwd: project2, tool_name: "mcp_drip_drip_start", tool_response: { llmContent: `task id ${id}` } }, project2);
+  assert.equal(rj(path.join(project2, ".drip", "state.json")).sessions.g3, id);
 });

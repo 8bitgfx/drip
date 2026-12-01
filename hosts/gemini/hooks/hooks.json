@@ -1,0 +1,60 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/hosts/gemini.mjs\" session-start",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/hosts/gemini.mjs\" pre-write",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/hosts/gemini.mjs\" post-write",
+            "timeout": 10000
+          }
+        ]
+      },
+      {
+        "matcher": "drip_start",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/hosts/gemini.mjs\" post-write",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/hosts/gemini.mjs\" stop",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}
