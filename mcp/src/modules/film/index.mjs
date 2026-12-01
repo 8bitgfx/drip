@@ -46,7 +46,9 @@ const FRAME_PROBE = `(() => {
   const portal = document.querySelector('nextjs-portal');
   const pr = portal && portal.shadowRoot;
   const nextErr = !!(pr && pr.querySelector('[data-nextjs-dialog], [data-nextjs-dialog-overlay], [data-nextjs-error-overlay], .nextjs-container-errors-header, .nextjs-container-build-error'));
-  const error = !!document.querySelector('vite-error-overlay') || nextErr || /^(Unhandled Runtime Error|Failed to compile|Build Error|Internal Server Error|\\[plugin:vite)/.test(text.slice(0, 200));
+  // The browser's own network-error page (the dev server went down between the fetch check and the shot).
+  const netErr = location.protocol === 'chrome-error:' || /(can.t reach this page|This site can.t be reached|ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_NAME_NOT_RESOLVED|ERR_EMPTY_RESPONSE)/.test(text.slice(0, 800));
+  const error = netErr || !!document.querySelector('vite-error-overlay') || nextErr || /^(Unhandled Runtime Error|Failed to compile|Build Error|Internal Server Error|\\[plugin:vite)/.test(text.slice(0, 200));
   const root = document.querySelector('#root, #__next, #app');
   const media = document.querySelectorAll('img, svg, canvas, video, picture').length;
   const loading = document.readyState !== 'complete' || !!(root && root.children.length === 0) || (text.length < 40 && /loading/i.test(text));
