@@ -86,3 +86,15 @@ Ink L 24 against ground L 97.5 is 73 points apart, so it reads in greyscale; the
 | Neighbouring hues with no value gap | 20+ points of L between roles |
 
 Check by looking: `craft/too-many-hues` fires over 3 hue families above 2% each.
+
+## Harmony in one table
+
+| Harmony | Hue maths (from base H) | Use | Risk |
+|---|---|---|---|
+| Monochrome | one hue, L and C vary | calm, serious, tools | flat without a value range |
+| Analogous | H, H+30, H-30 | warm, natural, brand-led | neighbours too close in value |
+| Complementary | H, H+180 | punchy; a tiny accent on a big ground | vibrates at equal areas |
+| Split-complementary | H, H+150, H+210 | an accent easier to live with than a straight pair | needs a value gap |
+| Triadic | H, H+120, H+240 | playful, editorial, kids | garish; one must lead |
+
+Worked palettes in OKLCH: `drip_guide color/harmonies`.

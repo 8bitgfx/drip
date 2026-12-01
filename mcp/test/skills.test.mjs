@@ -96,14 +96,12 @@ test("every SKILL.md stays at 70 lines or fewer", () => {
   assert.deepEqual(long, []);
 });
 
-// NEEDS (WS3 owner): drip-color/guide.md is 17 KB; trim it into its references, then drop it from this list.
-const OVER_BUDGET_GUIDES = new Set(["drip-color"]);
 
 test("every guide.md is 12 KB or smaller, genres 10 KB", () => {
   const big = [];
   for (const s of skills) {
     const n = fs.statSync(path.join(skillsDir, s, "guide.md")).size;
-    if (n > 12_000 && !OVER_BUDGET_GUIDES.has(s)) big.push(`${s}/guide.md: ${n}`);
+    if (n > 12_000) big.push(`${s}/guide.md: ${n}`);
   }
   const genres = fs.statSync(path.join(skillsDir, "drip-direction", "reference", "genres.md")).size;
   if (genres > 10_000) big.push(`direction/genres: ${genres}`);

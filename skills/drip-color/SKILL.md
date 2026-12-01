@@ -30,4 +30,5 @@ Applies to any palette, theme or colour fix. Call `drip_guide color` for the ful
 | Building or fixing the dark theme | `drip_guide color/dark-mode` |
 | Gradients, mesh, grain, glows, backgrounds | `drip_guide color/gradients` |
 | A starting palette by mood or product type | `drip_guide color/palettes-by-mood` |
+| State, hover, focus and link colours, data colours, or a colour tell to fix | `drip_guide color/signals` |
 | The craft checks, spacing, optics | `drip_guide craft` |
