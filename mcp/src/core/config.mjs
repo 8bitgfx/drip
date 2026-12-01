@@ -101,6 +101,7 @@ export const DEFAULTS = {
   },
 
   craft: { ...CRAFT_DEFAULTS },
+  taskTtlMs: 6 * 3600e3,
 
   fitcheck: {
     sizes: [

@@ -281,7 +281,7 @@ function projectWithTask(extra = {}) {
   const file = path.join(project, ".drip", "state.json");
   const raw = rj(file);
   delete raw.tasks[task.id].ownerSession; // a host's server has no session id: the first hook to bind names the owner
-  for (const sid of ["s1", "s", "c1", "o1", "drip-test-session"]) raw.sessions[sid] = task.id;
+  for (const sid of ["s1", "s", "c1", "o1", "a1", "a2", "g1", "g2", "drip-test-session"]) raw.sessions[sid] = task.id;
   fs.writeFileSync(file, JSON.stringify(raw));
   return project;
 }
@@ -679,7 +679,7 @@ test("antigravity adapter: post-write records UI, stop continues until a fit che
   assert.match(stop.json.reason, /\[Drip\] You changed UI/);
   assert.equal(runHome("antigravity", "stop", {}, tmp("agy-empty"), home).json, null, "no task, no stop gate");
   const start = runHome("antigravity", "session-start", { sessionId: "a3", workspace: project }, project, home);
-  assert.match(start.json.additionalContext, /design task from an earlier session/);
+  assert.match(start.json.additionalContext, /they are theirs/);
   const id = loadState(project).task.id;
   runHome("antigravity", "post-write", { sessionId: "a3", workspace: project, toolName: "drip_drip_start", toolResponse: `Started. task id ${id} ready` }, project, home);
   assert.equal(rj(path.join(project, ".drip", "state.json")).sessions.a3, id);
@@ -707,7 +707,7 @@ test("gemini adapter: BeforeTool deny is exit 2 with the reason on stderr; After
   assert.equal(stop.json.decision, "deny");
   assert.match(stop.json.reason, /\[Drip\] You changed UI/);
   const start = runHome("gemini", "session-start", { session_id: "g3", cwd: project2 }, project2);
-  assert.match(start.json.hookSpecificOutput.additionalContext, /design task from an earlier session/);
+  assert.match(start.json.hookSpecificOutput.additionalContext, /they are theirs/);
   const id = loadState(project2).task.id;
   runHome("gemini", "post-write", { session_id: "g3", cwd: project2, tool_name: "mcp_drip_drip_start", tool_response: { llmContent: `task id ${id}` } }, project2);
   assert.equal(rj(path.join(project2, ".drip", "state.json")).sessions.g3, id);
