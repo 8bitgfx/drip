@@ -30,6 +30,7 @@ here with its notice; where it does not, Drip only paraphrases ideas (no copied 
 | [grilling](https://github.com/mattpocock/skills) | Matt Pocock | MIT | Intake: recommended answers, never ask what you can look up |
 | [designer-skills](https://github.com/julianoczkowski/designer-skills) | Julian Oczkowski | Apache-2.0 | Design brief intake |
 | [dashboard-design-skill](https://github.com/abdiraimov-otabek/dashboard-design-skill) | abdiraimov-otabek | MIT | The niche-pack skeleton for `/drip:adapt` |
+| [draw-icons](https://github.com/ronykax/skills) | ronykax | Apache-2.0 | The method for drawing a custom icon set in code (list, style, size, draw, look, show, integrate, ICONS.md) and the ten icon styles with their weight fractions, adapted in Drip's words (`skills/drip-icons/reference/draw-icons.md`, `icon-styles.md`; licence copy in `skills/drip-icons/reference/LICENSE-draw-icons`) |
 | brand-design (ziguishian), taste (senlindesign), taste (jaytel0), critique-design (guoyuhan1220) | — | not stated | Ideas only: locked choices, no simulated consent, unearned-praise checks |
 
 Full research notes: [docs/research/public-skills-2026-11.md](docs/research/public-skills-2026-11.md).

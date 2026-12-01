@@ -2,6 +2,8 @@
 
 Good icons are nearly invisible. They come from one family, sit at the same optical weight as the text beside them, line up on the text's first line, and appear only where they help someone recognise or operate something faster than words alone. A screen with good icons has fewer of them than you expect; each one is a control or a signpost, none is decoration. Remove any icon and you should lose a cue, not a sticker.
 
+**Library or drawn?** This guide is for library icons, the default for product chrome. When the user asks for custom icons, when the Book says so, or when no library fits the look, draw the set in code instead: `drip_guide icons/draw-icons` and `drip_guide icons/icon-styles`. The two never mix in one product; a drawn set replaces the library set.
+
 ## The procedure
 
 1. **Check what exists.** Search the project for an icon import (`lucide-react`, `@phosphor-icons/react`, `@tabler/icons-react`, `@heroicons/react`, `@radix-ui/react-icons`, inline SVG sprites). If one family is in use, that is the family. Do not add a second.
@@ -151,9 +153,11 @@ Flip: back/forward arrows, chevrons in navigation, send, undo/redo, text-align a
 ## Reference files
 
 - `drip_guide icons/families`: the families compared, how to choose, and a name map for 40 common actions.
+- `drip_guide icons/draw-icons`: drawing a custom set in code (list, style, size, draw, look, show, integrate, keep `ICONS.md`). Use it when the user asks for custom icons or the Book says so.
+- `drip_guide icons/icon-styles`: the ten styles with their numbers.
 
 Related guides: `drip_guide a11y` (names, focus, targets), `drip_guide interaction` (button states), `drip_guide copy` (labels that go with icons).
 
 ## Sources
 
-Ideas adapted and rewritten from: Make Interfaces Feel Better (MIT) icons reference (stroke matched to text weight, `currentColor` states, outline default and fill for active, render-size testing, RTL flips); unslop-ui (MIT) rules on decorative icons and arrows on links; Hallmark (MIT) gates on emoji icons, icon libraries and icon tiles; Taste Skill (MIT) icons reference (real brand marks, never drawn look-alikes); UI UX Pro Max (MIT) icon data (decorative, meaningful and interactive roles); Impeccable (Apache-2.0) craft floor (no glyphs standing in for an icon system).
+Ideas adapted and rewritten from: Make Interfaces Feel Better (MIT) icons reference (stroke matched to text weight, `currentColor` states, outline default and fill for active, render-size testing, RTL flips); unslop-ui (MIT) rules on decorative icons and arrows on links; Hallmark (MIT) gates on emoji icons, icon libraries and icon tiles; Taste Skill (MIT) icons reference (real brand marks, never drawn look-alikes); UI UX Pro Max (MIT) icon data (decorative, meaningful and interactive roles); Impeccable (Apache-2.0) craft floor (no glyphs standing in for an icon system); ronykax/skills draw-icons (Apache-2.0) for the drawn-set method and styles (see `reference/LICENSE-draw-icons` and CREDITS.md).
