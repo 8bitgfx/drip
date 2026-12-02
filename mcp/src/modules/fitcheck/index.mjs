@@ -11,7 +11,7 @@ import { loadBoard } from "../board/store.mjs";
 import fs from "node:fs";
 import { capture, captureStates, formatAudit, judgeAudit, STEP } from "../../core/cdp.mjs";
 import { craftIssues, splitLine } from "../../core/craftaudit.mjs";
-import { runUiLint } from "../../core/uilint.mjs";
+import { autoInstallUiTools, runUiLint } from "../../core/uilint.mjs";
 import { adoptedOwed } from "../../core/adopt.mjs";
 import { designDoc } from "../../core/skills.mjs";
 import { designDrift } from "./drift.mjs";
@@ -371,6 +371,7 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
       if (verdict === "pass" && !acceptedByUser) {
         const files = [...new Set((t0?.uiWrites || []).map((w) => path.relative(projectDir(), path.resolve(projectDir(), w.file))))].filter((f) => f && !f.startsWith(".."));
         if (files.length) {
+          autoInstallUiTools(ctx.config()); // the next check has them, if this one doesn't yet
           const lint = await runUiLint({ root: projectDir(), files, config: ctx.config() }).catch(() => null);
           const bad = (lint?.findings || []).filter((f) => f.severity === "error" && !exc.some((e) => e.rule === f.rule));
           if (bad.length)

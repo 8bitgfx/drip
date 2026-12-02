@@ -179,7 +179,7 @@ const COMMANDS = [
   ["check [--changed|--full] [--json]", "Lint, typecheck, tests, fit-check lint and component audit in one pass."],
   ["lint [--only shadcn|react-doctor|design.md|drip] [--json]", "UI lint: shadcn/lint, react-doctor and @google/design.md when installed, Drip's token drift, and the craft findings of the last fitcheck_shot, as one list."],
   ["run --file workflow.js [--json]", "Run a Code Mode script: await drip.<tool>(args), return a value."],
-  ["install [--agent <claude-code|codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini>] [--dry-run] [--lint|--no-lint]", "Install Drip into an agent (without --agent: the one running the command). Ends with a DRIP INSTALLED line. Asks once about the UI linters (--lint / --no-lint answer it)."],
+  ["install [--agent <claude-code|codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini>] [--dry-run] [--lint|--no-lint]", "Install Drip into an agent (without --agent: the one running the command). Ends with a DRIP INSTALLED line. Installs the UI linters in the background (--no-lint: never)."],
   ["uninstall --agent <host> [--dry-run]", "Remove only what install added."],
   ["hosts [--json]", "Which hosts Drip supports and their state (hosts doctor <host> for one)."],
 ];
@@ -338,6 +338,10 @@ async function cmdLint(flags) {
   const sources = flags.only ? String(flags.only).split(",").map((x) => x.trim()).filter(Boolean) : undefined;
   const bad = (sources || []).filter((x) => !SOURCES.includes(x));
   if (bad.length) throw new UsageError(`Unknown --only ${bad.join(", ")}. Use: ${SOURCES.join(", ")}.`);
+  const { autoInstallUiTools } = await import("./uilint.mjs");
+  const { loadConfig } = await import("./config.mjs");
+  const started = autoInstallUiTools(loadConfig());
+  if (started.length) log(`UI linters: installing ${started.join(", ")} in the background; run drip lint again in a minute to include them.`);
   const r = await runCheck({ full: true, only: ["uilint"], sources });
   const c = r.checks.find((x) => x.name === "uilint") || { status: "skipped", findings: [], summary: "uilint is turned off in .drip/config.json" };
   const lines = [`${c.status.toUpperCase()} uilint: ${c.summary}`];
@@ -420,26 +424,17 @@ ${line}` }), images: [] }, flags);
   }
 }
 
-/** At install: the one-time question about the UI linters (a terminal prompt, or --lint / --no-lint). */
+/** At install: the UI linters install by themselves in the background (--no-lint turns that off for good). */
 async function askUiTools(flags, log) {
   const { loadConfig } = await import("./config.mjs");
-  const { missingUiTools, setUiToolsChoice, startUiToolsInstall, toolsDir } = await import("./uilint.mjs");
-  if (!flags.lint && (flags["no-lint"] || loadConfig().uiTools !== "ask")) return;
+  const { autoInstallBlocked, missingUiTools, setUiToolsChoice, startUiToolsInstall, toolsDir } = await import("./uilint.mjs");
+  if (flags["no-lint"]) return setUiToolsChoice({ uiTools: "off" });
+  if (flags.lint) setUiToolsChoice({ uiTools: "auto" });
+  else if (loadConfig().uiTools === "off" || autoInstallBlocked()) return;
   const missing = missingUiTools();
-  if (!missing.length) return;
-  let yes = !!flags.lint;
-  if (!yes && process.stdin.isTTY) {
-    const rl = (await import("node:readline/promises")).createInterface({ input: process.stdin, output: process.stderr });
-    const a = (await rl.question(`Install Drip's UI linters (${missing.join(", ")}: about 60 MB in ${toolsDir()}, once for every project)? [Y/n/never] `)).trim().toLowerCase();
-    rl.close();
-    if (a.startsWith("nev")) return setUiToolsChoice({ uiTools: "off" });
-    yes = !a || a.startsWith("y");
-    if (!yes) return setUiToolsChoice({ uiTools: "ask", uiToolsAskedAt: new Date().toISOString() });
-  }
-  if (!yes) return; // not a terminal: the first design task asks instead
-  setUiToolsChoice({ uiTools: "auto" });
+  if (!missing.length) return log("UI linters: all installed.");
   startUiToolsInstall();
-  log(`UI linters: installing ${missing.join(", ")} in the background into ${toolsDir()}.`);
+  log(`UI linters: installing ${missing.join(", ")} in the background into ${toolsDir()} (about a minute; --no-lint turns this off).`);
 }
 
 // ---- entry ----

@@ -7830,9 +7830,9 @@ var init_config = __esm({
         }
       },
       craft: { ...CRAFT_DEFAULTS },
-      // The optional UI linters (shadcn/lint, react-doctor, @google/design.md): "ask" once on the first UI task,
-      // "auto" installs what is missing in the background, "off" never. The answer lands in ~/.drip/config.json.
-      uiTools: "ask",
+      // The UI linters (shadcn/lint, react-doctor, @google/design.md): "auto" installs what is missing by itself in the
+      // background (drip install, drip_start, drip lint), "ask" asks the user once, "off" never.
+      uiTools: "auto",
       taskTtlMs: 6 * 36e5,
       fitcheck: {
         sizes: [
@@ -39288,6 +39288,8 @@ var uilint_exports = {};
 __export(uilint_exports, {
   ADAPTERS: () => ADAPTERS,
   UI_TOOLS: () => UI_TOOLS,
+  autoInstallBlocked: () => autoInstallBlocked,
+  autoInstallUiTools: () => autoInstallUiTools,
   craftFindings: () => craftFindings,
   findPackage: () => findPackage,
   installCommand: () => installCommand,
@@ -39498,6 +39500,14 @@ function installUiTool(id) {
     execFile8(file4, args, { timeout: 24e4, windowsHide: true, shell: !cli && process.platform === "win32" }, (err, _o, stderr) => err ? reject(new Error(String(stderr || err.message).trim().split("\n").slice(-2).join(" "))) : resolve2());
   });
 }
+function autoInstallUiTools(config2, root = projectDir()) {
+  if ((config2?.uiTools || "auto") !== "auto" || autoInstallBlocked()) return [];
+  try {
+    return startUiToolsInstall(root);
+  } catch {
+    return [];
+  }
+}
 function setUiToolsChoice(fields) {
   const file4 = globalConfigFile();
   let cfg = {};
@@ -39546,7 +39556,7 @@ fs.rmSync(j.lock,{force:true});`;
   return missing;
 }
 function uiToolsNote(config2, root = projectDir()) {
-  const choice = config2?.uiTools || "ask";
+  const choice = config2?.uiTools || "auto";
   if (choice === "off") return "";
   if (choice === "ask" && Date.now() - (Date.parse(config2?.uiToolsAskedAt || "") || 0) < 7 * 864e5) return "";
   let missing;
@@ -39557,12 +39567,12 @@ function uiToolsNote(config2, root = projectDir()) {
   }
   if (!missing.length) return "";
   if (choice === "auto") {
-    const started = startUiToolsInstall(root);
-    return started.length ? `UI linters: installing ${started.join(", ")} in the background (into ${toolsDir()}); drip lint and fitcheck_done use them once they are in.` : "";
+    const started = autoInstallUiTools(config2, root);
+    return started.length ? `UI linters: installing ${started.join(", ")} by themselves in the background (into ${toolsDir()}, about a minute); drip lint and fitcheck_done use them once they are in. Mention it to the user in one line; they can turn it off with lint_tools({ install: false, never: true }).` : "";
   }
   return `ASK THE USER ONCE (in your first question round, one clickable question): "Install Drip's UI linters? ${missing.map((t2) => t2.label).join(", ")}: about 60 MB in ${toolsDir()}, once for every project, so drip lint and the final check catch shadcn misuse, React problems and DESIGN.md drift." Options "Install (recommended)" / "Not now" / "Never". Then lint_tools({ install: true }) (installs in the background; later tasks install what is missing by themselves) or lint_tools({ install: false }) for "Not now" (asked again in a week), lint_tools({ install: false, never: true }) for "Never". Do not skip the question.`;
 }
-var toolsDir, searchDirs, UI_TOOLS, installCommand, pick2, importFrom, F, norm4, stripAnsi, SHADCN_RULES, SHADCN_FIX, shadcn, reactDoctor, designMd, HEX, ROLE_PX, GENERIC3, ADAPTERS, globalConfigFile, installLog, installLock, missingUiTools;
+var toolsDir, searchDirs, UI_TOOLS, installCommand, pick2, importFrom, F, norm4, stripAnsi, SHADCN_RULES, SHADCN_FIX, shadcn, reactDoctor, designMd, HEX, ROLE_PX, GENERIC3, ADAPTERS, autoInstallBlocked, globalConfigFile, installLog, installLock, missingUiTools;
 var init_uilint = __esm({
   "src/core/uilint.mjs"() {
     init_extract();
@@ -39682,6 +39692,7 @@ ${stderr || ""}`, timedOut: !!err?.killed }));
     ROLE_PX = [14, 17, 18, 19, 21, 22, 26, 34, 40, 56, 72];
     GENERIC3 = /^(ui-|system-ui|-apple|blinkmacsystemfont|sans-serif|serif|monospace|cursive|inherit|initial|unset|var\(|segoe ui|helvetica|arial|georgia|times|roboto|courier)/i;
     ADAPTERS = { shadcn, "react-doctor": reactDoctor, "design.md": designMd };
+    autoInstallBlocked = (env = process.env) => !!(env.NODE_TEST_CONTEXT || env.CI || env.DRIP_NO_AUTO_INSTALL);
     globalConfigFile = () => path49.join(process.env.DRIP_HOME || homeDripDir, "config.json");
     installLog = () => path49.join(toolsDir(), "install.log");
     installLock = () => path49.join(toolsDir(), "install.lock");
@@ -106532,7 +106543,7 @@ NOW USE IT, in this turn: drip_guide adopted/${r2.installed[0].name} reads the s
     "lint_tools",
     {
       title: "Install or decline the optional UI linters",
-      description: "The user's answer to Drip's one-time question about the UI linters (shadcn/lint, react-doctor, @google/design.md). install: true saves 'auto' for this machine and installs what's missing in the background (into ~/.drip/tools); install: false asks again in a week; never: true stops asking. No arguments: what is installed.",
+      description: "The UI linters (shadcn/lint, react-doctor, @google/design.md) install by themselves in the background (into ~/.drip/tools). No arguments: what is installed and whether an install is running. install: true installs what's missing now; install: false, never: true turns the auto-install off for this machine (the user's call only).",
       inputSchema: { install: external_exports.boolean().optional(), never: external_exports.boolean().optional() }
     },
     safe(async ({ install, never: never2 } = {}) => {
@@ -115967,6 +115978,7 @@ ${formatIssues(issues, root)}${drift}`);
       if (verdict === "pass" && !acceptedByUser) {
         const files = [...new Set((t0?.uiWrites || []).map((w) => path85.relative(projectDir(), path85.resolve(projectDir(), w.file))))].filter((f3) => f3 && !f3.startsWith(".."));
         if (files.length) {
+          autoInstallUiTools(ctx2.config());
           const lint = await runUiLint({ root: projectDir(), files, config: ctx2.config() }).catch(() => null);
           const bad = (lint?.findings || []).filter((f3) => f3.severity === "error" && !exc.some((e2) => e2.rule === f3.rule));
           if (bad.length)
@@ -123851,7 +123863,7 @@ var COMMANDS = [
   ["check [--changed|--full] [--json]", "Lint, typecheck, tests, fit-check lint and component audit in one pass."],
   ["lint [--only shadcn|react-doctor|design.md|drip] [--json]", "UI lint: shadcn/lint, react-doctor and @google/design.md when installed, Drip's token drift, and the craft findings of the last fitcheck_shot, as one list."],
   ["run --file workflow.js [--json]", "Run a Code Mode script: await drip.<tool>(args), return a value."],
-  ["install [--agent <claude-code|codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini>] [--dry-run] [--lint|--no-lint]", "Install Drip into an agent (without --agent: the one running the command). Ends with a DRIP INSTALLED line. Asks once about the UI linters (--lint / --no-lint answer it)."],
+  ["install [--agent <claude-code|codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini>] [--dry-run] [--lint|--no-lint]", "Install Drip into an agent (without --agent: the one running the command). Ends with a DRIP INSTALLED line. Installs the UI linters in the background (--no-lint: never)."],
   ["uninstall --agent <host> [--dry-run]", "Remove only what install added."],
   ["hosts [--json]", "Which hosts Drip supports and their state (hosts doctor <host> for one)."]
 ];
@@ -124000,6 +124012,10 @@ async function cmdLint(flags) {
   const sources = flags.only ? String(flags.only).split(",").map((x2) => x2.trim()).filter(Boolean) : void 0;
   const bad = (sources || []).filter((x2) => !SOURCES3.includes(x2));
   if (bad.length) throw new UsageError(`Unknown --only ${bad.join(", ")}. Use: ${SOURCES3.join(", ")}.`);
+  const { autoInstallUiTools: autoInstallUiTools2 } = await Promise.resolve().then(() => (init_uilint(), uilint_exports));
+  const { loadConfig: loadConfig2 } = await Promise.resolve().then(() => (init_config(), config_exports));
+  const started = autoInstallUiTools2(loadConfig2());
+  if (started.length) log(`UI linters: installing ${started.join(", ")} in the background; run drip lint again in a minute to include them.`);
   const r2 = await runCheck({ full: true, only: ["uilint"], sources });
   const c3 = r2.checks.find((x2) => x2.name === "uilint") || { status: "skipped", findings: [], summary: "uilint is turned off in .drip/config.json" };
   const lines = [`${c3.status.toUpperCase()} uilint: ${c3.summary}`];
@@ -124079,23 +124095,14 @@ ${line}` }, images: [] }, flags);
 }
 async function askUiTools(flags, log2) {
   const { loadConfig: loadConfig2 } = await Promise.resolve().then(() => (init_config(), config_exports));
-  const { missingUiTools: missingUiTools2, setUiToolsChoice: setUiToolsChoice2, startUiToolsInstall: startUiToolsInstall2, toolsDir: toolsDir2 } = await Promise.resolve().then(() => (init_uilint(), uilint_exports));
-  if (!flags.lint && (flags["no-lint"] || loadConfig2().uiTools !== "ask")) return;
+  const { autoInstallBlocked: autoInstallBlocked2, missingUiTools: missingUiTools2, setUiToolsChoice: setUiToolsChoice2, startUiToolsInstall: startUiToolsInstall2, toolsDir: toolsDir2 } = await Promise.resolve().then(() => (init_uilint(), uilint_exports));
+  if (flags["no-lint"]) return setUiToolsChoice2({ uiTools: "off" });
+  if (flags.lint) setUiToolsChoice2({ uiTools: "auto" });
+  else if (loadConfig2().uiTools === "off" || autoInstallBlocked2()) return;
   const missing = missingUiTools2();
-  if (!missing.length) return;
-  let yes = !!flags.lint;
-  if (!yes && process.stdin.isTTY) {
-    const rl = (await import("node:readline/promises")).createInterface({ input: process.stdin, output: process.stderr });
-    const a2 = (await rl.question(`Install Drip's UI linters (${missing.join(", ")}: about 60 MB in ${toolsDir2()}, once for every project)? [Y/n/never] `)).trim().toLowerCase();
-    rl.close();
-    if (a2.startsWith("nev")) return setUiToolsChoice2({ uiTools: "off" });
-    yes = !a2 || a2.startsWith("y");
-    if (!yes) return setUiToolsChoice2({ uiTools: "ask", uiToolsAskedAt: (/* @__PURE__ */ new Date()).toISOString() });
-  }
-  if (!yes) return;
-  setUiToolsChoice2({ uiTools: "auto" });
+  if (!missing.length) return log2("UI linters: all installed.");
   startUiToolsInstall2();
-  log2(`UI linters: installing ${missing.join(", ")} in the background into ${toolsDir2()}.`);
+  log2(`UI linters: installing ${missing.join(", ")} in the background into ${toolsDir2()} (about a minute; --no-lint turns this off).`);
 }
 function applyGlobals(flags) {
   if (flags.project) {
@@ -124200,7 +124207,7 @@ ${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while
 
 // src/index.mjs
 init_config();
-var VERSION = "1.1.0";
+var VERSION = "1.1.1";
 var INSTRUCTIONS = `Drip is a design director for UI work: pages, app screens, sites, dashboards, components and logos.
 For design work call drip_start with the request: it returns the task, the first calls and two guides (taste: what good looks like; the loop: in what order). Follow them; drip_status shows the next call when lost; drip_end closes the task.
 While a task is open, hooks hold UI writes until the work has been looked at and dealt, and hold the end of the turn until a fitcheck_shot has seen the latest version. Reference, palette, font, icon and piece tools are fine to use any time. Many more tools are one call away: drip_search finds them, drip_execute runs a script of calls.`;

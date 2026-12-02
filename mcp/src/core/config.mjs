@@ -102,9 +102,9 @@ export const DEFAULTS = {
 
   craft: { ...CRAFT_DEFAULTS },
 
-  // The optional UI linters (shadcn/lint, react-doctor, @google/design.md): "ask" once on the first UI task,
-  // "auto" installs what is missing in the background, "off" never. The answer lands in ~/.drip/config.json.
-  uiTools: "ask",
+  // The UI linters (shadcn/lint, react-doctor, @google/design.md): "auto" installs what is missing by itself in the
+  // background (drip install, drip_start, drip lint), "ask" asks the user once, "off" never.
+  uiTools: "auto",
   taskTtlMs: 6 * 3600e3,
 
   fitcheck: {

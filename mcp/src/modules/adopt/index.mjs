@@ -79,7 +79,7 @@ export function register(server) {
     "lint_tools",
     {
       title: "Install or decline the optional UI linters",
-      description: "The user's answer to Drip's one-time question about the UI linters (shadcn/lint, react-doctor, @google/design.md). install: true saves 'auto' for this machine and installs what's missing in the background (into ~/.drip/tools); install: false asks again in a week; never: true stops asking. No arguments: what is installed.",
+      description: "The UI linters (shadcn/lint, react-doctor, @google/design.md) install by themselves in the background (into ~/.drip/tools). No arguments: what is installed and whether an install is running. install: true installs what's missing now; install: false, never: true turns the auto-install off for this machine (the user's call only).",
       inputSchema: { install: z.boolean().optional(), never: z.boolean().optional() },
     },
     safe(async ({ install, never } = {}) => {

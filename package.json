@@ -1,6 +1,6 @@
 {
   "name": "drip",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Drip: a design director for coding agents. `npx -y github:8bitgfx/drip install` installs it into the agent running the command.",
   "private": true,
   "license": "MIT",

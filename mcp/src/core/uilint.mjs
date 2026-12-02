@@ -359,9 +359,22 @@ export function installUiTool(id) {
   });
 }
 
-// ---- the one-time choice: ask on the first UI task, then install in the background ----
-// config.uiTools: "ask" (default: drip_start asks the user once), "auto" (install what is missing, in the background,
-// whenever a task starts) or "off". The answer is saved in ~/.drip/config.json, so it is asked once per machine.
+// ---- installing the linters by themselves ----
+// config.uiTools: "auto" (default: drip install, drip_start, drip lint and fitcheck_done install what is missing, in a
+// detached background process, into ~/.drip/tools), "ask" (drip_start asks the user once) or "off" (never; set with
+// lint_tools({ install: false, never: true }), drip install --no-lint, or "uiTools": "off" in ~/.drip/config.json).
+// Never during tests or CI (NODE_TEST_CONTEXT, CI) or with DRIP_NO_AUTO_INSTALL=1.
+export const autoInstallBlocked = (env = process.env) => !!(env.NODE_TEST_CONTEXT || env.CI || env.DRIP_NO_AUTO_INSTALL);
+
+/** "auto" mode: start the background install of whatever is missing. Returns the ids started ([] when nothing to do). */
+export function autoInstallUiTools(config, root = projectDir()) {
+  if ((config?.uiTools || "auto") !== "auto" || autoInstallBlocked()) return [];
+  try {
+    return startUiToolsInstall(root);
+  } catch {
+    return [];
+  }
+}
 const globalConfigFile = () => path.join(process.env.DRIP_HOME || homeDripDir, "config.json");
 const installLog = () => path.join(toolsDir(), "install.log");
 const installLock = () => path.join(toolsDir(), "install.lock");
@@ -428,7 +441,7 @@ fs.rmSync(j.lock,{force:true});`;
 
 /** The drip_start line about the linters: a one-time question, a background install, or "". */
 export function uiToolsNote(config, root = projectDir()) {
-  const choice = config?.uiTools || "ask";
+  const choice = config?.uiTools || "auto";
   if (choice === "off") return "";
   // "Not now" waits a week before asking again.
   if (choice === "ask" && Date.now() - (Date.parse(config?.uiToolsAskedAt || "") || 0) < 7 * 86400e3) return "";
@@ -440,8 +453,8 @@ export function uiToolsNote(config, root = projectDir()) {
   }
   if (!missing.length) return "";
   if (choice === "auto") {
-    const started = startUiToolsInstall(root);
-    return started.length ? `UI linters: installing ${started.join(", ")} in the background (into ${toolsDir()}); drip lint and fitcheck_done use them once they are in.` : "";
+    const started = autoInstallUiTools(config, root);
+    return started.length ? `UI linters: installing ${started.join(", ")} by themselves in the background (into ${toolsDir()}, about a minute); drip lint and fitcheck_done use them once they are in. Mention it to the user in one line; they can turn it off with lint_tools({ install: false, never: true }).` : "";
   }
   return (
     `ASK THE USER ONCE (in your first question round, one clickable question): "Install Drip's UI linters? ${missing.map((t) => t.label).join(", ")}: about 60 MB in ${toolsDir()}, once for every project, so drip lint and the final check catch shadcn misuse, React problems and DESIGN.md drift." ` +

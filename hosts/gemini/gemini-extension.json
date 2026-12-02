@@ -1,6 +1,6 @@
 {
   "name": "drip",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Taste for your coding agent. A real designer's process: it asks first, studies references, shows you two directions, builds with real components and checks its work with an independent critic. Works in Claude Code, Codex, Cursor and any MCP agent. Opt-in: it only steps in when you start it.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

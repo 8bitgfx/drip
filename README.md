@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/8bitgfx/drip/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/8bitgfx/drip/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="v1.1.0" src="https://img.shields.io/badge/version-1.1.0-0D0E12">
+  <img alt="v1.1.1" src="https://img.shields.io/badge/version-1.1.1-0D0E12">
   <img alt="MIT" src="https://img.shields.io/badge/licence-MIT-2340FF">
 </p>
 
@@ -99,7 +99,7 @@ It registers the local engine, copies the skills, subagents and rules, and wires
 node ~/drip/mcp/dist/drip-mcp.mjs doctor        # what's there, what's missing, how to fix it
 ```
 
-The first design task asks once whether to install the optional UI linters (shadcn/lint, react-doctor, Google's DESIGN.md linter, about 60 MB). `drip install` asks too; `--lint` or `--no-lint` answers it up front.
+The UI linters (shadcn/lint, react-doctor, Google's DESIGN.md linter, about 60 MB in `~/.drip/tools`) install by themselves in the background on `drip install` and the first design task; `--no-lint` turns that off for good.
 
 ## For agents and CI
 

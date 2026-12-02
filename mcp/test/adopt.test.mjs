@@ -115,7 +115,13 @@ test("muse_system: the brand index and a digest that keeps the philosophy and th
   assert.doesNotMatch(d, /skip me/);
 });
 
-test("UI linters: asked once per machine, not again for a week after 'not now', silent when off", () => {
+test("UI linters: install by themselves by default (never under tests or CI), ask mode still works, silent when off", async () => {
+  const { autoInstallBlocked, autoInstallUiTools } = await import("../src/core/uilint.mjs");
+  const { DEFAULTS } = await import("../src/core/config.mjs");
+  assert.equal(DEFAULTS.uiTools, "auto");
+  assert.ok(autoInstallBlocked({ NODE_TEST_CONTEXT: "child" }) && autoInstallBlocked({ CI: "true" }) && !autoInstallBlocked({}));
+  assert.deepEqual(autoInstallUiTools({ uiTools: "auto" }, proj), [], "no real install from a test run");
+  assert.equal(uiToolsNote({ uiTools: "auto" }, proj), "");
   assert.deepEqual(missingUiTools(proj), ["shadcn", "react-doctor", "design.md"]);
   assert.match(uiToolsNote({ uiTools: "ask" }, proj), /ASK THE USER ONCE[\s\S]*react-doctor[\s\S]*lint_tools/);
   assert.equal(uiToolsNote({ uiTools: "ask", uiToolsAskedAt: new Date().toISOString() }, proj), "");

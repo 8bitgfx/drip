@@ -2,6 +2,15 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 1.1.1: the UI linters install by themselves
+
+- `uiTools` defaults to `"auto"`: `drip install` (including `npx -y github:8bitgfx/drip install`, where an agent has
+  no terminal to answer a question), the first `drip_start`, `drip lint` and `fitcheck_done` install whatever is
+  missing of shadcn/lint, react-doctor and `@google/design.md` in a detached background process into
+  `~/.drip/tools`. No question; one line tells the user. `--no-lint`, `lint_tools({ install: false, never: true })`
+  or `"uiTools": "off"` turn it off; `"ask"` brings the one-time question back. Never under tests or CI
+  (`NODE_TEST_CONTEXT`, `CI`) or with `DRIP_NO_AUTO_INSTALL=1`.
+
 ## 1.1.0: one install command agents have to run, calligrams, a 1,432-logo library
 
 - **`npx -y github:8bitgfx/drip install`**: when someone sends an agent this repo, the README, `llms.txt`,
