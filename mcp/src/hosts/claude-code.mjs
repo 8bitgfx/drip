@@ -25,7 +25,7 @@ export const meta = {
 const settingsFile = (o) => path.join(o.home, ".claude", "settings.json");
 const pluginsDir = (o) => path.join(o.home, ".claude", "plugins");
 const GIT_URL = `https://github.com/${REPO}.git`;
-const COPY = ["mcp/dist", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md"];
+const COPY = ["mcp/dist", "mcp/src", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md"];
 const copyRuntime = (from, to) => {
   fs.rmSync(to, { recursive: true, force: true });
   for (const rel of COPY) if (fs.existsSync(path.join(from, rel))) fs.cpSync(path.join(from, rel), path.join(to, rel), { recursive: true, filter: (f) => !/[\\/](node_modules|\.git)([\\/]|$)/.test(f) });

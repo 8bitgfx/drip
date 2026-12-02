@@ -32,7 +32,7 @@ export function isEphemeral(root) {
   return /[\\/]_npx[\\/]|[\\/]npm-cache[\\/]|[\\/]\.npm[\\/]/.test(r) || r.startsWith(path.resolve(os.tmpdir()).toLowerCase());
 }
 
-const KEEP = ["mcp/dist", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md", "package.json"];
+const KEEP = ["mcp/dist", "mcp/src", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md", "package.json"];
 
 /** Copy the runtime to ~/.drip/app (replacing an older copy) and return that folder. */
 export function settle(root, home = os.homedir()) {

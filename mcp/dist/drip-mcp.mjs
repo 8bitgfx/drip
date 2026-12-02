@@ -59613,7 +59613,7 @@ function receipt(r2, { agent, version: version2, home = os18.homedir(), root }) 
 var KEEP;
 var init_selfinstall = __esm({
   "src/core/selfinstall.mjs"() {
-    KEEP = ["mcp/dist", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md", "package.json"];
+    KEEP = ["mcp/dist", "mcp/src", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md", "package.json"];
   }
 });
 

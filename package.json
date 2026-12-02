@@ -13,6 +13,7 @@
   },
   "files": [
     "mcp/dist",
+    "mcp/src",
     "mcp/package.json",
     "hooks",
     "skills",
