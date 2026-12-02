@@ -94,7 +94,7 @@ export const CORE = new Set([
   "components_find", "components_local_find",
   "fitcheck_shot", "fitcheck_done", "fitcheck_lint", "feedback_record", "critic_prepare", "critic_record",
   "build_prepare", "page_stitch",
-  "board_create", "board_directions", "board_tile", "board_choose", "logo_sheet", "logo_test", "art_sheet", "art_lint", "art_export", "skill_adopt", "muse_system", "lint_tools",
+  "board_create", "board_directions", "board_tile", "board_choose", "logo_sheet", "logo_test", "art_sheet", "art_lint", "art_export", "skill_adopt", "muse_system", "lint_tools", "calligram_draft", "calligram_board", "logo_library",
   "motion_refs", "motion_study", "motion_storyboard", "motion_frames", "motion_trace", "motion_ui_freeze", "motion_export", "motion_music", "motion_sound", "motion_voice", "motion_piece",
 ]);
 

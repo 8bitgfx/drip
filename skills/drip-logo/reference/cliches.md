@@ -22,5 +22,8 @@ Swooshes and orbits around a letter · a letter in a circle or rounded square wi
 ## What reads as amateur
 Lumpy curves, glued primitives, filter-faked texture, gloss and gradient, stock font at default spacing, hairlines, near-miss angles and touches, uneven strokes, 3+ colours without reason, taglines or "Est. 2024" in the mark, mark and name from different worlds, thin parallel drips, a mark floating off the type's lines, a different mark at every size. Fixes: `drip_guide logo/principles`.
 
+## Reading the category
+`logo_library` with the industry filter summarises what the category repeats. In tech, blue is the camouflage (about 22% of all marks) and hexagons about 10% of developer, cloud and data marks: a non-blue hue or a different form is the cheapest distinction. Familiar signs (apple, shield, leaf) are not banned but need a fresh form.
+
 ## Using this file
 Put the category's clichés in the concept agents' brief as "forbidden". Cut any concept whose sentence contains a cliché noun unless it does something new with it. Niche packs keep the same lists (`drip_guide adapt/pack-skeleton`).

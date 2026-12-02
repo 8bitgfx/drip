@@ -2,6 +2,33 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 1.1.0: one install command agents have to run, calligrams, a 1,432-logo library
+
+- **`npx -y github:8bitgfx/drip install`**: when someone sends an agent this repo, the README, `llms.txt`,
+  `CLAUDE.md` and `AGENTS.md` all give it one command to run and one line to quote back (`DRIP INSTALLED for <app>`),
+  and say plainly that reading or skimming is not installing. The command works out which agent runs it (Claude
+  Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, from their environment or the one app on the machine),
+  moves itself out of npm's throwaway cache into `~/.drip/app`, installs, and writes `~/.drip/installed.json`.
+- **Claude Code is a real install target** (`drip install --agent claude-code`): `claude plugin marketplace add` and
+  `claude plugin install` when the CLI is on PATH; without it (the desktop app) the same files the CLI writes (the
+  marketplace clone, the versioned cache, `installed_plugins.json`, `known_marketplaces.json`, `enabledPlugins`).
+- **`skill_adopt` installs the whole skill**: one archive download of the repo (GitHub's tarball, unpacked in
+  Node), every file of the skill folder (references, scripts, assets, libraries; 25 MB a file, 200 MB in all), and
+  the repo's LICENSE and TRADEMARKS/NOTICE files beside it. The 1.0 per-file fetch skipped binaries and anything
+  over 300 KB, which turned a large skill into a partial one.
+- **Calligrams** (logo route 5, `drip_guide logo/calligram`): `calligram_draft` takes a silhouette and a word and
+  does the six steps' first four (the shape, one band per letter split by area, the letters placed, each letter
+  warped so its sides ride the silhouette) and drafts the outline and the ink; `calligram_board` renders the
+  six-step sheet. Built on a new browser-free SVG path module (`core/svgpath.mjs`: every path command including
+  arcs, flattening, spans).
+- **`logo_library`**: 1,432 shipped logos from kaankiziltug/logo-design-skill (MIT index; the logos are their
+  owners' trademarks, fetched at a pinned commit for study sheets, shown as images that can't run script), searched by
+  mark type, technique, industry and mood. Each result counts as a studied reference for the Book (`logo:<file>`),
+  and `logo_test` places a mark's anchor count against the library's percentiles. That skill's guides were read in
+  full and merged into `skills/drip-logo/` in Drip's words.
+- `logo_outline` fix: opentype.js 2's `getPath` returned NaN coordinates for some TrueType fonts (Archivo Black,
+  Archivo, Bricolage Grotesque); outlines are now built from the glyph's own commands.
+
 ## 1.0.0: installs what you send it, asks before it installs its linters
 
 The first stable release: 0.14's Book, Muse, craft checks, Reel and quiet hooks, plus three fixes for "the agent said

@@ -48,14 +48,14 @@ test("parseSource reads every link shape", () => {
   assert.equal(sourceFromPage(`<a href="https://github.com/sponsors/x">s</a><a href="https://github.com/acme/rules">r</a>`).repo, "rules");
 });
 
-test("a skills page installs the one skill it names into the host's folder, with the licence, no binaries", async () => {
+test("a skills page installs the one skill it names into the host's folder, with the licence and every file", async () => {
   const r = await adopt("https://skills.example.com/draw-icons", { host: "claude-code", cwd: proj, fetch: fakeGitHub(REPO) });
   assert.deepEqual(r.installed.map((k) => k.name), ["draw-icons"]);
   const dir = path.join(proj, ".claude", "skills", "draw-icons");
   assert.ok(fs.existsSync(path.join(dir, "SKILL.md")));
   assert.ok(fs.existsSync(path.join(dir, "references", "styles.md")));
   assert.ok(fs.existsSync(path.join(dir, "LICENSE")), "the licence travels with it");
-  assert.ok(!fs.existsSync(path.join(dir, "logo.png")), "binaries are skipped");
+  assert.ok(fs.existsSync(path.join(dir, "logo.png")), "the whole folder is installed, binaries included");
   assert.match(readAdopted("draw-icons", "SKILL.md", proj).body, /Draw icons/);
 });
 

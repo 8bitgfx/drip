@@ -179,7 +179,7 @@ const COMMANDS = [
   ["check [--changed|--full] [--json]", "Lint, typecheck, tests, fit-check lint and component audit in one pass."],
   ["lint [--only shadcn|react-doctor|design.md|drip] [--json]", "UI lint: shadcn/lint, react-doctor and @google/design.md when installed, Drip's token drift, and the craft findings of the last fitcheck_shot, as one list."],
   ["run --file workflow.js [--json]", "Run a Code Mode script: await drip.<tool>(args), return a value."],
-  ["install --agent <codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini> [--dry-run] [--lint|--no-lint]", "Add Drip to another agent host. Asks once whether to install the UI linters (--lint / --no-lint answer it)."],
+  ["install [--agent <claude-code|codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini>] [--dry-run] [--lint|--no-lint]", "Install Drip into an agent (without --agent: the one running the command). Ends with a DRIP INSTALLED line. Asks once about the UI linters (--lint / --no-lint answer it)."],
   ["uninstall --agent <host> [--dry-run]", "Remove only what install added."],
   ["hosts [--json]", "Which hosts Drip supports and their state (hosts doctor <host> for one)."],
 ];
@@ -380,7 +380,15 @@ async function cmdHosts(sub, pos, flags) {
     }
     return show(await hosts.listHosts());
   }
-  const agent = flags.agent;
+  let agent = flags.agent;
+  const self = sub === "install" ? await import("./selfinstall.mjs") : null;
+  if (!agent && self) {
+    // npx -y github:8bitgfx/drip install: work out which agent runs it.
+    const d = self.detectAgent();
+    if (!d.agent) throw new UsageError(`Which agent should Drip install into? Run again with --agent <host>${d.found?.length ? ` (found here: ${d.found.join(", ")})` : ""}. Hosts: drip hosts`);
+    agent = d.agent;
+    log(`Installing Drip for ${agent} (${d.why}).`);
+  }
   if (!agent) throw new UsageError(`Usage: drip ${sub} --agent <host> [--dry-run]. Hosts: drip hosts`);
   if (sub === "install") {
     // Every visual step needs Chrome or Edge: say so now, with the fix, not on the first screenshot.
@@ -389,14 +397,25 @@ async function cmdHosts(sub, pos, flags) {
 ${pre.text}`), flags);
     if (pre.text) log(pre.text);
   }
-  const opts = { pluginRoot, home: process.env.HOME || process.env.USERPROFILE || path.dirname(homeDripDir), dryRun: !!flags["dry-run"] };
+  const home = process.env.HOME || process.env.USERPROFILE || path.dirname(homeDripDir);
+  // Run from npx's cache: hosts that point at Drip's files need a folder that stays, so copy it to ~/.drip/app first.
+  const root = self && !flags["dry-run"] && self.isEphemeral(pluginRoot) ? self.settle(pluginRoot, home) : pluginRoot;
+  const opts = { pluginRoot: root, home, dryRun: !!flags["dry-run"] };
   const fn = hosts[sub];
   if (typeof fn !== "function") return finish(failure(sub, EXIT.PREREQ, "not_available", `${sub} is not available in this build.`), flags);
   try {
     const r = await fn(agent, opts);
-    if (sub === "install" && !opts.dryRun) await askUiTools(flags, log);
+    if (sub === "install" && !opts.dryRun) {
+      await askUiTools(flags, log);
+      const { pluginVersion } = await import("./paths.mjs");
+      const line = self.receipt(r, { agent: r.host || agent, version: pluginVersion(root) || "", home, root });
+      return finish({ ok: r.ok, tool: sub, ...(flags.json ? { result: { ...r, receipt: line } } : { text: `${JSON.stringify(r, null, 2)}
+
+${line}` }), images: [] }, flags);
+    }
     return show(r);
   } catch (e) {
+    if (self && !opts.dryRun) log(`DRIP NOT INSTALLED for ${agent}: ${e?.message || e}`);
     return finish(failure(sub, /unknown|unsupported/i.test(e.message) ? EXIT.USAGE : EXIT.TOOL, "host_error", String(e?.message || e)), flags);
   }
 }

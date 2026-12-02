@@ -23,6 +23,38 @@ export async function loadFont(font, weight = 400, style = "normal") {
   return opentype.parse(body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength));
 }
 
+/** A glyph at (x0, baseline) and `scale`, as path data (2 decimals) and its bounding box. */
+export function glyphPathData(g, x0, baseline, scale) {
+  const r = (n) => +n.toFixed(2);
+  const X = (v) => r(x0 + v * scale);
+  const Y = (v) => r(baseline - v * scale);
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  const see = (x, y) => {
+    if (x < x1) x1 = x;
+    if (x > x2) x2 = x;
+    if (y < y1) y1 = y;
+    if (y > y2) y2 = y;
+  };
+  const out = [];
+  for (const c of g.path?.commands || []) {
+    if (c.type === "Z") out.push("Z");
+    else if (c.type === "M" || c.type === "L") {
+      out.push(`${c.type}${X(c.x)} ${Y(c.y)}`);
+      see(X(c.x), Y(c.y));
+    } else if (c.type === "Q") {
+      out.push(`Q${X(c.x1)} ${Y(c.y1)} ${X(c.x)} ${Y(c.y)}`);
+      see(X(c.x), Y(c.y));
+      see(X(c.x1), Y(c.y1));
+    } else if (c.type === "C") {
+      out.push(`C${X(c.x1)} ${Y(c.y1)} ${X(c.x2)} ${Y(c.y2)} ${X(c.x)} ${Y(c.y)}`);
+      see(X(c.x), Y(c.y));
+      see(X(c.x1), Y(c.y1));
+      see(X(c.x2), Y(c.y2));
+    }
+  }
+  return { d: out.join(""), bb: Number.isFinite(x1) ? { x1, y1, x2, y2 } : { x1: x0, y1: baseline, x2: x0, y2: baseline } };
+}
+
 /**
  * Outline `text` at `size` px. Returns { svg, d, width, height, metrics, glyphs }.
  * Coordinates: baseline at y = ascender (so the SVG's top is the font's ascender line).
@@ -47,9 +79,10 @@ export function outline(font, text, { size = 200, letterSpacing = 0, kerning = t
   // Glyph per character (no OpenType shaping: some fonts use GSUB formats opentype.js can't apply, and wordmarks are hand-tuned anyway).
   const chars = Array.from(text).map((ch) => font.charToGlyph(ch));
   chars.forEach((g, i) => {
-    const p = g.getPath(x, asc, size);
-    const bb = p.getBoundingBox();
-    parts.push(p.toPathData(2));
+    // From the glyph's own commands, not getPath(): opentype.js 2's getPath returns NaN coordinates for some
+    // TrueType fonts (Archivo Black, Archivo, Bricolage Grotesque) while the glyph data is fine.
+    const { d: gd, bb } = glyphPathData(g, x, asc, scale);
+    parts.push(gd);
     glyphs.push({ char: Array.from(text)[i], x: +x.toFixed(2), advance: +(g.advanceWidth * scale).toFixed(2), bbox: { x1: +bb.x1.toFixed(2), y1: +bb.y1.toFixed(2), x2: +bb.x2.toFixed(2), y2: +bb.y2.toFixed(2) } });
     x += g.advanceWidth * scale + letterSpacing * size;
     if (kerning && chars[i + 1]) {

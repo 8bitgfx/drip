@@ -3,8 +3,9 @@
 //   install(agent, { pluginRoot, home, dryRun, project, env, platform })   -> { ok, actions, warnings, ... }
 //   uninstall(agent, opts)         -> { ok, removed, ... }
 //   doctor(agent?, opts)           -> { ok, summary, checks } (one host, or all)
-// `home` and `env` are injectable so tests never touch a real machine. Claude Code keeps its native plugin (nothing to install here).
+// `home` and `env` are injectable so tests never touch a real machine. Claude Code installs its native plugin through the claude CLI or its settings (claude-code.mjs).
 import * as antigravity from "./antigravity.mjs";
+import * as claudeCode from "./claude-code.mjs";
 import * as chatgpt from "./chatgpt.mjs";
 import * as claudeDesktop from "./claude-desktop.mjs";
 import * as codex from "./codex.mjs";
@@ -16,17 +17,9 @@ import { resolveOpts } from "./common.mjs";
 /** resolveOpts plus `run`, an injectable command runner (tests pass a fake so agy and gemini are never started). */
 const withRun = (opts) => ({ ...resolveOpts(opts), run: opts.run });
 
-const NATIVE = [codex, cursor, opencode, claudeDesktop, chatgpt, antigravity, gemini];
+const NATIVE = [claudeCode, codex, cursor, opencode, claudeDesktop, chatgpt, antigravity, gemini];
 
 const INFO = [
-  {
-    id: "claude-code",
-    label: "Claude Code",
-    kind: "reference",
-    installable: false,
-    summary: "The reference implementation: install the Drip plugin with /plugin (marketplace add this repository). Nothing for `drip install` to do.",
-    capabilities: { mcpTools: "supported", imageResults: "supported", skills: "supported", writeHook: "supported", stopHook: "supported", sessionStart: "supported", criticSubagent: "supported", mcpApps: "unknown" },
-  },
   {
     id: "t3code",
     label: "T3 Code",

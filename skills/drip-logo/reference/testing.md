@@ -19,6 +19,13 @@ Renders one SVG at 16/24/32/64/128px on light, dark, one colour, inverse and a b
 | **16px squint** | 16px render, blur 2px | Distinct from a dot, a square and competitors' marks; silhouette doesn't blur |
 | **One colour** | Mono rows of `logo_test` | Reads without colour; no element disappears |
 | **Reversed** | White on black vs black on white | Same weight; if bolder, thin strokes 3-6% |
+| **24-32px and huge** | Render both | Recognisable at 24-32px; no lumpy curves or loose kerning huge |
+| **Minimum size** | Shrink until the identifying feature goes | One step above is the minimum in BRAND.md (px screen, mm print) |
+| **Greyscale** | Desaturate | Colour parts still separate by value, nothing relies on hue alone |
+| **Grounds** | Brand colour, a photo, a pattern | Reads, or add an outline or container (`logo/deliverables`) |
+| **Production** | Embroidery, engraving, vinyl | No hairlines; gaps at least 1mm at chest-logo size |
+| **Crops, free-standing** | Circle crop, platform mask; without tagline and name | Survives all |
+| **Memory** | Describe it from memory | One defining feature named; nothing there only for fun |
 | **Mirror, 180°** | Flip horizontally; rotate (symbols also 90°) | No unfortunate reading |
 | **Letter test** | Cover all but each modified letter | Each reads as itself |
 | **Name test** | Wordmark for 1 second | Right name, first time |
@@ -26,7 +33,7 @@ Renders one SVG at 16/24/32/64/128px on light, dark, one colour, inverse and a b
 | **Resemblance** | `refs_search`, `refs_tag` | Not confusable; if unsure, recommend a trademark search |
 
 ## The peer test
-Pick 3-4 exemplary marks (`refs_tag`, `refs_designer`) and put the finalists beside them in black at the same size on one `logo_sheet` (peers as extra entries). Is ours the one amateur entry (curves, weight, spacing, idea at 32px)? If so, name why, fix it, rerun. Never copy peer forms.
+Pick 3-4 exemplary marks (`refs_tag`, `refs_designer`, or `logo_library` exemplars from other industries) and put the finalists beside them in black at the same size on one `logo_sheet` (peers as extra entries). Is ours the one amateur entry (curves, weight, spacing, idea at 32px)? If so, name why, fix it, rerun. Never copy peer forms.
 
 ## Fatal flaws
 One outweighs any total; the finalist is cut or redrawn even at 9 elsewhere.
@@ -42,6 +49,9 @@ One outweighs any total; the finalist is cut or redrawn even at 9 elsewhere.
 3. Agent `drip:critic`, prompt **unchanged**.
 4. `critic_record` the verdict. Fix every S0/S1. If a finalist gets REJECT, replace it with the next distinct concept rather than polishing it.
 5. Show the user the critic's own words beside your pick; further rework only on what the user names.
+
+## Feedback from the user
+Translate it into a problem and ask why before changing: "make it bigger" may mean it lacks presence, "I don't like the green" that it feels cold. Hold the strategy, concede details. Record what passed, what you adjusted (units, percentages) and what is left (trademark search, Pantone proof) in BRAND.md.
 
 ## Done when
 - [ ] Every iteration checked at 32 and 16px on light and dark; no `logo_test` hints on any finalist.

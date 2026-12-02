@@ -3277,8 +3277,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path108) {
-      let input2 = path108;
+    function removeDotSegments(path110) {
+      let input2 = path110;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3352,11 +3352,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path108) {
-      if (path108 === "" || path108[0] === "/") {
-        return removeDotSegments(path108);
+    function removeDotSegmentsRelative(path110) {
+      if (path110 === "" || path110[0] === "/") {
+        return removeDotSegments(path110);
       }
-      const segments = path108.split("/");
+      const segments = path110.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3719,8 +3719,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path108 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path108 && path108 !== "/" ? path108 : void 0;
+        const path110 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path110 && path110 !== "/" ? path110 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7257,12 +7257,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f3;
     };
-    function addFormats(ajv, list5, fs108, exportName) {
+    function addFormats(ajv, list5, fs110, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f3 of list5)
-        ajv.addFormat(f3, fs108[f3]);
+        ajv.addFormat(f3, fs110[f3]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7271,6 +7271,38 @@ var require_dist = __commonJS({
 });
 
 // src/core/paths.mjs
+var paths_exports = {};
+__export(paths_exports, {
+  DEFAULT_TASK_TTL_MS: () => DEFAULT_TASK_TTL_MS,
+  DRIP_TOOL_RE: () => DRIP_TOOL_RE,
+  GITIGNORE_BEGIN: () => GITIGNORE_BEGIN,
+  GITIGNORE_END: () => GITIGNORE_END,
+  contentDir: () => contentDir,
+  dataDir: () => dataDir,
+  deleteSessionFile: () => deleteSessionFile,
+  ensureDir: () => ensureDir,
+  ensureProjectDrip: () => ensureProjectDrip,
+  examplesDir: () => examplesDir,
+  filmViewerDir: () => filmViewerDir,
+  findProjectRoot: () => findProjectRoot,
+  gitignoreBlock: () => gitignoreBlock,
+  homeDripDir: () => homeDripDir,
+  kitDir: () => kitDir,
+  pluginRoot: () => pluginRoot,
+  pluginVersion: () => pluginVersion,
+  projectDir: () => projectDir,
+  projectDripDir: () => projectDripDir,
+  readSessionFile: () => readSessionFile,
+  renewWorkspace: () => renewWorkspace,
+  rulesDir: () => rulesDir,
+  sessionDir: () => sessionDir,
+  setWorkspace: () => setWorkspace,
+  setWorkspaceSession: () => setWorkspaceSession,
+  skillsDir: () => skillsDir,
+  syncGitignore: () => syncGitignore,
+  workspaceFor: () => workspaceFor,
+  writeSessionFile: () => writeSessionFile
+});
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7396,6 +7428,19 @@ function deleteSessionFile(sid) {
   } catch {
   }
 }
+function readSessionFile(sid) {
+  if (!sid) return null;
+  try {
+    const rec = JSON.parse(fs.readFileSync(sessionFile(sid), "utf8"));
+    if (Date.now() - Number(rec.at || 0) > DEFAULT_TASK_TTL_MS) {
+      deleteSessionFile(sid);
+      return null;
+    }
+    return rec;
+  } catch {
+    return null;
+  }
+}
 function projectDir(cwd) {
   const base = baseProjectDir(cwd);
   return workspaceFor(base) || base;
@@ -7501,7 +7546,7 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
-var here, pluginRoot, skillsDir, contentDir, rulesDir, dataDir, examplesDir, kitDir, filmViewerDir, DEFAULT_TASK_TTL_MS, HOST_PROJECT_VARS, rootCache, wsFile, wsCache, norm, wsSession, freshRedirect, sessionsDir, sessionFile, sessionDir, GITIGNORE_BEGIN, GITIGNORE_END, LEGACY_HEAD, LEGACY_LINES, gitignoreChecked, homeDripDir;
+var here, pluginRoot, skillsDir, contentDir, rulesDir, dataDir, examplesDir, kitDir, filmViewerDir, DEFAULT_TASK_TTL_MS, DRIP_TOOL_RE, HOST_PROJECT_VARS, rootCache, wsFile, wsCache, norm, wsSession, freshRedirect, sessionsDir, sessionFile, sessionDir, GITIGNORE_BEGIN, GITIGNORE_END, LEGACY_HEAD, LEGACY_LINES, gitignoreChecked, homeDripDir;
 var init_paths = __esm({
   "src/core/paths.mjs"() {
     here = path.dirname(fileURLToPath(import.meta.url));
@@ -7514,6 +7559,7 @@ var init_paths = __esm({
     kitDir = path.join(contentDir, "kit");
     filmViewerDir = path.join(contentDir, "film-viewer");
     DEFAULT_TASK_TTL_MS = 6 * 36e5;
+    DRIP_TOOL_RE = /^mcp__(plugin_)?drip(_drip)?__/;
     HOST_PROJECT_VARS = ["DRIP_PROJECT_DIR", "CLAUDE_PROJECT_DIR", "CURSOR_PROJECT_DIR", "CODEX_PROJECT_DIR", "OPENCODE_PROJECT_DIR"];
     rootCache = /* @__PURE__ */ new Map();
     wsFile = () => path.join(process.env.DRIP_HOME || homeDripDir, "workspaces.json");
@@ -8745,9 +8791,9 @@ var require_image_q = __commonJS({
       }
       return target;
     };
-    var __toCommonJS = /* @__PURE__ */ ((cache3) => {
+    var __toCommonJS = /* @__PURE__ */ ((cache4) => {
       return (module2, temp) => {
-        return cache3 && cache3.get(module2) || (temp = __reExport(__markAsModule({}), module2, 1), cache3 && cache3.set(module2, temp), temp);
+        return cache4 && cache4.get(module2) || (temp = __reExport(__markAsModule({}), module2, 1), cache4 && cache4.set(module2, temp), temp);
       };
     })(typeof WeakMap !== "undefined" ? /* @__PURE__ */ new WeakMap() : 0);
     var __publicField3 = (obj, key, value) => {
@@ -10105,8 +10151,8 @@ var require_image_q = __commonJS({
         });
         this._hueStats.injectIntoDictionary(histG);
       }
-      _iterateBox(bbox, wid, fn) {
-        const b = bbox;
+      _iterateBox(bbox2, wid, fn) {
+        const b = bbox2;
         const i0 = b.y * wid + b.x;
         const i1 = (b.y + b.h - 1) * wid + (b.x + b.w - 1);
         const incr = wid - b.w + 1;
@@ -11593,7 +11639,7 @@ var require_gifframe = __commonJS({
 var require_gifutil = __commonJS({
   "node_modules/gifwrap/src/gifutil.js"(exports) {
     "use strict";
-    var fs108 = __require("fs");
+    var fs110 = __require("fs");
     var ImageQ = require_image_q();
     var BitmapImage2 = require_bitmapimage();
     var { GifFrame: GifFrame2 } = require_gifframe();
@@ -11708,14 +11754,14 @@ var require_gifutil = __commonJS({
       jimpImage.bitmap.data = bitmapImageToShare.bitmap.data;
       return jimpImage;
     };
-    exports.write = function(path108, frames, spec, encoder) {
+    exports.write = function(path110, frames, spec, encoder) {
       encoder = encoder || defaultCodec;
-      const matches2 = path108.match(/\.[a-zA-Z]+$/);
+      const matches2 = path110.match(/\.[a-zA-Z]+$/);
       if (matches2 !== null && INVALID_SUFFIXES.includes(matches2[0].toLowerCase())) {
-        throw new Error(`GIF '${path108}' has an unexpected suffix`);
+        throw new Error(`GIF '${path110}' has an unexpected suffix`);
       }
       return encoder.encodeGif(frames, spec).then((gif2) => {
-        return _writeBinary(path108, gif2.buffer).then(() => {
+        return _writeBinary(path110, gif2.buffer).then(() => {
           return gif2;
         });
       });
@@ -11787,9 +11833,9 @@ var require_gifutil = __commonJS({
         }
       }
     }
-    function _readBinary(path108) {
+    function _readBinary(path110) {
       return new Promise((resolve2, reject) => {
-        fs108.readFile(path108, (err, buffer) => {
+        fs110.readFile(path110, (err, buffer) => {
           if (err) {
             return reject(err);
           }
@@ -11797,9 +11843,9 @@ var require_gifutil = __commonJS({
         });
       });
     }
-    function _writeBinary(path108, buffer) {
+    function _writeBinary(path110, buffer) {
       return new Promise((resolve2, reject) => {
-        fs108.writeFile(path108, buffer, (err) => {
+        fs110.writeFile(path110, buffer, (err) => {
           if (err) {
             return reject(err);
           }
@@ -13778,9 +13824,9 @@ var require_decoder = __commonJS({
         return a2 < 0 ? 0 : a2 > 255 ? 255 : a2;
       }
       constructor.prototype = {
-        load: function load2(path108) {
+        load: function load2(path110) {
           var xhr = new XMLHttpRequest();
-          xhr.open("GET", path108, true);
+          xhr.open("GET", path110, true);
           xhr.responseType = "arraybuffer";
           xhr.onload = (function() {
             var data = new Uint8Array(xhr.response || xhr.mozResponseArrayBuffer);
@@ -15384,7 +15430,7 @@ var require_parser_async = __commonJS({
   "node_modules/pngjs/lib/parser-async.js"(exports, module) {
     "use strict";
     var util2 = __require("util");
-    var zlib2 = __require("zlib");
+    var zlib3 = __require("zlib");
     var ChunkStream = require_chunkstream();
     var FilterAsync = require_filter_parse_async();
     var Parser = require_parser();
@@ -15426,15 +15472,15 @@ var require_parser_async = __commonJS({
     ParserAsync.prototype._inflateData = function(data) {
       if (!this._inflate) {
         if (this._bitmapInfo.interlace) {
-          this._inflate = zlib2.createInflate();
+          this._inflate = zlib3.createInflate();
           this._inflate.on("error", this.emit.bind(this, "error"));
           this._filter.on("complete", this._complete.bind(this));
           this._inflate.pipe(this._filter);
         } else {
           let rowSize = (this._bitmapInfo.width * this._bitmapInfo.bpp * this._bitmapInfo.depth + 7 >> 3) + 1;
           let imageSize = rowSize * this._bitmapInfo.height;
-          let chunkSize = Math.max(imageSize, zlib2.Z_MIN_CHUNK);
-          this._inflate = zlib2.createInflate({ chunkSize });
+          let chunkSize = Math.max(imageSize, zlib3.Z_MIN_CHUNK);
+          this._inflate = zlib3.createInflate({ chunkSize });
           let leftToInflate = imageSize;
           let emitError = this.emit.bind(this, "error");
           this._inflate.on("error", function(err) {
@@ -15809,14 +15855,14 @@ var require_packer = __commonJS({
     var CrcStream = require_crc();
     var bitPacker = require_bitpacker();
     var filter = require_filter_pack();
-    var zlib2 = __require("zlib");
+    var zlib3 = __require("zlib");
     var Packer = module.exports = function(options) {
       this._options = options;
       options.deflateChunkSize = options.deflateChunkSize || 32 * 1024;
       options.deflateLevel = options.deflateLevel != null ? options.deflateLevel : 9;
       options.deflateStrategy = options.deflateStrategy != null ? options.deflateStrategy : 3;
       options.inputHasAlpha = options.inputHasAlpha != null ? options.inputHasAlpha : true;
-      options.deflateFactory = options.deflateFactory || zlib2.createDeflate;
+      options.deflateFactory = options.deflateFactory || zlib3.createDeflate;
       options.bitDepth = options.bitDepth || 8;
       options.colorType = typeof options.colorType === "number" ? options.colorType : constants3.COLORTYPE_COLOR_ALPHA;
       options.inputColorType = typeof options.inputColorType === "number" ? options.inputColorType : constants3.COLORTYPE_COLOR_ALPHA;
@@ -15948,17 +15994,17 @@ var require_sync_inflate = __commonJS({
   "node_modules/pngjs/lib/sync-inflate.js"(exports, module) {
     "use strict";
     var assert2 = __require("assert").ok;
-    var zlib2 = __require("zlib");
+    var zlib3 = __require("zlib");
     var util2 = __require("util");
     var kMaxLength = __require("buffer").kMaxLength;
     function Inflate(opts) {
       if (!(this instanceof Inflate)) {
         return new Inflate(opts);
       }
-      if (opts && opts.chunkSize < zlib2.Z_MIN_CHUNK) {
-        opts.chunkSize = zlib2.Z_MIN_CHUNK;
+      if (opts && opts.chunkSize < zlib3.Z_MIN_CHUNK) {
+        opts.chunkSize = zlib3.Z_MIN_CHUNK;
       }
-      zlib2.Inflate.call(this, opts);
+      zlib3.Inflate.call(this, opts);
       this._offset = this._offset === void 0 ? this._outOffset : this._offset;
       this._buffer = this._buffer || this._outBuffer;
       if (opts && opts.maxLength != null) {
@@ -15980,7 +16026,7 @@ var require_sync_inflate = __commonJS({
     }
     Inflate.prototype._processChunk = function(chunk2, flushFlag, asyncCb) {
       if (typeof asyncCb === "function") {
-        return zlib2.Inflate._processChunk.call(this, chunk2, flushFlag, asyncCb);
+        return zlib3.Inflate._processChunk.call(this, chunk2, flushFlag, asyncCb);
       }
       let self2 = this;
       let availInBefore = chunk2 && chunk2.length;
@@ -16056,7 +16102,7 @@ var require_sync_inflate = __commonJS({
       _close(this);
       return buf;
     };
-    util2.inherits(Inflate, zlib2.Inflate);
+    util2.inherits(Inflate, zlib3.Inflate);
     function zlibBufferSync(engine, buffer) {
       if (typeof buffer === "string") {
         buffer = Buffer.from(buffer);
@@ -16066,7 +16112,7 @@ var require_sync_inflate = __commonJS({
       }
       let flushFlag = engine._finishFlushFlag;
       if (flushFlag == null) {
-        flushFlag = zlib2.Z_FINISH;
+        flushFlag = zlib3.Z_FINISH;
       }
       return engine._processChunk(buffer, flushFlag);
     }
@@ -16147,9 +16193,9 @@ var require_parser_sync = __commonJS({
   "node_modules/pngjs/lib/parser-sync.js"(exports, module) {
     "use strict";
     var hasSyncZlib = true;
-    var zlib2 = __require("zlib");
+    var zlib3 = __require("zlib");
     var inflateSync = require_sync_inflate();
-    if (!zlib2.deflateSync) {
+    if (!zlib3.deflateSync) {
       hasSyncZlib = false;
     }
     var SyncReader = require_sync_reader();
@@ -16208,7 +16254,7 @@ var require_parser_sync = __commonJS({
       inflateDataList.length = 0;
       let inflatedData;
       if (metaData.interlace) {
-        inflatedData = zlib2.inflateSync(inflateData);
+        inflatedData = zlib3.inflateSync(inflateData);
       } else {
         let rowSize = (metaData.width * metaData.bpp * metaData.depth + 7 >> 3) + 1;
         let imageSize = rowSize * metaData.height;
@@ -16242,8 +16288,8 @@ var require_packer_sync = __commonJS({
   "node_modules/pngjs/lib/packer-sync.js"(exports, module) {
     "use strict";
     var hasSyncZlib = true;
-    var zlib2 = __require("zlib");
-    if (!zlib2.deflateSync) {
+    var zlib3 = __require("zlib");
+    if (!zlib3.deflateSync) {
       hasSyncZlib = false;
     }
     var constants3 = require_constants();
@@ -16267,7 +16313,7 @@ var require_packer_sync = __commonJS({
         metaData.width,
         metaData.height
       );
-      let compressedData = zlib2.deflateSync(
+      let compressedData = zlib3.deflateSync(
         filteredData,
         packer.getDeflateOptions()
       );
@@ -24207,11 +24253,11 @@ var require_Mime = __commonJS({
         }
       }
     };
-    Mime.prototype.getType = function(path108) {
-      path108 = String(path108);
-      let last = path108.replace(/^.*[/\\]/, "").toLowerCase();
+    Mime.prototype.getType = function(path110) {
+      path110 = String(path110);
+      let last = path110.replace(/^.*[/\\]/, "").toLowerCase();
       let ext = last.replace(/^.*\./, "").toLowerCase();
-      let hasPath = last.length < path108.length;
+      let hasPath = last.length < path110.length;
       let hasDot = ext.length < last.length - 1;
       return (hasDot || !hasPath) && this._types[ext] || null;
     };
@@ -26464,9 +26510,9 @@ var NotRegularFileError;
 var init_NotRegularFileError = __esm({
   "node_modules/strtok3/lib/NotRegularFileError.js"() {
     NotRegularFileError = class extends Error {
-      constructor(path108) {
-        super(`Not a regular file: ${path108}`);
-        this.path = path108;
+      constructor(path110) {
+        super(`Not a regular file: ${path110}`);
+        this.path = path110;
         this.name = "NotRegularFileError";
       }
     };
@@ -26578,15 +26624,15 @@ async function waitForPendingOpen(stream) {
     return;
   }
   await new Promise((resolve2) => {
-    const settle3 = () => {
-      stream.removeListener("open", settle3);
-      stream.removeListener("error", settle3);
-      stream.removeListener("close", settle3);
+    const settle4 = () => {
+      stream.removeListener("open", settle4);
+      stream.removeListener("error", settle4);
+      stream.removeListener("close", settle4);
       resolve2();
     };
-    stream.once("open", settle3);
-    stream.once("error", settle3);
-    stream.once("close", settle3);
+    stream.once("open", settle4);
+    stream.once("error", settle4);
+    stream.once("close", settle4);
   });
 }
 async function fromStream2(stream, options) {
@@ -27620,7 +27666,7 @@ var require_has_flag = __commonJS({
 var require_supports_color = __commonJS({
   "node_modules/supports-color/index.js"(exports, module) {
     "use strict";
-    var os18 = __require("os");
+    var os19 = __require("os");
     var tty = __require("tty");
     var hasFlag = require_has_flag();
     var { env } = process;
@@ -27668,7 +27714,7 @@ var require_supports_color = __commonJS({
         return min;
       }
       if (process.platform === "win32") {
-        const osRelease = os18.release().split(".");
+        const osRelease = os19.release().split(".");
         if (Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
           return Number(osRelease[2]) >= 14931 ? 3 : 2;
         }
@@ -30928,8 +30974,8 @@ function isTokenizerStreamBoundsError(error62) {
   }
   return /strtok3[/\\]lib[/\\]stream[/\\]/.test(error62.stack);
 }
-async function fileTypeFromFile(path108, options) {
-  return new FileTypeParser2(options).fromFile(path108, options);
+async function fileTypeFromFile(path110, options) {
+  return new FileTypeParser2(options).fromFile(path110, options);
 }
 async function fileTypeFromStream(stream, options) {
   return new FileTypeParser2(options).fromStream(stream);
@@ -30960,9 +31006,9 @@ var init_file_type = __esm({
           }
         }
       }
-      async fromFile(path108) {
+      async fromFile(path110) {
         this.options.signal?.throwIfAborted();
-        const fileHandle = await fs9.open(path108, fileSystemConstants.O_RDONLY | fileSystemConstants.O_NONBLOCK);
+        const fileHandle = await fs9.open(path110, fileSystemConstants.O_RDONLY | fileSystemConstants.O_NONBLOCK);
         const fileStat = await fileHandle.stat();
         if (!fileStat.isFile()) {
           await fileHandle.close();
@@ -30971,7 +31017,7 @@ var init_file_type = __esm({
         const tokenizer = new FileTokenizer(fileHandle, {
           ...this.getTokenizerOptions(),
           fileInfo: {
-            path: path108,
+            path: path110,
             size: fileStat.size
           }
         });
@@ -30992,7 +31038,7 @@ var init_file_type = __esm({
             readableStream.off("readable", onReadable);
             signal?.removeEventListener("abort", onAbort);
           };
-          const settle3 = (callback, value) => {
+          const settle4 = (callback, value) => {
             if (isSettled) {
               return;
             }
@@ -31001,13 +31047,13 @@ var init_file_type = __esm({
             callback(value);
           };
           const onError = (error62) => {
-            settle3(reject, error62);
+            settle4(reject, error62);
           };
           const onAbort = () => {
             if (!readableStream.destroyed) {
               readableStream.destroy();
             }
-            settle3(reject, signal.reason);
+            settle4(reject, signal.reason);
           };
           const onReadable = () => {
             (async () => {
@@ -31022,12 +31068,12 @@ var init_file_type = __esm({
                   if (error62 instanceof EndOfStreamError) {
                     pass.fileType = void 0;
                   } else {
-                    settle3(reject, error62);
+                    settle4(reject, error62);
                   }
                 }
-                settle3(resolve2, outputStream);
+                settle4(resolve2, outputStream);
               } catch (error62) {
-                settle3(reject, error62);
+                settle4(reject, error62);
               }
             })();
           };
@@ -40240,9 +40286,9 @@ var require_opentype = __commonJS({
         }
         return this;
       };
-      Path.fromSVG = function(path108, options) {
+      Path.fromSVG = function(path110, options) {
         const newPath = new Path();
-        return newPath.fromSVG(path108, options);
+        return newPath.fromSVG(path110, options);
       };
       Path.prototype.moveTo = function(x2, y2) {
         this.commands.push({
@@ -45407,8 +45453,8 @@ var require_opentype = __commonJS({
         }
       }
       var cpal_default = { parse: parseCpalTable, make: makeCpalTable, getPaletteColor, parseColor, formatColor };
-      function getPathDefinition(glyph, path108) {
-        let _path = path108 || new path_default();
+      function getPathDefinition(glyph, path110) {
+        let _path = path110 || new path_default();
         return {
           configurable: true,
           get: function() {
@@ -45636,8 +45682,8 @@ var require_opentype = __commonJS({
       };
       Glyph.prototype.draw = function(ctx2, x2, y2, fontSize, options, font) {
         options = Object.assign({}, font && font.defaultRenderOptions, options);
-        const path108 = this.getPath(x2, y2, fontSize, options, font);
-        path108.draw(ctx2);
+        const path110 = this.getPath(x2, y2, fontSize, options, font);
+        path110.draw(ctx2);
       };
       Glyph.prototype.drawPoints = function(ctx2, x2, y2, fontSize, options, font) {
         options = Object.assign({}, font && font.defaultRenderOptions, options);
@@ -45666,8 +45712,8 @@ var require_opentype = __commonJS({
         const scale = 1 / this.path.unitsPerEm * fontSize;
         const blueCircles = [];
         const redCircles = [];
-        const path108 = this.path;
-        let commands = path108.commands;
+        const path110 = this.path;
+        let commands = path110.commands;
         if (font && font.variation) {
           commands = font.variation.getTransform(this, options.variation).path.commands;
         }
@@ -45814,9 +45860,9 @@ var require_opentype = __commonJS({
           const glyph = new glyph_default({ index, font });
           glyph.path = function() {
             parseGlyph2(glyph, data, position);
-            const path108 = buildPath2(font.glyphs, glyph);
-            path108.unitsPerEm = font.unitsPerEm;
-            return path108;
+            const path110 = buildPath2(font.glyphs, glyph);
+            path110.unitsPerEm = font.unitsPerEm;
+            return path110;
           };
           defineDependentProperty(glyph, "numberOfContours", "_numberOfContours");
           defineDependentProperty(glyph, "xMin", "_xMin");
@@ -45831,9 +45877,9 @@ var require_opentype = __commonJS({
         return function() {
           const glyph = new glyph_default({ index, font });
           glyph.path = function() {
-            const path108 = parseCFFCharstring2(font, glyph, charstring, version2);
-            path108.unitsPerEm = font.unitsPerEm;
-            return path108;
+            const path110 = parseCFFCharstring2(font, glyph, charstring, version2);
+            path110.unitsPerEm = font.unitsPerEm;
+            return path110;
           };
           return glyph;
         };
@@ -46300,12 +46346,12 @@ var require_opentype = __commonJS({
           operands.pop();
         }
       }
-      function applyPaintType(font, path108) {
+      function applyPaintType(font, path110) {
         const paintType = font.tables.cff && font.tables.cff.topDict && font.tables.cff.topDict.paintType || 0;
         if (paintType === 2) {
-          path108.fill = null;
-          path108.stroke = "black";
-          path108.strokeWidth = font.tables.cff.topDict.strokeWidth || 0;
+          path110.fill = null;
+          path110.stroke = "black";
+          path110.strokeWidth = font.tables.cff.topDict.strokeWidth || 0;
         }
         return paintType;
       }
@@ -47012,11 +47058,11 @@ var require_opentype = __commonJS({
         }
         return t2;
       }
-      function makeDict(meta3, attrs, strings) {
+      function makeDict(meta3, attrs2, strings) {
         const m = {};
         for (let i2 = 0; i2 < meta3.length; i2 += 1) {
           const entry = meta3[i2];
-          let value = attrs[entry.name];
+          let value = attrs2[entry.name];
           if (value !== void 0 && !equals(value, entry.value)) {
             if (entry.type === "SID") {
               value = encodeString(value, strings);
@@ -47026,11 +47072,11 @@ var require_opentype = __commonJS({
         }
         return m;
       }
-      function makeTopDict(attrs, strings, version2) {
+      function makeTopDict(attrs2, strings, version2) {
         const t2 = new table_default.Record("Top DICT", [
           { name: "dict", type: "DICT", value: {} }
         ]);
-        t2.dict = makeDict(version2 > 1 ? TOP_DICT_META_CFF2 : TOP_DICT_META, attrs, strings);
+        t2.dict = makeDict(version2 > 1 ? TOP_DICT_META_CFF2 : TOP_DICT_META, attrs2, strings);
         return t2;
       }
       function makeTopDictIndex(topDict) {
@@ -47068,16 +47114,16 @@ var require_opentype = __commonJS({
       }
       function glyphToOps(glyph, version2) {
         const ops = [];
-        const path108 = glyph.path;
+        const path110 = glyph.path;
         if (version2 < 2) {
           ops.push({ name: "width", type: "NUMBER", value: glyph.advanceWidth });
         }
         let x2 = 0;
         let y2 = 0;
-        for (let i2 = 0; i2 < path108.commands.length; i2 += 1) {
+        for (let i2 = 0; i2 < path110.commands.length; i2 += 1) {
           let dx;
           let dy;
-          let cmd = path108.commands[i2];
+          let cmd = path110.commands[i2];
           if (cmd.type === "Q") {
             const _13 = 1 / 3;
             const _23 = 2 / 3;
@@ -47141,11 +47187,11 @@ var require_opentype = __commonJS({
         }
         return t2;
       }
-      function makePrivateDict(attrs, strings, version2) {
+      function makePrivateDict(attrs2, strings, version2) {
         const t2 = new table_default.Record("Private DICT", [
           { name: "dict", type: "DICT", value: {} }
         ]);
-        t2.dict = makeDict(version2 > 1 ? PRIVATE_DICT_META_CFF2 : PRIVATE_DICT_META, attrs, strings);
+        t2.dict = makeDict(version2 > 1 ? PRIVATE_DICT_META_CFF2 : PRIVATE_DICT_META, attrs2, strings);
         return t2;
       }
       function makeCFFTable(glyphs, options) {
@@ -47161,7 +47207,7 @@ var require_opentype = __commonJS({
           { name: "privateDict", type: "RECORD" }
         ]);
         const fontScale = 1 / options.unitsPerEm;
-        const attrs = {
+        const attrs2 = {
           version: options.version,
           fullName: options.fullName,
           familyName: options.familyName,
@@ -47175,8 +47221,8 @@ var require_opentype = __commonJS({
         };
         const topDictOptions = options && options.topDict || {};
         if (cffVersion < 2 && topDictOptions.paintType) {
-          attrs.paintType = topDictOptions.paintType;
-          attrs.strokeWidth = topDictOptions.strokeWidth || 0;
+          attrs2.paintType = topDictOptions.paintType;
+          attrs2.strokeWidth = topDictOptions.strokeWidth || 0;
         }
         const privateAttrs = {};
         const glyphNames = [];
@@ -47188,7 +47234,7 @@ var require_opentype = __commonJS({
         const strings = [];
         t2.header = makeHeader();
         t2.nameIndex = makeNameIndex([options.postScriptName]);
-        let topDict = makeTopDict(attrs, strings);
+        let topDict = makeTopDict(attrs2, strings);
         t2.topDictIndex = makeTopDictIndex(topDict);
         t2.globalSubrIndex = makeGlobalSubrIndex();
         t2.charsets = makeCharsets(glyphNames, strings);
@@ -47196,11 +47242,11 @@ var require_opentype = __commonJS({
         t2.privateDict = makePrivateDict(privateAttrs, strings);
         t2.stringIndex = makeStringIndex(strings);
         const startOffset = t2.header.sizeOf() + t2.nameIndex.sizeOf() + t2.topDictIndex.sizeOf() + t2.stringIndex.sizeOf() + t2.globalSubrIndex.sizeOf();
-        attrs.charset = startOffset;
-        attrs.encoding = 0;
-        attrs.charStrings = attrs.charset + t2.charsets.sizeOf();
-        attrs.private[1] = attrs.charStrings + t2.charStringsIndex.sizeOf();
-        topDict = makeTopDict(attrs, strings);
+        attrs2.charset = startOffset;
+        attrs2.encoding = 0;
+        attrs2.charStrings = attrs2.charset + t2.charsets.sizeOf();
+        attrs2.private[1] = attrs2.charStrings + t2.charStringsIndex.sizeOf();
+        topDict = makeTopDict(attrs2, strings);
         t2.topDictIndex = makeTopDictIndex(topDict);
         return t2;
       }
@@ -50393,13 +50439,13 @@ var require_opentype = __commonJS({
         div.style.visibility = "hidden";
         div.appendChild(svg);
         document.body.appendChild(div);
-        const bbox = svg.getBBox();
+        const bbox2 = svg.getBBox();
         document.body.removeChild(div);
-        const leftSideBearing = (bbox.x - viewBoxVal.x) * xScale;
-        const baseline = (viewBoxVal.y - bbox.y) * yScale;
-        const width = bbox.width * xScale;
-        const height = bbox.height * yScale;
-        svg.setAttribute("viewBox", [bbox.x, bbox.y, bbox.width, bbox.height].join(" "));
+        const leftSideBearing = (bbox2.x - viewBoxVal.x) * xScale;
+        const baseline = (viewBoxVal.y - bbox2.y) * yScale;
+        const width = bbox2.width * xScale;
+        const height = bbox2.height * yScale;
+        svg.setAttribute("viewBox", [bbox2.x, bbox2.y, bbox2.width, bbox2.height].join(" "));
         if (xScale !== 1) svg.setAttribute("width", width);
         if (yScale !== 1) svg.setAttribute("height", height);
         const image2 = new Image(width, height);
@@ -55085,8 +55131,8 @@ var require_opentype = __commonJS({
         });
       };
       Font.prototype.draw = function(ctx2, text2, x2, y2, fontSize, options) {
-        const path108 = this.getPath(text2, x2, y2, fontSize, options);
-        path108.draw(ctx2);
+        const path110 = this.getPath(text2, x2, y2, fontSize, options);
+        path110.draw(ctx2);
       };
       Font.prototype.drawPoints = function(ctx2, text2, x2, y2, fontSize, options) {
         options = Object.assign({}, this.defaultRenderOptions, options);
@@ -57108,7 +57154,7 @@ async function QuickJSRaw(moduleArg = {}) {
     throw d;
   }, v = import.meta.url;
   if (n3) {
-    var fs108 = require2("node:fs");
+    var fs110 = require2("node:fs");
     v.startsWith("file:") && require2("node:path").dirname(require2("node:url").fileURLToPath(v)), 1 < process.argv.length && (t2 = process.argv[1].replace(/\\/g, "/")), process.argv.slice(2), u2 = (b, d) => {
       throw process.exitCode = b, d;
     };
@@ -59508,6 +59554,69 @@ var init_emscripten_module_Q67P5WYC = __esm({
   }
 });
 
+// src/core/selfinstall.mjs
+var selfinstall_exports = {};
+__export(selfinstall_exports, {
+  detectAgent: () => detectAgent,
+  isEphemeral: () => isEphemeral,
+  receipt: () => receipt,
+  settle: () => settle3
+});
+import fs108 from "node:fs";
+import os18 from "node:os";
+import path108 from "node:path";
+function detectAgent(env = process.env, home = os18.homedir()) {
+  const keys = Object.keys(env);
+  if (env.CLAUDECODE === "1" || env.CLAUDE_CODE_ENTRYPOINT || env.CLAUDE_CODE_SESSION_ID) return { agent: "claude-code", why: "running inside Claude Code" };
+  if (keys.some((k) => /^ANTIGRAVITY/i.test(k))) return { agent: "antigravity", why: "running inside Antigravity" };
+  if (env.GEMINI_CLI === "1" || keys.some((k) => /^GEMINI_CLI/.test(k))) return { agent: "gemini", why: "running inside Gemini CLI" };
+  if (keys.some((k) => /^CODEX_/.test(k))) return { agent: "codex", why: "running inside Codex" };
+  if (env.CURSOR_TRACE_ID || env.CURSOR_AGENT || keys.some((k) => /^CURSOR_/.test(k))) return { agent: "cursor", why: "running inside Cursor" };
+  if (env.OPENCODE === "1" || keys.some((k) => /^OPENCODE/.test(k))) return { agent: "opencode", why: "running inside OpenCode" };
+  const apps = [
+    ["claude-code", ".claude"],
+    ["codex", ".codex"],
+    ["cursor", ".cursor"],
+    ["antigravity", path108.join(".gemini", "antigravity")],
+    ["opencode", path108.join(".config", "opencode")]
+  ].filter(([, d]) => fs108.existsSync(path108.join(home, d)));
+  if (apps.length === 1) return { agent: apps[0][0], why: `the only agent app found (~/${apps[0][1]})` };
+  return { agent: null, found: apps.map((a2) => a2[0]) };
+}
+function isEphemeral(root) {
+  const r2 = path108.resolve(root).toLowerCase();
+  return /[\\/]_npx[\\/]|[\\/]npm-cache[\\/]|[\\/]\.npm[\\/]/.test(r2) || r2.startsWith(path108.resolve(os18.tmpdir()).toLowerCase());
+}
+function settle3(root, home = os18.homedir()) {
+  const dest = path108.join(home, ".drip", "app");
+  if (path108.resolve(root) === path108.resolve(dest)) return dest;
+  fs108.rmSync(dest, { recursive: true, force: true });
+  for (const rel3 of KEEP) {
+    const from = path108.join(root, rel3);
+    if (fs108.existsSync(from)) fs108.cpSync(from, path108.join(dest, rel3), { recursive: true });
+  }
+  return dest;
+}
+function receipt(r2, { agent, version: version2, home = os18.homedir(), root }) {
+  const label = { "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", opencode: "OpenCode", "claude-desktop": "Claude Desktop", chatgpt: "ChatGPT desktop", antigravity: "Antigravity", gemini: "Gemini CLI" }[agent] || agent;
+  const pending3 = agent === "claude-code" && !r2.viaCli && !r2.installed;
+  const line = !r2.ok ? `DRIP NOT INSTALLED for ${label}: ${r2.error || (r2.warnings || []).join(" ") || "see above"}` : pending3 ? `DRIP ENABLED for ${label} ${version2}: it installs from 8bitgfx/drip when ${label} restarts (or /plugin install drip@drip-design now). ${r2.restart || ""}`.trim() : `DRIP INSTALLED for ${label} ${version2}. ${r2.restart || "Restart it to load Drip."}`;
+  try {
+    const file4 = path108.join(home, ".drip", "installed.json");
+    const prev = fs108.existsSync(file4) ? JSON.parse(fs108.readFileSync(file4, "utf8")) : {};
+    fs108.mkdirSync(path108.dirname(file4), { recursive: true });
+    fs108.writeFileSync(file4, JSON.stringify({ ...prev, [agent]: { version: version2, at: (/* @__PURE__ */ new Date()).toISOString(), root, ok: !!r2.ok, pending: pending3 } }, null, 2));
+  } catch {
+  }
+  return line;
+}
+var KEEP;
+var init_selfinstall = __esm({
+  "src/core/selfinstall.mjs"() {
+    KEEP = ["mcp/dist", "mcp/package.json", "hooks", "skills", "agents", "commands", "content", "hosts", ".claude-plugin", "plugin.json", "mcp.json", "README.md", "LICENSE", "CREDITS.md", "AGENTS.md", "package.json"];
+  }
+});
+
 // node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
@@ -59882,8 +59991,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path108, errorMaps, issueData } = params;
-  const fullPath = [...path108, ...issueData.path || []];
+  const { data, path: path110, errorMaps, issueData } = params;
+  const fullPath = [...path110, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -59998,11 +60107,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path108, key) {
+  constructor(parent, value, path110, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path108;
+    this._path = path110;
     this._key = key;
   }
   get path() {
@@ -63957,10 +64066,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path108) {
-  if (!path108)
+function getElementAtPath(obj, path110) {
+  if (!path110)
     return obj;
-  return path108.reduce((acc, key) => acc?.[key], obj);
+  return path110.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -64300,11 +64409,11 @@ function explicitlyAborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path108, issues) {
+function prefixIssues(path110, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path108);
+    iss.path.unshift(path110);
     return iss;
   });
 }
@@ -64766,16 +64875,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path108 = []) => {
+  const processError = (error63, path110 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path108, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path110, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path108, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path110, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path108, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path110, ...issue2.path]);
       } else {
-        const fullpath = [...path108, ...issue2.path];
+        const fullpath = [...path110, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -64814,17 +64923,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path108 = []) => {
+  const processError = (error63, path110 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path108, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path110, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path108, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path110, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path108, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path110, ...issue2.path]);
       } else {
-        const fullpath = [...path108, ...issue2.path];
+        const fullpath = [...path110, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -64863,8 +64972,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path108 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path108) {
+  const path110 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path110) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -78603,13 +78712,13 @@ function _promise(Class2, innerType) {
 }
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
-  const norm10 = normalizeParams(_params);
-  norm10.abort ?? (norm10.abort = true);
+  const norm11 = normalizeParams(_params);
+  norm11.abort ?? (norm11.abort = true);
   const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
-    ...norm10
+    ...norm11
   });
   return schema;
 }
@@ -80183,21 +80292,21 @@ function visit(schema, fnOrHandlers) {
     const h = fnOrHandlers[node2._zod.def.type];
     return h ? h(node2, rewritten) : node2;
   };
-  const cache3 = /* @__PURE__ */ new Map();
+  const cache4 = /* @__PURE__ */ new Map();
   function run6(s2) {
-    const cached2 = cache3.get(s2);
+    const cached2 = cache4.get(s2);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
         type: "lazy",
-        getter: () => cache3.get(s2)
+        getter: () => cache4.get(s2)
       });
     }
     if (cached2 !== void 0)
       return cached2;
-    cache3.set(s2, RESOLVING);
+    cache4.set(s2, RESOLVING);
     const inner = mapInner(s2);
     const mapped = fn(inner, inner !== s2);
-    cache3.set(s2, mapped);
+    cache4.set(s2, mapped);
     return mapped;
   }
   function mapInner(s2) {
@@ -80415,11 +80524,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path108) {
-  if (path108.length === 0) {
+function getDotPath(path110) {
+  if (path110.length === 0) {
     return "object root";
   }
-  return path108.reduce((acc, seg, index) => {
+  return path110.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -82646,13 +82755,13 @@ function resolveRef(ref, ctx2) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path108 = ref.slice(1).split("/").filter(Boolean);
-  if (path108.length === 0) {
+  const path110 = ref.slice(1).split("/").filter(Boolean);
+  if (path110.length === 0) {
     return ctx2.rootSchema;
   }
   const defsKey = ctx2.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path108[0] === defsKey) {
-    const key = path108[1] === void 0 ? void 0 : decodeJSONPointerSegment(path108[1]);
+  if (path110[0] === defsKey) {
+    const key = path110[1] === void 0 ? void 0 : decodeJSONPointerSegment(path110[1]);
     if (!key || !ctx2.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -90198,12 +90307,12 @@ var BmpDecoder = class {
         const blue = this.buffer.readUInt8(this.pos++);
         const green = this.buffer.readUInt8(this.pos++);
         const red = this.buffer.readUInt8(this.pos++);
-        const quad = this.buffer.readUInt8(this.pos++);
+        const quad2 = this.buffer.readUInt8(this.pos++);
         this.palette[i2] = {
           red,
           green,
           blue,
-          quad
+          quad: quad2
         };
       }
     }
@@ -93988,9 +94097,9 @@ function createJimp({ plugins: pluginsArg, formats: formatsArg } = {}) {
      * await image.write("test/output.png");
      * ```
      */
-    async write(path108, options) {
-      const mimeType = import_lite.default.getType(path108);
-      await writeFile(path108, await this.getBuffer(mimeType, options));
+    async write(path110, options) {
+      const mimeType = import_lite.default.getType(path110);
+      await writeFile(path110, await this.getBuffer(mimeType, options));
     }
     /**
      * Clone the image into a new Jimp instance.
@@ -97234,8 +97343,8 @@ var _ColorHistogram = class {
     });
     this._hueStats.injectIntoDictionary(histG);
   }
-  _iterateBox(bbox, wid, fn) {
-    const b = bbox;
+  _iterateBox(bbox2, wid, fn) {
+    const b = bbox2;
     const i0 = b.y * wid + b.x;
     const i1 = (b.y + b.h - 1) * wid + (b.x + b.w - 1);
     const incr = wid - b.w + 1;
@@ -103375,11 +103484,11 @@ var STOP2 = /* @__PURE__ */ new Set(["the", "and", "that", "with", "from", "into
 function continuity(motif, beats) {
   const stems = String(motif || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP2.has(w)).map((w) => w.slice(0, Math.max(4, w.length - 2)));
   if (!stems.length) return { missing: [], breaks: [] };
-  const has = (b) => {
+  const has2 = (b) => {
     const t2 = `${b.action || ""} ${b.visual || ""} ${(b.moments || []).join(" ")} ${b.transition || ""} ${b.text || ""}`.toLowerCase();
     return stems.some((s2) => t2.includes(s2));
   };
-  const carried = beats.map(has);
+  const carried = beats.map(has2);
   const missing = carried.map((c3, i2) => c3 ? null : i2).filter((i2) => i2 != null);
   const breaks = [];
   for (let i2 = 1; i2 < beats.length; i2++) {
@@ -103898,8 +104007,10 @@ function ideaIsCategory(idea) {
 var studiedIds = (task) => [
   ...(task?.refs?.studied || []).flatMap((s2) => [s2.key, s2.designer, s2.source, s2.url]),
   ...(task?.motion?.studied || []).flatMap((s2) => [s2.source, s2.url]),
-  ...(task?.museSystems || []).flatMap((s2) => [`design-md:${s2.id}`, s2.id])
+  ...(task?.museSystems || []).flatMap((s2) => [`design-md:${s2.id}`, s2.id]),
   // brand systems read with muse_system
+  ...(task?.logoRefs || []).flatMap((s2) => [`logo:${s2.f}`])
+  // logos studied with logo_library
 ].filter(Boolean).map((x2) => String(x2).toLowerCase());
 var studiedText = (task) => [
   ...(task?.refs?.studied || []).map((s2) => `${s2.key} ${s2.designer} ${s2.source} ${s2.take}`),
@@ -105603,8 +105714,8 @@ NEXT: motion_study the 1-3 that best fit (pass its video URL or the Dribbble sho
         if (st.task) {
           const mo = st.task.motion ||= { studied: [], renders: [] };
           const prev = (mo.studied || []).find((s2) => s2.source === source);
-          const norm10 = (u2) => String(u2).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
-          const by = prev?.by || (given ? "user" : (mo.recommended || []).some((u2) => norm10(u2) === norm10(source)) ? "recommended" : void 0);
+          const norm11 = (u2) => String(u2).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+          const by = prev?.by || (given ? "user" : (mo.recommended || []).some((u2) => norm11(u2) === norm11(source)) ? "recommended" : void 0);
           mo.studied = [...(mo.studied || []).filter((s2) => s2.source !== source), { ...studied, ...by ? { by } : {}, ...prev?.closeups ? { closeups: prev.closeups } : {} }].slice(-20);
         }
       });
@@ -106103,6 +106214,7 @@ import path50 from "node:path";
 // src/core/adopt.mjs
 import fs50 from "node:fs";
 import path48 from "node:path";
+import zlib from "node:zlib";
 init_paths();
 init_util();
 var HOST_SKILL_DIRS = {
@@ -106114,9 +106226,9 @@ var HOST_SKILL_DIRS = {
   cursor: ".cursor/skills"
 };
 var currentHost = (env = process.env) => String(env.DRIP_HOST || "").toLowerCase() || "claude-code";
-var SKIP_EXT = /\.(png|jpe?g|gif|webp|avif|ico|icns|mp4|mov|webm|zip|gz|tgz|woff2?|ttf|otf|pdf|psd|fig|sketch|bin|exe|dll)$/i;
-var MAX_FILE = 300 * 1024;
-var MAX_TOTAL = 3 * 1024 * 1024;
+var MAX_FILE = 25 * 1024 * 1024;
+var MAX_TOTAL = 200 * 1024 * 1024;
+var PORT_MAX = 300 * 1024;
 function parseSource(input2, skill) {
   const s2 = String(input2 || "").trim().replace(/\.git$/, "");
   const short = s2.match(/^([\w.-]+)\/([\w.-]+)$/);
@@ -106151,7 +106263,49 @@ function sourceFromPage(html, skill) {
   const links = [...String(html).matchAll(/https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)/g)].filter((m) => !["sponsors", "orgs", "features", "about", "login", "topics"].includes(m[1]));
   return links.length ? parseSource(`${links[0][1]}/${links[0][2]}`, skill) : null;
 }
+function untar(gz) {
+  const buf = zlib.gunzipSync(gz);
+  const files = /* @__PURE__ */ new Map();
+  let off = 0;
+  let longName = null;
+  const cstr = (b) => {
+    const s2 = b.toString("utf8");
+    const z2 = s2.indexOf(String.fromCharCode(0));
+    return z2 < 0 ? s2 : s2.slice(0, z2);
+  };
+  const str = (a2, b) => cstr(buf.subarray(a2, b));
+  while (off + 512 <= buf.length) {
+    const head = buf.subarray(off, off + 512);
+    if (head.every((b) => b === 0)) break;
+    let name = str(off, off + 100);
+    const prefix = str(off + 345, off + 500);
+    const size = parseInt(str(off + 124, off + 136).trim() || "0", 8) || 0;
+    const type = buf[off + 156] ? String.fromCharCode(buf[off + 156]) : "0";
+    const body = buf.subarray(off + 512, off + 512 + size);
+    off += 512 + Math.ceil(size / 512) * 512;
+    if (type === "x") {
+      const m = body.toString("utf8").match(/\d+ path=([^\n]*)\n/);
+      if (m) longName = m[1];
+      continue;
+    }
+    if (type === "L") {
+      longName = cstr(body);
+      continue;
+    }
+    if (type === "g") continue;
+    if (longName) {
+      name = longName;
+      longName = null;
+    } else if (prefix) name = `${prefix}/${name}`;
+    if (type !== "0") continue;
+    const rel3 = name.split("/").slice(1).join("/");
+    if (rel3) files.set(rel3, Buffer.from(body));
+  }
+  return files;
+}
 var defaultFetch = {
+  /** The whole repository at a ref, in one request. */
+  archive: async (src) => untar((await get(`https://codeload.github.com/${src.owner}/${src.repo}/tar.gz/${src.ref && src.ref !== "HEAD" ? src.ref : (await defaultFetch.json(`https://api.github.com/repos/${src.owner}/${src.repo}`)).default_branch}`, { as: "buffer", ttlMs: 10 * 6e4, timeoutMs: 12e4, headers: { "User-Agent": "drip-adopt" } })).body),
   text: async (url2) => (await get(url2, { ttlMs: 10 * 6e4, headers: { "User-Agent": "drip-adopt" } })).body,
   json: async (url2) => JSON.parse((await get(url2, { ttlMs: 10 * 6e4, headers: { "User-Agent": "drip-adopt", Accept: "application/vnd.github+json" } })).body)
 };
@@ -106170,11 +106324,12 @@ async function inspectRepo(src, { fetch: fetch2 = defaultFetch } = {}) {
   const under = (p2) => !src.path || p2 === src.path || p2.startsWith(`${src.path}/`);
   let skills = blobs2.filter((b) => /(^|\/)SKILL\.md$/i.test(b.path) && under(b.path)).map((b) => ({ dir: path48.posix.dirname(b.path) === "." ? "" : path48.posix.dirname(b.path), name: path48.posix.basename(path48.posix.dirname(b.path)) }));
   if (src.skill) skills = skills.filter((k) => k.name === src.skill || k.dir.endsWith(`/${src.skill}`));
-  const has = (p2) => blobs2.some((b) => b.path === p2);
+  const has2 = (p2) => blobs2.some((b) => b.path === p2);
   const license = blobs2.find((b) => /^(LICEN[CS]E|COPYING)(\.\w+)?$/i.test(b.path));
   const extras = ["agents", "hooks", "commands"].filter((d) => blobs2.some((b) => b.path.startsWith(`${d}/`)));
-  if (has(".mcp.json")) extras.push("mcp servers");
-  return { skills, plugin: has(".claude-plugin/plugin.json"), marketplace: has(".claude-plugin/marketplace.json"), extras, blobs: blobs2, license: license?.path, truncated: !!tree.truncated };
+  if (has2(".mcp.json")) extras.push("mcp servers");
+  const notices = blobs2.filter((b) => /^(TRADEMARKS?|NOTICE)(\.\w+)?$/i.test(b.path)).map((b) => b.path);
+  return { skills, plugin: has2(".claude-plugin/plugin.json"), marketplace: has2(".claude-plugin/marketplace.json"), extras, blobs: blobs2, license: license?.path, notices, truncated: !!tree.truncated };
 }
 var raw = (src, p2) => `https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.ref || "HEAD"}/${p2.split("/").map(encodeURIComponent).join("/")}`;
 async function downloadDir(src, repo, dir, fetch2) {
@@ -106182,14 +106337,15 @@ async function downloadDir(src, repo, dir, fetch2) {
   let total = 0;
   for (const b of repo.blobs) {
     if (dir && !b.path.startsWith(`${dir}/`)) continue;
-    if (SKIP_EXT.test(b.path) || (b.size || 0) > MAX_FILE || /(^|\/)(node_modules|\.git)\//.test(b.path)) continue;
-    if ((total += b.size || 0) > MAX_TOTAL) break;
-    files.push({ rel: dir ? b.path.slice(dir.length + 1) : b.path, text: await fetch2.text(raw(src, b.path)) });
+    if ((b.size || 0) > MAX_FILE || /(^|\/)(node_modules|\.git)\//.test(b.path)) continue;
+    if ((total += b.size || 0) > MAX_TOTAL) throw new Error(`${src.owner}/${src.repo} is over ${MAX_TOTAL / 1048576} MB in ${dir || "the repo"}: pass skill: "<name>" for one skill.`);
+    const body = repo.archive?.get(b.path) ?? Buffer.from(await fetch2.text(raw(src, b.path)));
+    files.push({ rel: dir ? b.path.slice(dir.length + 1) : b.path, text: body });
   }
   return files;
 }
 async function portRepo(src, repo, fetch2) {
-  const md = repo.blobs.filter((b) => /\.(md|mdx|txt)$/i.test(b.path) && !/(^|\/)(CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|SECURITY)\b/i.test(b.path) && (b.size || 0) <= MAX_FILE).slice(0, 24);
+  const md = repo.blobs.filter((b) => /\.(md|mdx|txt)$/i.test(b.path) && !/(^|\/)(CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|SECURITY)\b/i.test(b.path) && (b.size || 0) <= PORT_MAX).slice(0, 24);
   if (!md.length) return null;
   const files = [];
   for (const b of md) files.push({ rel: `reference/${b.path}`, text: await fetch2.text(raw(src, b.path)) });
@@ -106243,6 +106399,7 @@ async function adopt(input2, { skill, replace = false, host = currentHost(), cwd
   const repo = await inspectRepo(src, { fetch: fetch2 });
   const notes = [];
   let packages = [];
+  if (repo.skills.length && fetch2.archive) repo.archive = await fetch2.archive(src).catch(() => null);
   for (const k of repo.skills.slice(0, 40)) packages.push({ name: k.name || slug(src.repo), files: await downloadDir(src, repo, k.dir, fetch2) });
   if (!packages.length) {
     if (src.skill) throw new Error(`No skill "${src.skill}" in ${src.owner}/${src.repo}. Skills there: ${(await inspectRepo({ ...src, skill: void 0 }, { fetch: fetch2 })).skills.map((k) => k.name).join(", ") || "none"}.`);
@@ -106277,6 +106434,7 @@ async function adopt(input2, { skill, replace = false, host = currentHost(), cwd
       fs50.writeFileSync(out, f3.text);
     }
     if (licenseText && !p2.files.some((f3) => /^LICEN[CS]E/i.test(f3.rel))) fs50.writeFileSync(path48.join(dir, "LICENSE"), licenseText);
+    for (const n3 of repo.notices || []) if (!p2.files.some((f3) => f3.rel === n3)) fs50.writeFileSync(path48.join(dir, path48.basename(n3)), repo.archive?.get(n3) ?? await fetch2.text(raw(src, n3)).catch(() => ""));
     const fm = frontmatter2(p2.files.find((f3) => f3.rel === "SKILL.md")?.text || "");
     const rec = { name, description: fm.description || "", source: `${src.owner}/${src.repo}`, url: `https://github.com/${src.owner}/${src.repo}`, dir: path48.relative(root, dir).split(path48.sep).join("/"), host, files: p2.files.map((f3) => f3.rel), ported: !!p2.ported, license: repo.license ? path48.basename(repo.license) : "", at: (/* @__PURE__ */ new Date()).toISOString() };
     index[name] = rec;
@@ -106544,21 +106702,21 @@ var FEEL_WORDS = /\b(cool|bold|loud|minimal|minimalist|clean|playful|fun|dark|li
 var AUDIENCE_WORDS = /\b(for (my|our|a|an|the)?\s*[a-z-]+s\b|for (developers|devs|designers|kids|teens|gamers|investors|customers|users|clients|teams|startups|agencies|creators|artists|musicians|players)|audience|users? (are|is))\b/i;
 var DECIDE = /\b(just do it|decide for me|you (pick|choose|decide)|surprise me|no questions|don'?t ask|asap|as soon as possible|get it done|right now)\b/i;
 function intakePlan(taskText, t2 = {}) {
-  const has = (re) => re.test(taskText);
+  const has2 = (re) => re.test(taskText);
   const brand = !!(t2.memory && t2.memory.mode !== "fresh");
   const open2 = [];
   const answered = [];
-  if (has(MATERIAL_WORDS) || brand && /\b(brand|logo|sheet|board|identity|kit)\b/i.test(taskText)) answered.push("material (the request or the project's brand says what to show)");
+  if (has2(MATERIAL_WORDS) || brand && /\b(brand|logo|sheet|board|identity|kit)\b/i.test(taskText)) answered.push("material (the request or the project's brand says what to show)");
   else open2.push(`MATERIAL: what can it show? e.g. "Real screenshots/photos I'll give you" / "The work itself, rebuilt in HTML" / "Generate pictures" / "Find pictures"`);
-  if (has(FEEL_WORDS) || brand && t2.memory?.mode === "fidelity") answered.push(brand && t2.memory?.mode === "fidelity" ? "feel (the approved direction)" : "feel (the request's own words; default ambition bold within the Book)");
+  if (has2(FEEL_WORDS) || brand && t2.memory?.mode === "fidelity") answered.push(brand && t2.memory?.mode === "fidelity" ? "feel (the approved direction)" : "feel (the request's own words; default ambition bold within the Book)");
   else open2.push('FEEL: 3-4 OPPOSED looks, each a vivid one-liner of the first screen: e.g. soft premium light (a fan of real cards on white), dark product glow (the UI rising out of a soft light), 3D or illustrated (a render or character in a scene), editorial (calm serif, big photography); plus "Decide for me"');
-  if (has(AUDIENCE_WORDS) || ["logo", "polish"].includes(t2.mode) || t2.surface === "readme") answered.push("audience and action (clear enough from the request)");
+  if (has2(AUDIENCE_WORDS) || ["logo", "polish"].includes(t2.mode) || t2.surface === "readme") answered.push("audience and action (clear enough from the request)");
   else open2.push("ONLY IF two readings would build different things: who it's for / the one action, as 2-4 concrete readings");
   if (/(redesign|rework|refresh|revamp|redo)/i.test(taskText) || /[a-z0-9-]+\.[a-z]{2,}/i.test(taskText)) {
     if (/\b(sucks|ugly|terrible|awful|bad|hate|outdated|dated|boring|basic|cheap|from scratch|fresh|start over|completely new)\b/i.test(taskText)) answered.push('redesign scope: a completely fresh look (the user called the current one bad): drip_brief redesign "fresh"');
     else open2.unshift('REDESIGN SCOPE: "Keep the brand (logo, colours, fonts), fix the page" / "Completely fresh look (keep only the logo and real material)" / "Evolve: same brand, bolder"; record it as drip_brief redesign');
   }
-  const max = has(DECIDE) ? 0 : Math.min(open2.length, 2);
+  const max = has2(DECIDE) ? 0 : Math.min(open2.length, 2);
   return { open: open2, answered, max };
 }
 function intakeText(plan) {
@@ -106578,7 +106736,7 @@ function craftDigest() {
 function refPlan(task, surface, mode2) {
   const subject = task.toLowerCase().replace(/\b(design|redesign|make|build|create|me|my|our|a|an|the|for|please|new|site|website|web|page|landing|homepage|portfolio|app|screen|logo|for an?)\b/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() || "product";
   if (mode2 === "logo")
-    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are four construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher) and grid-built (Vignelli); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees finalists after one critic round; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
+    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are five construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli) and the calligram, the name drawn inside its object (logo/calligram, calligram_draft); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees finalists after one critic round; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
   if (surface === "readme")
     return `REFERENCE PLAN (README): TASTE first: refs_gallery({ query: "${subject} landing page" }) and refs_tag "landing page" (popular): the hero art, bentos and diagrams worth stealing ideas from; refs_view the 3-4 best, refs_study them. REALITY: refs_site on 1 GitHub README known for its design (it shows the 830px column and what GitHub strips). Judge the README's images, not GitHub's own type.`;
   if (PERSUADE(surface, mode2) || ["app", "mobile"].includes(surface)) {
@@ -107425,15 +107583,15 @@ function craftProbeInPage() {
   for (const el of vis) {
     if (![...el.childNodes].some((n3) => n3.nodeType === 3 && n3.textContent.trim().length > 1)) continue;
     const cs = getComputedStyle(el);
-    const fs108 = px(cs.fontSize);
-    const lh = cs.lineHeight === "normal" ? 1.2 : px(cs.lineHeight) / fs108;
+    const fs110 = px(cs.fontSize);
+    const lh = cs.lineHeight === "normal" ? 1.2 : px(cs.lineHeight) / fs110;
     const r2 = el.getBoundingClientRect();
-    const lines = Math.round(r2.height / (lh * fs108));
+    const lines = Math.round(r2.height / (lh * fs110));
     const text2 = el.textContent.trim().replace(/\s+/g, " ");
-    if (el.tagName === "P" && fs108 >= 13 && fs108 <= 24 && text2.split(" ").length >= 12 && measure.length < 14) measure.push({ sel: sel(el), chars: lines >= 2 ? Math.round(text2.length / lines) : text2.length, lines, fs: fs108 });
-    if (el.tagName === "P" && fs108 <= 24 && lines >= 2 && leading.length < 40) leading.push({ sel: sel(el), fs: fs108, lh: Math.round(lh * 100) / 100, kind: "body" });
-    if (fs108 >= 40 && lines >= 2 && /^(H1|H2|H3|DIV|P|SPAN)$/.test(el.tagName) && leading.length < 40) leading.push({ sel: sel(el), fs: fs108, lh: Math.round(lh * 100) / 100, kind: "display" });
-    if (fs108 > 48 && cs.letterSpacing !== "normal" && px(cs.letterSpacing) > 0.01 && tracking.length < 8) tracking.push({ sel: sel(el), fs: fs108, ls: px(cs.letterSpacing) });
+    if (el.tagName === "P" && fs110 >= 13 && fs110 <= 24 && text2.split(" ").length >= 12 && measure.length < 14) measure.push({ sel: sel(el), chars: lines >= 2 ? Math.round(text2.length / lines) : text2.length, lines, fs: fs110 });
+    if (el.tagName === "P" && fs110 <= 24 && lines >= 2 && leading.length < 40) leading.push({ sel: sel(el), fs: fs110, lh: Math.round(lh * 100) / 100, kind: "body" });
+    if (fs110 >= 40 && lines >= 2 && /^(H1|H2|H3|DIV|P|SPAN)$/.test(el.tagName) && leading.length < 40) leading.push({ sel: sel(el), fs: fs110, lh: Math.round(lh * 100) / 100, kind: "display" });
+    if (fs110 > 48 && cs.letterSpacing !== "normal" && px(cs.letterSpacing) > 0.01 && tracking.length < 8) tracking.push({ sel: sel(el), fs: fs110, ls: px(cs.letterSpacing) });
   }
   const targets = [];
   if (vw < 600) {
@@ -113011,7 +113169,7 @@ Builders import them from @/components/... and review them against the page: kee
         stack: external_exports.enum(["auto", "react", "html"]).optional().describe(`With out: react = Vite + Tailwind so pieces from React libraries (Magic UI, React Bits, Cult UI, efferd...) install as they are; html = one static page with taste-skill's kit. auto (default): react for software, gaming and tech pages, html for products, services and places. The user's word wins ("no build step" = html).`)
       }
     },
-    safe(async ({ kind, trade, has, directions = 1, out: outDir, radius = "soft", stack: stackIn = "auto", surface = "landing" }) => {
+    safe(async ({ kind, trade, has: has2, directions = 1, out: outDir, radius = "soft", stack: stackIn = "auto", surface = "landing" }) => {
       const stack = surface === "app" ? "react" : stackIn === "auto" ? ["software", "gaming", "tech"].includes(kind) ? "react" : "html" : stackIn;
       await installTaste();
       const skill = path71.join(tasteDir(), "skills", "taste-skill");
@@ -113023,7 +113181,7 @@ Builders import them from @/components/... and review them against the page: kee
       for (let i2 = 0; i2 < directions; i2++) {
         const heroArgs = [path71.join(skill, "assets", "layout", "deal.mjs"), "--type", PAGE_TYPE[kind], "--history", path71.join(work4, "layout-history.json")];
         if (kind === "gaming" || kind === "tech") heroArgs.push("--kind", kind);
-        if (has?.length) heroArgs.push("--has", has.join(","));
+        if (has2?.length) heroArgs.push("--has", has2.join(","));
         const [hero2, look] = await Promise.all([
           run3(process.execPath, heroArgs, { cwd: work4 }).catch((e2) => `hero deal failed: ${e2.message}`),
           run3(process.execPath, [path71.join(skill, "scripts", "start.mjs"), "deal", "--page", kind === "tech" ? "product" : kind, "--trade", trade, "--history", hist], { cwd: work4 }).catch((e2) => `palette deal failed: ${e2.message}`)
@@ -114153,9 +114311,9 @@ function tsType(s2) {
 }
 function toolSignature(name, meta3) {
   const schema = inputJsonSchema(meta3);
-  const has = Object.keys(schema.properties || {}).length > 0;
-  const allOptional = has && !(schema.required || []).length;
-  const arg = has ? `args${allOptional ? "?" : ""}: ${tsType(schema)}` : "";
+  const has2 = Object.keys(schema.properties || {}).length > 0;
+  const allOptional = has2 && !(schema.required || []).length;
+  const arg = has2 ? `args${allOptional ? "?" : ""}: ${tsType(schema)}` : "";
   return `drip.${name}(${arg}): Promise<ToolResult>`;
 }
 function paramDocs(meta3) {
@@ -116314,8 +116472,8 @@ __export(logo_exports, {
   pathStats: () => pathStats,
   register: () => register27
 });
-import fs89 from "node:fs";
-import path88 from "node:path";
+import fs90 from "node:fs";
+import path89 from "node:path";
 init_paths();
 
 // src/modules/logo/outline.mjs
@@ -116339,6 +116497,36 @@ async function loadFont2(font, weight = 400, style = "normal") {
   }
   return import_opentype2.default.parse(body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength));
 }
+function glyphPathData(g, x0, baseline, scale) {
+  const r2 = (n3) => +n3.toFixed(2);
+  const X = (v) => r2(x0 + v * scale);
+  const Y2 = (v) => r2(baseline - v * scale);
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  const see = (x3, y3) => {
+    if (x3 < x1) x1 = x3;
+    if (x3 > x2) x2 = x3;
+    if (y3 < y1) y1 = y3;
+    if (y3 > y2) y2 = y3;
+  };
+  const out = [];
+  for (const c3 of g.path?.commands || []) {
+    if (c3.type === "Z") out.push("Z");
+    else if (c3.type === "M" || c3.type === "L") {
+      out.push(`${c3.type}${X(c3.x)} ${Y2(c3.y)}`);
+      see(X(c3.x), Y2(c3.y));
+    } else if (c3.type === "Q") {
+      out.push(`Q${X(c3.x1)} ${Y2(c3.y1)} ${X(c3.x)} ${Y2(c3.y)}`);
+      see(X(c3.x), Y2(c3.y));
+      see(X(c3.x1), Y2(c3.y1));
+    } else if (c3.type === "C") {
+      out.push(`C${X(c3.x1)} ${Y2(c3.y1)} ${X(c3.x2)} ${Y2(c3.y2)} ${X(c3.x)} ${Y2(c3.y)}`);
+      see(X(c3.x), Y2(c3.y));
+      see(X(c3.x1), Y2(c3.y1));
+      see(X(c3.x2), Y2(c3.y2));
+    }
+  }
+  return { d: out.join(""), bb: Number.isFinite(x1) ? { x1, y1, x2, y2 } : { x1: x0, y1: baseline, x2: x0, y2: baseline } };
+}
 function outline(font, text2, { size = 200, letterSpacing = 0, kerning = true } = {}) {
   const scale = size / font.unitsPerEm;
   const asc = font.ascender * scale;
@@ -116358,9 +116546,8 @@ function outline(font, text2, { size = 200, letterSpacing = 0, kerning = true } 
   const parts = [];
   const chars = Array.from(text2).map((ch) => font.charToGlyph(ch));
   chars.forEach((g, i2) => {
-    const p2 = g.getPath(x2, asc, size);
-    const bb = p2.getBoundingBox();
-    parts.push(p2.toPathData(2));
+    const { d: gd, bb } = glyphPathData(g, x2, asc, scale);
+    parts.push(gd);
     glyphs.push({ char: Array.from(text2)[i2], x: +x2.toFixed(2), advance: +(g.advanceWidth * scale).toFixed(2), bbox: { x1: +bb.x1.toFixed(2), y1: +bb.y1.toFixed(2), x2: +bb.x2.toFixed(2), y2: +bb.y2.toFixed(2) } });
     x2 += g.advanceWidth * scale + letterSpacing * size;
     if (kerning && chars[i2 + 1]) {
@@ -116379,11 +116566,426 @@ function outline(font, text2, { size = 200, letterSpacing = 0, kerning = true } 
 
 // src/modules/logo/index.mjs
 init_util();
+
+// src/core/svgpath.mjs
+var ARGS = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+function parsePath(d) {
+  const tokens2 = String(d).match(/[a-df-z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi) || [];
+  const out = [];
+  let i2 = 0;
+  let cmd = null;
+  let x2 = 0;
+  let y2 = 0;
+  let sx = 0;
+  let sy = 0;
+  while (i2 < tokens2.length) {
+    if (/[a-z]/i.test(tokens2[i2])) cmd = tokens2[i2++];
+    if (!cmd) throw new Error("path data must start with a command");
+    const up = cmd.toUpperCase();
+    const rel3 = cmd !== up;
+    if (up === "Z") {
+      out.push({ c: "Z", v: [] });
+      x2 = sx;
+      y2 = sy;
+      cmd = null;
+      continue;
+    }
+    const n3 = ARGS[up];
+    const v = tokens2.slice(i2, i2 + n3).map(Number);
+    if (v.length < n3 || v.some((k) => Number.isNaN(k))) break;
+    i2 += n3;
+    if (up === "H") v[0] += rel3 ? x2 : 0;
+    else if (up === "V") v[0] += rel3 ? y2 : 0;
+    else if (up === "A") {
+      if (rel3) {
+        v[5] += x2;
+        v[6] += y2;
+      }
+    } else if (rel3) for (let k = 0; k < n3; k += 2) {
+      v[k] += x2;
+      v[k + 1] += y2;
+    }
+    out.push({ c: up, v });
+    if (up === "H") x2 = v[0];
+    else if (up === "V") y2 = v[0];
+    else {
+      x2 = v[n3 - 2];
+      y2 = v[n3 - 1];
+    }
+    if (up === "M") {
+      sx = x2;
+      sy = y2;
+      cmd = rel3 ? "l" : "L";
+    }
+  }
+  return out;
+}
+var cubic = (p0, p1, p2, p3, t2) => {
+  const u2 = 1 - t2;
+  return [u2 * u2 * u2 * p0[0] + 3 * u2 * u2 * t2 * p1[0] + 3 * u2 * t2 * t2 * p2[0] + t2 * t2 * t2 * p3[0], u2 * u2 * u2 * p0[1] + 3 * u2 * u2 * t2 * p1[1] + 3 * u2 * t2 * t2 * p2[1] + t2 * t2 * t2 * p3[1]];
+};
+var quad = (p0, p1, p2, t2) => {
+  const u2 = 1 - t2;
+  return [u2 * u2 * p0[0] + 2 * u2 * t2 * p1[0] + t2 * t2 * p2[0], u2 * u2 * p0[1] + 2 * u2 * t2 * p1[1] + t2 * t2 * p2[1]];
+};
+function arcPoints(p0, [rx, ry, rot, large, sweep, x2, y2], steps) {
+  if (!rx || !ry) return [[x2, y2]];
+  const phi = rot * Math.PI / 180;
+  const cos = Math.cos(phi);
+  const sin = Math.sin(phi);
+  const dx = (p0[0] - x2) / 2;
+  const dy = (p0[1] - y2) / 2;
+  const x1 = cos * dx + sin * dy;
+  const y1 = -sin * dx + cos * dy;
+  rx = Math.abs(rx);
+  ry = Math.abs(ry);
+  const lam = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry);
+  if (lam > 1) {
+    rx *= Math.sqrt(lam);
+    ry *= Math.sqrt(lam);
+  }
+  const sign = large !== sweep ? 1 : -1;
+  const num3 = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1;
+  const co = sign * Math.sqrt(Math.max(0, num3 / (rx * rx * y1 * y1 + ry * ry * x1 * x1)));
+  const cx1 = co * rx * y1 / ry;
+  const cy1 = -co * ry * x1 / rx;
+  const cx = cos * cx1 - sin * cy1 + (p0[0] + x2) / 2;
+  const cy = sin * cx1 + cos * cy1 + (p0[1] + y2) / 2;
+  const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  const t1 = ang(1, 0, (x1 - cx1) / rx, (y1 - cy1) / ry);
+  let dt = ang((x1 - cx1) / rx, (y1 - cy1) / ry, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
+  if (!sweep && dt > 0) dt -= 2 * Math.PI;
+  if (sweep && dt < 0) dt += 2 * Math.PI;
+  const pts = [];
+  for (let k = 1; k <= steps; k++) {
+    const t2 = t1 + dt * k / steps;
+    pts.push([cx + rx * Math.cos(t2) * cos - ry * Math.sin(t2) * sin, cy + rx * Math.cos(t2) * sin + ry * Math.sin(t2) * cos]);
+  }
+  return pts;
+}
+function flatten2(cmds, steps = 12) {
+  const polys = [];
+  let cur = null;
+  let p2 = [0, 0];
+  let start2 = [0, 0];
+  let lastCtrl = null;
+  let lastQ = null;
+  for (const { c: c3, v } of cmds) {
+    if (c3 === "M") {
+      cur = [[v[0], v[1]]];
+      polys.push(cur);
+      p2 = start2 = [v[0], v[1]];
+      lastCtrl = lastQ = null;
+      continue;
+    }
+    if (!cur) {
+      cur = [p2.slice()];
+      polys.push(cur);
+    }
+    if (c3 === "Z") {
+      p2 = start2.slice();
+      lastCtrl = lastQ = null;
+      cur = null;
+      continue;
+    }
+    if (c3 === "L" || c3 === "H" || c3 === "V") {
+      p2 = c3 === "L" ? [v[0], v[1]] : c3 === "H" ? [v[0], p2[1]] : [p2[0], v[0]];
+      cur.push(p2);
+      lastCtrl = lastQ = null;
+    } else if (c3 === "C" || c3 === "S") {
+      const c1 = c3 === "C" ? [v[0], v[1]] : lastCtrl ? [2 * p2[0] - lastCtrl[0], 2 * p2[1] - lastCtrl[1]] : p2;
+      const c22 = c3 === "C" ? [v[2], v[3]] : [v[0], v[1]];
+      const end = c3 === "C" ? [v[4], v[5]] : [v[2], v[3]];
+      for (let k = 1; k <= steps; k++) cur.push(cubic(p2, c1, c22, end, k / steps));
+      lastCtrl = c22;
+      lastQ = null;
+      p2 = end;
+    } else if (c3 === "Q" || c3 === "T") {
+      const c1 = c3 === "Q" ? [v[0], v[1]] : lastQ ? [2 * p2[0] - lastQ[0], 2 * p2[1] - lastQ[1]] : p2;
+      const end = c3 === "Q" ? [v[2], v[3]] : [v[0], v[1]];
+      for (let k = 1; k <= steps; k++) cur.push(quad(p2, c1, end, k / steps));
+      lastQ = c1;
+      lastCtrl = null;
+      p2 = end;
+    } else if (c3 === "A") {
+      for (const q2 of arcPoints(p2, v, steps * 2)) cur.push(q2);
+      p2 = [v[5], v[6]];
+      lastCtrl = lastQ = null;
+    }
+  }
+  return polys.filter((q2) => q2.length > 2);
+}
+function densify(pts, maxLen) {
+  const out = [];
+  for (let i2 = 0; i2 < pts.length; i2++) {
+    const a2 = pts[i2];
+    const b = pts[(i2 + 1) % pts.length];
+    out.push(a2);
+    const n3 = Math.floor(Math.hypot(b[0] - a2[0], b[1] - a2[1]) / maxLen);
+    for (let k = 1; k <= n3; k++) out.push([a2[0] + (b[0] - a2[0]) * k / (n3 + 1), a2[1] + (b[1] - a2[1]) * k / (n3 + 1)]);
+  }
+  return out;
+}
+var polyArea = (pts) => pts.reduce((s2, [x2, y2], i2) => {
+  const [x22, y22] = pts[(i2 + 1) % pts.length];
+  return s2 + x2 * y22 - x22 * y2;
+}, 0) / 2;
+function bbox(polys) {
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const q2 of polys) for (const [x3, y3] of q2) {
+    if (x3 < x1) x1 = x3;
+    if (y3 < y1) y1 = y3;
+    if (x3 > x2) x2 = x3;
+    if (y3 > y2) y2 = y3;
+  }
+  return { x1, y1, x2, y2, w: x2 - x1, h: y2 - y1 };
+}
+function spanAt(polys, y2) {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const q2 of polys)
+    for (let i2 = 0; i2 < q2.length; i2++) {
+      const [ax, ay] = q2[i2];
+      const [bx, by] = q2[(i2 + 1) % q2.length];
+      if (ay <= y2 && by > y2 || by <= y2 && ay > y2) {
+        const x2 = ax + (y2 - ay) / (by - ay) * (bx - ax);
+        if (x2 < lo) lo = x2;
+        if (x2 > hi) hi = x2;
+      }
+    }
+  return hi > lo ? [lo, hi] : null;
+}
+var toD = (polys, dp = 1) => polys.map((q2) => `M${q2.map(([x2, y2]) => `${+x2.toFixed(dp)} ${+y2.toFixed(dp)}`).join("L")}Z`).join("");
+function shapeToD(tag, a2) {
+  const n3 = (k, d = 0) => Number(a2[k] ?? d);
+  if (tag === "circle" || tag === "ellipse") {
+    const cx = n3("cx"), cy = n3("cy"), rx = tag === "circle" ? n3("r") : n3("rx"), ry = tag === "circle" ? n3("r") : n3("ry");
+    return `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}Z`;
+  }
+  if (tag === "rect") return `M${n3("x")} ${n3("y")}H${n3("x") + n3("width")}V${n3("y") + n3("height")}H${n3("x")}Z`;
+  return "";
+}
+
+// src/modules/logo/calligram.mjs
+var STEP_CAPTIONS = ["Sketch out the shape", "Separate by letter count", "Place the letters", "Fill each compartment", "Refine the outline", "Ink the final form"];
+var STEP_FILES = ["1-shape.svg", "2-bands.svg", "3-letters.svg", "4-compartments.svg", "5-refine.svg", "6-ink.svg"];
+var attrs = (s2) => Object.fromEntries([...s2.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map((m) => [m[1], m[2]]));
+function readSilhouette(svg) {
+  const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1];
+  if (/\stransform=/.test(svg)) throw new Error("The silhouette has transforms: bake them into the path data (flatten the SVG) first.");
+  const shapes = [...svg.matchAll(/<(path|circle|ellipse|rect)\b([^>]*?)\/?>/g)].map((m) => {
+    const a2 = attrs(m[2]);
+    const d = m[1] === "path" ? a2.d : shapeToD(m[1], a2);
+    const polys = flatten2(parsePath(d || ""), 16);
+    return { tag: m[1], a: a2, d, polys, area: Math.abs(polys.reduce((s2, q2) => s2 + polyArea(q2), 0)) };
+  }).filter((s2) => s2.d && s2.polys.length);
+  if (!shapes.length) throw new Error("No shapes in the silhouette SVG (paths, circles, ellipses or rects).");
+  const marked = shapes.find((s2) => s2.a.id === "body" || s2.a["data-role"] === "body");
+  const body = marked || shapes.reduce((a2, b) => b.area > a2.area ? b : a2);
+  const keep = shapes.filter((s2) => s2 !== body);
+  const box = bbox(body.polys);
+  return { viewBox: vb || `${box.x1} ${box.y1} ${box.w} ${box.h}`, body, keep, box };
+}
+function splitBands(polys, n3, { weights, cuts, gap = 0.03 } = {}) {
+  const box = bbox(polys);
+  let edges;
+  if (cuts?.length === n3 - 1) edges = [box.y1, ...cuts.map((c3) => box.y1 + c3 * box.h), box.y2];
+  else {
+    const N2 = 800;
+    const cum = [0];
+    for (let i2 = 1; i2 <= N2; i2++) {
+      const y2 = box.y1 + (i2 - 0.5) / N2 * box.h;
+      const s2 = spanAt(polys, y2);
+      cum.push(cum[i2 - 1] + (s2 ? s2[1] - s2[0] : 0));
+    }
+    const w = weights?.length === n3 ? weights : Array(n3).fill(1);
+    const sum = w.reduce((a2, b) => a2 + b, 0);
+    edges = [box.y1];
+    let acc = 0;
+    for (let k = 0; k < n3 - 1; k++) {
+      acc += w[k] / sum;
+      const target = acc * cum[N2];
+      const i2 = cum.findIndex((c3) => c3 >= target);
+      edges.push(box.y1 + i2 / N2 * box.h);
+    }
+    edges.push(box.y2);
+  }
+  const g = gap * box.h / 2;
+  return edges.slice(0, -1).map((top, k) => ({ y0: top + (k ? g : 0), y1: edges[k + 1] - (k < n3 - 1 ? g : 0) }));
+}
+function warpInto(glyphPolys, gbox, band, body, inset) {
+  const eps = (band.y1 - band.y0) * 2e-3;
+  return glyphPolys.map(
+    (q2) => densify(q2, Math.max(gbox.w, gbox.h) / 60).map(([x2, y2]) => {
+      const t2 = (y2 - gbox.y1) / gbox.h;
+      const Y2 = Math.min(band.y1 - eps, Math.max(band.y0 + eps, band.y0 + t2 * (band.y1 - band.y0)));
+      const s2 = spanAt(body, Y2) || spanAt(body, (band.y0 + band.y1) / 2) || [0, 0];
+      const u2 = (x2 - gbox.x1) / gbox.w;
+      return [s2[0] + inset + u2 * (s2[1] - s2[0] - 2 * inset), Y2];
+    })
+  );
+}
+function placeInto(glyphPolys, gbox, band, body) {
+  const mid = (band.y0 + band.y1) / 2;
+  const s2 = spanAt(body, mid) || [0, 0];
+  const k = Math.min((band.y1 - band.y0) * 0.86 / gbox.h, (s2[1] - s2[0]) * 0.86 / gbox.w);
+  const cx = (s2[0] + s2[1]) / 2;
+  return glyphPolys.map((q2) => q2.map(([x2, y2]) => [cx + (x2 - (gbox.x1 + gbox.w / 2)) * k, mid + (y2 - (gbox.y1 + gbox.h / 2)) * k]));
+}
+function draftCalligram({ svg, rows, outlineRow, gap = 0.03, weights, cuts, inset = 0 }) {
+  const sil = readSilhouette(svg);
+  const body = sil.body.polys;
+  const bands = splitBands(body, rows.length, { weights, cuts, gap });
+  const sw = +(sil.box.w / 170).toFixed(2);
+  const thin = +(sw * 0.6).toFixed(2);
+  const placed = [];
+  const warped = [];
+  const notes = [];
+  rows.forEach((text2, k) => {
+    const polys = flatten2(parsePath(outlineRow(text2)), 10);
+    const gbox = bbox(polys);
+    placed.push(toD(placeInto(polys, gbox, bands[k], body)));
+    warped.push(toD(warpInto(polys, gbox, bands[k], body, inset), 1));
+    const ws = [0.1, 0.5, 0.9].map((f3) => spanAt(body, bands[k].y0 + f3 * (bands[k].y1 - bands[k].y0))).filter(Boolean).map((s2) => s2[1] - s2[0]);
+    const swing = Math.max(...ws) / Math.max(1, Math.min(...ws));
+    const aspect = Math.max(...ws) / (bands[k].y1 - bands[k].y0) / (gbox.w / gbox.h);
+    if (swing > 1.7) notes.push(`"${text2}": its band is ${swing.toFixed(1)}x wider at one end, so its strokes swell there. In step 5 thin the wide end by eye.`);
+    if (aspect > 2.4) notes.push(`"${text2}": stretched to ${aspect.toFixed(1)}x its natural width. Widen the letter's own shapes (bigger counters, longer bars) rather than stretching strokes.`);
+    if (aspect < 0.45) notes.push(`"${text2}": squeezed to ${aspect.toFixed(2)}x its width. Give it a taller band (weights) or split the row.`);
+  });
+  const keepD = sil.keep.map((s2) => s2.d);
+  const doc = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sil.viewBox}">${inner}</svg>`;
+  const stroke = (d, w = sw, c3 = "#111111") => `<path d="${d}" fill="none" stroke="${c3}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const fill = (d) => `<path d="${d}" fill="#111111"/>`;
+  const bodyD = sil.body.d;
+  const lines = bands.slice(1).map((b, k) => {
+    const y2 = (bands[k].y1 + b.y0) / 2;
+    return `<line x1="${sil.box.x1 - 2}" y1="${y2.toFixed(1)}" x2="${sil.box.x2 + 2}" y2="${y2.toFixed(1)}" stroke="#111111" stroke-width="${thin}"/>`;
+  }).join("");
+  const files = {
+    [STEP_FILES[0]]: doc(stroke(bodyD) + keepD.map((d) => stroke(d)).join("")),
+    [STEP_FILES[1]]: doc(`<defs><clipPath id="body"><path d="${bodyD}"/></clipPath></defs>${stroke(bodyD)}${keepD.map((d) => stroke(d)).join("")}<g clip-path="url(#body)">${lines}</g>`),
+    [STEP_FILES[2]]: doc(stroke(bodyD, thin, "#B9B4A8") + keepD.map((d) => stroke(d, thin, "#B9B4A8")).join("") + placed.map(fill).join("")),
+    [STEP_FILES[3]]: doc(stroke(bodyD) + keepD.map((d) => stroke(d)).join("") + warped.map((d) => stroke(d, thin)).join("")),
+    [STEP_FILES[4]]: doc(keepD.map((d) => stroke(d, thin)).join("") + warped.map((d) => stroke(d, thin)).join("")),
+    [STEP_FILES[5]]: doc(keepD.map(fill).join("") + warped.map(fill).join(""))
+  };
+  return { files, bands: bands.map((b, k) => ({ row: rows[k], y0: +b.y0.toFixed(1), y1: +b.y1.toFixed(1) })), rows, notes, viewBox: sil.viewBox, keep: sil.keep.length };
+}
+var inkFrom = (svg) => svg.replace(/fill="none"/g, 'fill="#111111"').replace(/\sstroke="[^"]*"/g, "").replace(/\sstroke-width="[^"]*"/g, "");
+function boardHtml({ title, subtitle, steps, captions = STEP_CAPTIONS, ground = "#F4F1EA", ink: ink2 = "#111111" }) {
+  const esc2 = (s2) => String(s2).replace(/[&<>"]/g, (c3) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c3]);
+  const fit2 = (s2) => s2.replace(/<\?xml[^>]*>/, "").replace(/<svg/, '<svg style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet"');
+  const cell = (i2) => `<figure><div class="art">${steps[i2] ? fit2(steps[i2]) : ""}</div><figcaption>${i2 + 1}. ${esc2(captions[i2] || "")}</figcaption></figure>`;
+  const right = `<div class="arrow"><svg viewBox="0 0 100 20"><path d="M2 10H92M80 3l12 7-12 7" fill="none" stroke="${ink2}" stroke-width="3"/></svg></div>`;
+  const down = `<div class="down"><svg viewBox="0 0 100 64"><path d="M98 2L6 58M8 40l-2 18 18-2" fill="none" stroke="${ink2}" stroke-width="3"/></svg></div>`;
+  const rows = [];
+  for (let r2 = 0; r2 < Math.ceil(steps.length / 2); r2++) {
+    rows.push(`<div class="row">${cell(2 * r2)}${steps[2 * r2 + 1] !== void 0 ? right + cell(2 * r2 + 1) : ""}</div>`);
+    if (2 * r2 + 2 < steps.length) rows.push(down);
+  }
+  return `<style>body{margin:0;background:${ground};color:${ink2};font-family:"Helvetica Neue",Arial,system-ui,sans-serif}
+.page{padding:64px 112px 72px}h1{font-size:88px;font-weight:800;letter-spacing:.04em;text-align:center;margin:0}
+.sub{text-align:center;color:#6d6a63;font-size:24px;margin:14px 0 30px}hr{border:0;border-top:1px solid #d9d4c8;margin:0 0 40px}
+.row{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center}figure{margin:0;text-align:center}
+.art{height:430px;display:grid;place-items:center;padding:0 40px}figcaption{font-weight:700;font-size:24px;margin-top:22px}
+.arrow{padding:0 10px;margin-top:-50px}.down{width:110px;margin:6px auto 6px calc(50% - 160px)}</style>
+<div class="page"><h1>${esc2(title)}</h1>${subtitle ? `<p class="sub">${esc2(subtitle)}</p>` : ""}<hr>${rows.join("")}</div>`;
+}
+
+// src/modules/logo/audit.mjs
+function auditLogo(svg) {
+  const out = [];
+  const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1]?.split(/[\s,]+/).map(Number);
+  if (!vb || vb.length !== 4) return ["no viewBox: add one (Drip builds on 0 0 256 256)"];
+  const [vx, vy, vw, vh] = vb;
+  const long = Math.max(vw, vh);
+  if (/<text\b/i.test(svg)) out.push("live <text>: outline it (logo_outline); fonts don't travel with an SVG");
+  if (/<image\b/i.test(svg)) out.push("a raster <image> inside the mark: a logo is vector shapes only");
+  if (/<foreignObject\b/i.test(svg)) out.push("<foreignObject>: not a shape; remove it");
+  if (/\sstroke="(?!none)[^"]+"|stroke\s*:\s*(?!none)/i.test(svg) && !/stroke="none"/i.test(svg)) out.push("strokes: outline them into filled shapes, so the mark scales without changing weight");
+  const polys = [];
+  for (const m of svg.matchAll(/<(path|circle|ellipse|rect)\b([^>]*?)\/?>/g)) {
+    const a2 = Object.fromEntries([...m[2].matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)].map((x2) => [x2[1], x2[2]]));
+    const d = m[1] === "path" ? a2.d : shapeToD(m[1], a2);
+    if (d) for (const q2 of flatten2(parsePath(d), 8)) polys.push(q2);
+  }
+  if (!polys.length) return out;
+  const b = bbox(polys);
+  const over = Math.max(vx - b.x1, vy - b.y1, b.x2 - (vx + vw), b.y2 - (vy + vh));
+  if (over > long * 0.01) out.push(`artwork runs ${over.toFixed(1)} units past the viewBox: fit it inside (Drip keeps a 16-unit margin on 256)`);
+  const dx = Math.abs(b.x1 - vx - (vx + vw - b.x2));
+  const dy = Math.abs(b.y1 - vy - (vy + vh - b.y2));
+  if (Math.max(dx, dy) > long * 0.03) out.push(`off-centre by ${Math.max(dx, dy).toFixed(1)} units (${dx > dy ? "left/right" : "top/bottom"}): centre it, then correct optically`);
+  if (Math.abs(vw / vh - 1) < 0.05 && b.w * b.h / (vw * vh) < 0.35) out.push(`the mark fills ${Math.round(b.w * b.h / (vw * vh) * 100)}% of its square canvas: scale it up (it will look tiny as an icon)`);
+  const tiny = polys.filter((q2) => {
+    const k = bbox([q2]);
+    return Math.max(k.w, k.h) < long / 16;
+  }).length;
+  if (tiny) out.push(`${tiny} detail${tiny > 1 ? "s" : ""} under ${(long / 16).toFixed(0)} units: they vanish at 32px; enlarge or remove`);
+  let near = 0;
+  for (const q2 of polys)
+    for (let i2 = 0; i2 < q2.length; i2++) {
+      const [x1, y1] = q2[i2];
+      const [x2, y2] = q2[(i2 + 1) % q2.length];
+      if (Math.hypot(x2 - x1, y2 - y1) < long * 0.04) continue;
+      const ang = (Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI + 360) % 15;
+      const off = Math.min(ang, 15 - ang);
+      if (off > 0.3 && off < 3) near++;
+    }
+  if (near) out.push(`${near} straight edge${near > 1 ? "s" : ""} 0.3-3 degrees off a clean angle: snap to 0/15/30/45/90 or make the tilt deliberate (5+ degrees)`);
+  return out;
+}
+
+// src/modules/logo/library.mjs
+init_paths();
+import fs89 from "node:fs";
+import path88 from "node:path";
+var cache2 = null;
+function logoLibrary() {
+  if (!cache2) {
+    try {
+      cache2 = JSON.parse(fs89.readFileSync(path88.join(dataDir, "logo-library.json"), "utf8"));
+    } catch {
+      cache2 = { logos: [], stats: {} };
+    }
+  }
+  return cache2;
+}
+var norm10 = (s2) => String(s2 || "").toLowerCase();
+var has = (list5, v) => !v || (Array.isArray(list5) ? list5 : [list5]).some((x2) => norm10(x2).includes(norm10(v)));
+function searchLogos({ query, mark, technique, industry, mood, exemplary, limit = 12 } = {}, lib = logoLibrary()) {
+  const words4 = norm10(query).split(/[^a-z0-9-]+/).filter((w) => w.length > 2);
+  return lib.logos.filter((l2) => has(l2.m, mark) && has(l2.t, technique) && has(l2.i, industry) && has(l2.mo, mood) && (!exemplary || l2.x)).map((l2) => {
+    const hay = norm10([l2.b, l2.sub, l2.note, ...l2.t || [], ...l2.g || [], l2.s, l2.i].join(" "));
+    return { l: l2, score: words4.reduce((s2, w) => s2 + (hay.includes(w) ? 2 : 0), 0) + (l2.x ? 1 : 0) };
+  }).filter((r2) => !words4.length || r2.score > 1).sort((a2, b) => b.score - a2.score).slice(0, limit).map((r2) => r2.l);
+}
+function libraryFacets(lib = logoLibrary()) {
+  const count3 = (fn) => {
+    const m = {};
+    for (const l2 of lib.logos) for (const v of [].concat(fn(l2) || [])) m[v] = (m[v] || 0) + 1;
+    return Object.entries(m).sort((a2, b) => b[1] - a2[1]);
+  };
+  return { marks: count3((l2) => l2.m), techniques: count3((l2) => l2.t), industries: count3((l2) => l2.i), moods: count3((l2) => l2.mo) };
+}
+var logoSvgUrl = (f3, lib = logoLibrary()) => `https://raw.githubusercontent.com/kaankiziltug/logo-design-skill/${lib.ref || "main"}/skills/logo-design/assets/library/svg/${encodeURIComponent(f3)}.svg`;
+async function fetchLogoSvg(f3) {
+  return (await get(logoSvgUrl(f3), { ttlMs: 30 * 864e5 })).body;
+}
+function anchorBenchmark(anchors, square = true, lib = logoLibrary()) {
+  const s2 = (square ? lib.stats?.anchors_square : lib.stats?.anchors_all) || null;
+  if (!s2) return "";
+  const where = anchors <= s2.p25 ? "leaner than 3/4 of the library" : anchors <= s2.median ? "leaner than the library median" : anchors <= s2.p75 ? "above the median" : anchors <= s2.p90 ? "in the busiest quarter" : "busier than 9 in 10 library marks";
+  return `${anchors} anchors: ${where} (${square ? "square" : "all"} marks: median ${s2.median}, p75 ${s2.p75}, p90 ${s2.p90}).`;
+}
+
+// src/modules/logo/index.mjs
 function loadSvg(src) {
   if (/^\s*<svg/i.test(src)) return src;
-  const abs2 = path88.resolve(projectDir(), src);
-  if (!fs89.existsSync(abs2)) throw new Error(`SVG not found: ${src}`);
-  return fs89.readFileSync(abs2, "utf8");
+  const abs2 = path89.resolve(projectDir(), src);
+  if (!fs90.existsSync(abs2)) throw new Error(`SVG not found: ${src}`);
+  return fs90.readFileSync(abs2, "utf8");
 }
 var fit = (svg) => svg.replace(/<\?xml[^>]*>/, "").replace(/<svg/, '<svg style="width:100%;height:100%;display:block"');
 var LIGHT = /^(#f{3}|#f{6}|white|#fff[0-9a-f]{3}|#f[0-9a-f]f[0-9a-f]f[0-9a-f])$/i;
@@ -116428,14 +117030,14 @@ function register27(server2, ctx2) {
       const o2 = outline(f3, str, { size, letterSpacing });
       let saved = "";
       if (out) {
-        const abs2 = path88.resolve(projectDir(), out);
-        fs89.mkdirSync(path88.dirname(abs2), { recursive: true });
-        fs89.writeFileSync(abs2, o2.svg);
+        const abs2 = path89.resolve(projectDir(), out);
+        fs90.mkdirSync(path89.dirname(abs2), { recursive: true });
+        fs90.writeFileSync(abs2, o2.svg);
         saved = `Saved ${out}
 `;
       }
       const m = o2.metrics;
-      const file4 = path88.join(rendersDir("logo"), `outline-${stamp()}.jpg`);
+      const file4 = path89.join(rendersDir("logo"), `outline-${stamp()}.jpg`);
       const png2 = await renderHtml(
         `<div style="padding:40px;background:#fff"><div style="position:relative;width:${o2.width}px;height:${o2.height}px">${o2.svg}
 <div style="position:absolute;left:-30px;right:-30px;top:${m.baselineY}px;border-top:1px solid #e8452c"></div>
@@ -116453,6 +117055,127 @@ Now customise like a designer: kern by eye, cut or extend one letter, and make o
 Path data (${o2.d.length} chars) is in the saved SVG${out ? "" : " (pass out to save it)"}.`
         ),
         ...png2 ? [imageBlock(png2)] : []
+      ]);
+    })
+  );
+  server2.registerTool(
+    "logo_library",
+    {
+      title: "Study shipped logos by how they are built",
+      description: `1,432 real logos classified by mark type (abstract, combination, pictorial, letterform, wordmark, emblem, mascot, lettermark), technique (negative-space, containment, letter-substitution, ligature, hidden-meaning, modular-repetition, geometric-construction...), industry and mood, from kaankiziltug/logo-design-skill. No filters: the counts to filter by. With filters: a study sheet of the matches (each with its subject and a note on why it works) and each one counts as a studied reference for the Book (references: ["logo:<file>"]). They are their owners' trademarks: study the move (how negative space, a substitution or a ligature carries the idea), never copy, trace or echo a mark. Example: logo_library({ technique: "negative-space", mark: "lettermark", exemplary: true })`,
+      inputSchema: {
+        query: external_exports.string().optional().describe("Words for the subject or the idea, e.g. 'leaf', 'arrow', 'infinity'"),
+        mark: external_exports.string().optional(),
+        technique: external_exports.string().optional(),
+        industry: external_exports.string().optional(),
+        mood: external_exports.string().optional(),
+        exemplary: external_exports.boolean().optional().describe("Only the marks the library flags as exemplary"),
+        limit: external_exports.number().int().min(1).max(24).optional()
+      }
+    },
+    safe(async ({ query, mark, technique, industry, mood, exemplary, limit = 12 }) => {
+      if (!query && !mark && !technique && !industry && !mood) {
+        const f3 = libraryFacets();
+        const top = (list5, n3 = 30) => list5.slice(0, n3).map(([k, v]) => `${k} ${v}`).join(", ");
+        return blocks([textBlock(`Logo library: ${logoLibrary().logos.length} logos.
+Mark types: ${top(f3.marks)}
+Techniques: ${top(f3.techniques)}
+Industries: ${top(f3.industries, 25)}
+Moods: ${top(f3.moods, 20)}
+Filter with any of these (plus query) for a study sheet.`)]);
+      }
+      const hits = searchLogos({ query, mark, technique, industry, mood, exemplary, limit });
+      if (!hits.length) return blocks([textBlock("No logo matches every filter. Drop one, or call logo_library() for the counts.")]);
+      const svgs = await Promise.all(hits.map((l2) => fetchLogoSvg(l2.f).catch(() => "")));
+      const cell = (l2, i2) => `<figure><div class="art">${svgs[i2] ? `<img src="data:image/svg+xml;base64,${Buffer.from(svgs[i2]).toString("base64")}">` : "missing"}</div><figcaption><b>${escHtml(l2.b)}</b> \xB7 ${escHtml(l2.m)}${l2.t ? ` \xB7 ${escHtml(l2.t.join(", "))}` : ""}<br><span>${escHtml(l2.note || l2.sub || "")}</span></figcaption></figure>`;
+      const html = `<style>body{margin:0;padding:24px;background:#ECEBE7;font:13px system-ui;color:#111}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid #d9d7d0}.art{height:150px;display:grid;place-items:center}.art img{max-width:88%;max-height:130px}figcaption{margin-top:8px;line-height:1.35}figcaption span{color:#555}</style>
+<div class="grid">${hits.map(cell).join("")}</div>`;
+      const file4 = path89.join(rendersDir("logo"), `library-${stamp()}.jpg`);
+      const png2 = await renderHtml(html, file4, { width: 1200, height: Math.ceil(hits.length / 4) * 262 + 48, format: "jpeg", quality: 86, config: ctx2.config() });
+      updateState((st) => {
+        if (!st.task) return;
+        st.task.logoRefs = st.task.logoRefs || [];
+        for (const l2 of hits) if (!st.task.logoRefs.some((r2) => r2.f === l2.f)) st.task.logoRefs.push({ f: l2.f, b: l2.b, at: (/* @__PURE__ */ new Date()).toISOString() });
+      });
+      return blocks([
+        textBlock(
+          `${hits.length} logos (study sheet: ${file4}):
+${hits.map((l2) => `- logo:${l2.f} ${l2.b} (${l2.m}${l2.t ? `; ${l2.t.join(", ")}` : ""}): ${l2.note || l2.sub || ""}`).join("\n")}
+Name the MOVE each one makes and whether your idea needs it; never borrow a mark's shape. These ids count as studied references for drip_book. They are their owners' trademarks (study only).`
+        ),
+        imageBlock(png2)
+      ]);
+    })
+  );
+  server2.registerTool(
+    "calligram_draft",
+    {
+      title: "Draft a calligram (a word inside its object's silhouette)",
+      description: 'Steps 1-4 of a calligram (PEAR drawn inside a pear) from a silhouette SVG and a word: 1 the shape, 2 one band per row of letters, split by AREA so a narrow neck gets a taller band, 3 the letters placed, 4 each letter warped to fill its compartment (its sides follow the silhouette), plus drafts of 5 (outline to refine) and 6 (ink). Writes <out>/1-shape.svg ... 6-ink.svg and returns the six-step board. The silhouette: one closed body shape (id="body", else the largest) plus parts kept as drawn (stem, leaf, handle); no transforms. Then refine 5-refine.svg by hand (junctions, curves, even stroke weight), ink it, logo_test the ink and calligram_board the six steps. drip_guide logo/calligram has the craft.',
+      inputSchema: {
+        word: external_exports.string().min(1).max(24),
+        silhouette: external_exports.string().describe("SVG markup or a project path: the object's outline, drawn first (step 1)"),
+        rows: external_exports.array(external_exports.string()).optional().describe('Letters per band, top to bottom (default one letter per band: ["P","E","A","R"]); a long word can pair letters ["CO","FF","EE"]'),
+        weights: external_exports.array(external_exports.number().positive()).optional().describe("A share of the area per row (default equal); raise one to give that letter more room"),
+        cuts: external_exports.array(external_exports.number().min(0.02).max(0.98)).optional().describe("Explicit band edges as fractions of the height, top to bottom (rows - 1 values); overrides the area split"),
+        font: external_exports.string().optional().describe("A heavy display face (Fontsource family or a font file); default Archivo Black"),
+        weight: external_exports.number().int().optional(),
+        gap: external_exports.number().min(0).max(0.12).optional().describe("Ground between bands, as a share of the height (default 0.03)"),
+        out: external_exports.string().optional().describe("Folder for the six step files (default brand/calligram/<word>)")
+      }
+    },
+    safe(async ({ word, silhouette, rows, weights, cuts, font = "Archivo Black", weight = 400, gap, out }) => {
+      const list5 = rows?.length ? rows : Array.from(word.replace(/\s+/g, ""));
+      if (list5.join("").replace(/\s+/g, "").toLowerCase() !== word.replace(/\s+/g, "").toLowerCase()) throw new Error(`rows (${list5.join(" / ")}) must spell the word "${word}" top to bottom.`);
+      const f3 = await loadFont2(font, weight);
+      const r2 = draftCalligram({ svg: loadSvg(silhouette), rows: list5, outlineRow: (t2) => outline(f3, t2, { size: 400 }).d, gap, weights, cuts });
+      const dir = path89.resolve(projectDir(), out || path89.join("brand", "calligram", word.toLowerCase().replace(/\W+/g, "-")));
+      fs90.mkdirSync(dir, { recursive: true });
+      for (const [name, svg] of Object.entries(r2.files)) fs90.writeFileSync(path89.join(dir, name), svg);
+      const rel3 = path89.relative(projectDir(), dir).split(path89.sep).join("/");
+      const file4 = path89.join(rendersDir("logo"), `calligram-draft-${stamp()}.jpg`);
+      const png2 = await renderHtml(boardHtml({ title: word.toUpperCase(), subtitle: "Draft: steps 5 and 6 are still the warp, refine them by hand", steps: STEP_FILES.map((n3) => r2.files[n3]) }), file4, { width: 1600, height: 2e3, format: "jpeg", quality: 86, config: ctx2.config() });
+      return blocks([
+        textBlock(
+          `Wrote ${rel3}/: ${STEP_FILES.join(", ")}.
+Bands (top to bottom): ${r2.bands.map((b) => `${b.row} ${b.y0}-${b.y1}`).join(" \xB7 ")}. Kept as drawn: ${r2.keep} part(s).
+` + (r2.notes.length ? `Watch:
+- ${r2.notes.join("\n- ")}
+` : "") + `Steps 5-6 are the raw warp: polylines, uneven weight. Now REFINE ${rel3}/5-refine.svg like a letterer: clean B\xE9ziers, joins that meet the silhouette, counters that stay open, the same optical stroke in every band, the bottom letter riding the base curve. Every letter must still read top to bottom at 64px. Then write ${rel3}/6-ink.svg (or let calligram_board ink it), logo_test it, and calligram_board({ dir: "${rel3}", title: "${word.toUpperCase()}" }).`
+        ),
+        imageBlock(png2)
+      ]);
+    })
+  );
+  server2.registerTool(
+    "calligram_board",
+    {
+      title: "The six-step calligram board",
+      description: "Renders a calligram's process as one board: 1 sketch the shape, 2 separate by letter count, 3 place the letters, 4 fill each compartment, 5 refine the outline, 6 ink the final form, in two columns with arrows, title and subtitle on top. Reads <dir>/1-shape.svg ... 6-ink.svg (from calligram_draft, with your refined 5 and 6); a missing 6 is inked from 5. Saves a JPG for the critic and the hand-off.",
+      inputSchema: {
+        dir: external_exports.string().describe("The folder calligram_draft wrote"),
+        title: external_exports.string(),
+        subtitle: external_exports.string().optional().describe('Default: "Six steps from silhouette to inked letterforms"'),
+        captions: external_exports.array(external_exports.string()).length(6).optional(),
+        out: external_exports.string().optional().describe("Project path for the board image (default <dir>/board.jpg)")
+      }
+    },
+    safe(async ({ dir, title, subtitle = "Six steps from silhouette to inked letterforms", captions, out }) => {
+      const abs2 = path89.resolve(projectDir(), dir);
+      const read4 = (n3) => fs90.existsSync(path89.join(abs2, n3)) ? fs90.readFileSync(path89.join(abs2, n3), "utf8") : null;
+      const steps = STEP_FILES.map(read4);
+      if (!steps[4] && !steps[5]) throw new Error(`No 5-refine.svg or 6-ink.svg in ${dir}: run calligram_draft first.`);
+      if (!steps[5]) {
+        steps[5] = inkFrom(steps[4]);
+        fs90.writeFileSync(path89.join(abs2, STEP_FILES[5]), steps[5]);
+      }
+      const missing = STEP_FILES.filter((_, i2) => !steps[i2]);
+      const file4 = path89.resolve(projectDir(), out || path89.join(dir, "board.jpg"));
+      const png2 = await renderHtml(boardHtml({ title, subtitle, steps: steps.map((s2) => s2 || ""), captions }), file4, { width: 1600, height: 2e3, format: "jpeg", quality: 90, config: ctx2.config() });
+      return blocks([
+        textBlock(`Board saved: ${path89.relative(projectDir(), file4)}${missing.length ? ` (missing: ${missing.join(", ")})` : ""}. Judge step 6 at 64px: every letter reads, the object reads, one weight. critic_prepare({ kind: "logo", targets: ["${path89.relative(projectDir(), file4).split(path89.sep).join("/")}"] }).`),
+        imageBlock(png2)
       ]);
     })
   );
@@ -116480,7 +117203,7 @@ Path data (${o2.d.length} chars) is in the saved SVG${out ? "" : " (pass out to 
 .small{width:96px;height:96px;padding:12px;border-radius:10px;background:${dark}}.s64{width:64px;height:64px}.tiny{width:32px;height:32px}.s16{width:16px;height:16px}figcaption{margin-top:10px}figcaption b{display:inline-block;min-width:22px;background:#111;color:#fff;border-radius:6px;text-align:center;margin-right:6px}</style>
 <h1>${escHtml(title)} \u2014 ${svgs.length} concepts</h1><div class="grid">${svgs.map(cell).join("")}</div>`;
       const rows = Math.ceil(svgs.length / cols);
-      const file4 = path88.join(rendersDir("logo"), `sheet-${stamp()}.jpg`);
+      const file4 = path89.join(rendersDir("logo"), `sheet-${stamp()}.jpg`);
       const png2 = await renderHtml(html, file4, { width: cols * 330 + 60, height: rows * 400 + 90, format: "jpeg", quality: 88, config: ctx2.config() });
       return blocks([
         textBlock(`Concept sheet saved: ${file4}
@@ -116507,22 +117230,27 @@ Judge ideas first (one clear thought each, no clich\xE9s), then have the critic 
 <p class="label">Sizes 16 / 24 / 32 / 64 / 128 \u2014 light, dark, one colour, inverse, busy ground</p>
 ${strip3("#fff", svg)}${strip3(dark, svg)}${strip3("#fff", mono(svg, "#111", "#fff"))}${strip3("#111", mono(svg, "#fff", "#111"))}
 ${strip3("repeating-linear-gradient(45deg,#c9b8a0 0 14px,#7d8f7a 14px 28px,#e7e1d3 28px 42px)", svg)}`;
-      const file4 = path88.join(rendersDir("logo"), `test-${name.replace(/\W+/g, "-")}-${stamp()}.jpg`);
+      const file4 = path89.join(rendersDir("logo"), `test-${name.replace(/\W+/g, "-")}-${stamp()}.jpg`);
       const png2 = await renderHtml(html, file4, { width: 1140, height: 1340, format: "jpeg", quality: 88, config: ctx2.config() });
       const stats = pathStats(svg);
+      const anchors = stats.reduce((n3, p2) => n3 + p2.commands, 0);
+      const vb = (svg.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/) || []).slice(1).map(Number);
+      const bench = anchors ? anchorBenchmark(anchors, vb.length !== 2 || Math.abs(vb[0] / vb[1] - 1) < 0.25) : "";
       const hints = [];
       for (const s2 of stats) {
         if (s2.shortSegments > 4) hints.push(`path ${s2.path}: ${s2.shortSegments} tiny segments; curves will look lumpy. Redraw with fewer, longer B\xE9ziers.`);
         if (s2.commands / s2.shapes > 45) hints.push(`path ${s2.path}: ~${Math.round(s2.commands / s2.shapes)} commands per shape; shapes this complex rarely survive 32px. Simplify.`);
         if (s2.decimals > 3) hints.push(`path ${s2.path}: ${s2.decimals}-decimal coordinates; round to 1-2 decimals (traced/noisy geometry).`);
       }
+      for (const h of auditLogo(svg)) hints.push(h);
       return blocks([
         textBlock(
           `Saved ${file4}
 Paths: ${stats.length} \xB7 ${stats.map((s2) => `#${s2.path} ${s2.commands} cmds/${s2.curves} curves`).join(" \xB7 ") || "none (text or shapes only)"}
 ` + (hints.length ? `Construction hints:
 - ${hints.join("\n- ")}
-` : "Construction: no obvious path problems.\n") + "Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour? Then critic_prepare({ kind: 'logo', targets: [this file] })."
+` : "Construction: no obvious path problems.\n") + (bench ? `Against 1,432 shipped logos: ${bench}
+` : "") + "Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour? Then critic_prepare({ kind: 'logo', targets: [this file] })."
         ),
         imageBlock(png2)
       ]);
@@ -116544,8 +117272,8 @@ Paths: ${stats.length} \xB7 ${stats.map((s2) => `#${s2.path} ${s2.commands} cmds
       const { rasterSizes: rasterSizes2 } = await Promise.resolve().then(() => (init_imaging(), imaging_exports));
       const svg = loadSvg(src);
       const buf = Buffer.from(svg);
-      const dir = path88.resolve(projectDir(), out);
-      fs89.mkdirSync(dir, { recursive: true });
+      const dir = path89.resolve(projectDir(), out);
+      fs90.mkdirSync(dir, { recursive: true });
       const [p16, p32, p48, p192, p512] = await rasterSizes2(buf, [16, 32, 48, 192, 512], { padding, config: ctx2.config() });
       const [apple] = await rasterSizes2(buf, [180], { padding: 0.14, bg: ground, config: ctx2.config() });
       const pngs = [[16, p16], [32, p32], [48, p48]];
@@ -116571,12 +117299,12 @@ Paths: ${stats.length} \xB7 ${stats.map((s2) => `#${s2.path} ${s2.commands} cmds
         "icon-192.png": p192,
         "icon-512.png": p512
       };
-      for (const [n3, b] of Object.entries(files)) fs89.writeFileSync(path88.join(dir, n3), b);
+      for (const [n3, b] of Object.entries(files)) fs90.writeFileSync(path89.join(dir, n3), b);
       const base = out.replace(/\\/g, "/").replace(/^public\/?/, "");
       const href = (n3) => `/${base ? `${base}/` : ""}${n3}`;
       const sheet = await renderHtml(
         `<div style="display:flex;gap:28px;align-items:end;padding:28px;background:#ECEBE7;font:13px system-ui">${[16, 32, 48].map((s2) => `<img src="data:image/png;base64,${pngs.find(([n3]) => n3 === s2)[1].toString("base64")}" width="${s2}" height="${s2}">`).join("")}<img src="data:image/png;base64,${apple.toString("base64")}" width="90" height="90" style="border-radius:20px"><img src="data:image/png;base64,${p192.toString("base64")}" width="96" height="96"></div>`,
-        path88.join(rendersDir("logo"), `icons-${stamp()}.png`),
+        path89.join(rendersDir("logo"), `icons-${stamp()}.png`),
         { width: 520, height: 170, config: ctx2.config() }
       );
       return blocks([
@@ -116600,8 +117328,8 @@ var packs_exports = {};
 __export(packs_exports, {
   register: () => register28
 });
-import fs90 from "node:fs";
-import path89 from "node:path";
+import fs91 from "node:fs";
+import path90 from "node:path";
 init_paths();
 function register28(server2) {
   server2.registerTool(
@@ -116617,11 +117345,11 @@ function register28(server2) {
         return text(`Not exported: this pack holds things that may be private:
 ${found2.slice(0, 12).map((f3) => `- ${f3.file}: ${f3.what} (${f3.sample}\u2026)`).join("\n")}
 Ask the user, then pack_export({ id: "${id}", redact: true }) to strip them (or edit the pack first).`, true);
-      const dir = path89.resolve(projectDir(), out || ".");
-      fs90.mkdirSync(dir, { recursive: true });
-      const file4 = path89.join(dir, `${pack.meta.id}.drip-pack.json`);
-      fs90.writeFileSync(file4, JSON.stringify(pack, null, 1));
-      return text(`Exported ${pack.meta.name} to ${path89.relative(projectDir(), file4)} (${Object.keys(pack.files).length} files, ${Math.round(fs90.statSync(file4).size / 1024)} KB). Send the file; the other person runs pack_import with its path or a raw link.`);
+      const dir = path90.resolve(projectDir(), out || ".");
+      fs91.mkdirSync(dir, { recursive: true });
+      const file4 = path90.join(dir, `${pack.meta.id}.drip-pack.json`);
+      fs91.writeFileSync(file4, JSON.stringify(pack, null, 1));
+      return text(`Exported ${pack.meta.name} to ${path90.relative(projectDir(), file4)} (${Object.keys(pack.files).length} files, ${Math.round(fs91.statSync(file4).size / 1024)} KB). Send the file; the other person runs pack_import with its path or a raw link.`);
     })
   );
   server2.registerTool(
@@ -116634,7 +117362,7 @@ Ask the user, then pack_export({ id: "${id}", redact: true }) to strip them (or 
     safe(async ({ file: file4, url: url2, shared: shared2, replace }) => {
       let raw2;
       if (url2) raw2 = (await get(url2, { ttlMs: 0, timeoutMs: 3e4 })).body;
-      else if (file4) raw2 = fs90.readFileSync(path89.resolve(projectDir(), file4), "utf8");
+      else if (file4) raw2 = fs91.readFileSync(path90.resolve(projectDir(), file4), "utf8");
       else return text("Pass file or url.", true);
       const pack = importPack(JSON.parse(raw2), { shared: shared2, replace });
       return text(`Added "${pack.name}" (${pack.dir}). It switches on when a task mentions ${(pack.keywords || []).slice(0, 6).join(", ") || "this project"}.`);
@@ -116706,8 +117434,8 @@ var codemode_exports = {};
 __export(codemode_exports, {
   register: () => register29
 });
-import fs91 from "node:fs";
-import path90 from "node:path";
+import fs92 from "node:fs";
+import path91 from "node:path";
 init_config();
 var MAX_OUTPUT = 12e3;
 function register29(server2) {
@@ -116762,7 +117490,7 @@ Only the first ${maxImages} are attached.` : ""}`);
       const content = [{ type: "text", text: parts.join("\n\n") }];
       for (const f3 of r2.images.slice(0, maxImages)) {
         try {
-          content.push(imageBlock(fs91.readFileSync(f3), /\.png$/i.test(f3) ? "image/png" : /\.webp$/i.test(f3) ? "image/webp" : "image/jpeg"));
+          content.push(imageBlock(fs92.readFileSync(f3), /\.png$/i.test(f3) ? "image/png" : /\.webp$/i.test(f3) ? "image/webp" : "image/jpeg"));
         } catch {
         }
       }
@@ -116773,9 +117501,9 @@ Only the first ${maxImages} are attached.` : ""}`);
 function bound(s2) {
   if (s2.length <= MAX_OUTPUT) return s2;
   const dir = codemodeOutDir();
-  fs91.mkdirSync(dir, { recursive: true });
-  const file4 = path90.join(dir, `result-${Date.now()}.json`);
-  fs91.writeFileSync(file4, s2);
+  fs92.mkdirSync(dir, { recursive: true });
+  const file4 = path91.join(dir, `result-${Date.now()}.json`);
+  fs92.writeFileSync(file4, s2);
   return `${s2.slice(0, MAX_OUTPUT)}
 [truncated: ${s2.length} characters, full result in ${file4}]`;
 }
@@ -116785,28 +117513,28 @@ var patterns_exports = {};
 __export(patterns_exports, {
   register: () => register30
 });
-import fs95 from "node:fs";
-import path95 from "node:path";
+import fs96 from "node:fs";
+import path96 from "node:path";
 init_paths();
 
 // src/modules/patterns/diff.mjs
 init_browser();
-import fs92 from "node:fs";
-import path91 from "node:path";
+import fs93 from "node:fs";
+import path92 from "node:path";
 init_paths();
 var AXE_VERSION = "4.10.2";
 var AXE_URL = `https://cdn.jsdelivr.net/npm/axe-core@${AXE_VERSION}/axe.min.js`;
 async function loadAxe() {
   const local = process.env.DRIP_AXE_PATH;
   if (local) {
-    if (fs92.existsSync(local)) return { src: fs92.readFileSync(local, "utf8"), from: local };
+    if (fs93.existsSync(local)) return { src: fs93.readFileSync(local, "utf8"), from: local };
     return { src: null, reason: `DRIP_AXE_PATH points at ${local}, which does not exist` };
   }
-  const cached2 = path91.join(ensureDir(path91.join(homeDripDir, "vendor")), `axe-core-${AXE_VERSION}.min.js`);
-  if (fs92.existsSync(cached2)) return { src: fs92.readFileSync(cached2, "utf8"), from: cached2 };
+  const cached2 = path92.join(ensureDir(path92.join(homeDripDir, "vendor")), `axe-core-${AXE_VERSION}.min.js`);
+  if (fs93.existsSync(cached2)) return { src: fs93.readFileSync(cached2, "utf8"), from: cached2 };
   try {
     const { body } = await get(AXE_URL, { ttlMs: 0, timeoutMs: 2e4, retries: 0 });
-    fs92.writeFileSync(cached2, body);
+    fs93.writeFileSync(cached2, body);
     return { src: body, from: AXE_URL };
   } catch (e2) {
     return { src: null, reason: `axe-core ${AXE_VERSION} could not be downloaded (${e2.message}). Set DRIP_AXE_PATH to a local axe.min.js to run it offline` };
@@ -116889,11 +117617,11 @@ async function diffSheet(pairs2, { threshold = 0.1, config: config2 } = {}) {
 // src/modules/patterns/extract.mjs
 init_browser();
 init_serve();
-import path93 from "node:path";
+import path94 from "node:path";
 
 // src/modules/patterns/run.mjs
-import fs93 from "node:fs";
-import path92 from "node:path";
+import fs94 from "node:fs";
+import path93 from "node:path";
 init_browser();
 init_paths();
 init_serve();
@@ -117105,14 +117833,14 @@ function installLib() {
       if (!vis) continue;
       if (t2) {
         const words4 = t2.split(" ").length;
-        const fs108 = round(parseFloat(cs.fontSize));
-        const tk = `${fs108}|${cs.fontWeight}|${cs.fontFamily.split(",")[0].replace(/["']/g, "").trim()}`;
-        const e2 = typeMap.get(tk) || { px: fs108, weight: +cs.fontWeight || cs.fontWeight, family: cs.fontFamily.split(",")[0].replace(/["']/g, "").trim(), lineHeight: cs.lineHeight === "normal" ? "normal" : round(parseFloat(cs.lineHeight) / fs108, 2), letterSpacingEm: round((parseFloat(cs.letterSpacing) || 0) / fs108, 3), count: 0, sample: t2.slice(0, 40), textTransform: cs.textTransform !== "none" ? cs.textTransform : void 0 };
+        const fs110 = round(parseFloat(cs.fontSize));
+        const tk = `${fs110}|${cs.fontWeight}|${cs.fontFamily.split(",")[0].replace(/["']/g, "").trim()}`;
+        const e2 = typeMap.get(tk) || { px: fs110, weight: +cs.fontWeight || cs.fontWeight, family: cs.fontFamily.split(",")[0].replace(/["']/g, "").trim(), lineHeight: cs.lineHeight === "normal" ? "normal" : round(parseFloat(cs.lineHeight) / fs110, 2), letterSpacingEm: round((parseFloat(cs.letterSpacing) || 0) / fs110, 3), count: 0, sample: t2.slice(0, 40), textTransform: cs.textTransform !== "none" ? cs.textTransform : void 0 };
         e2.count += words4;
         typeMap.set(tk, e2);
         const tc = rgba(cs.color);
         addColor(tc, "text", words4);
-        heads.push({ text: t2.slice(0, 50), size: fs108, weight: +cs.fontWeight || 400, tag: el.tagName.toLowerCase(), contrast: contrast2(tc, effectiveBg(el)) });
+        heads.push({ text: t2.slice(0, 50), size: fs110, weight: +cs.fontWeight || 400, tag: el.tagName.toLowerCase(), contrast: contrast2(tc, effectiveBg(el)) });
       }
       const bg = rgba(cs.backgroundColor);
       if (bg[3] > 0.1) addColor(bg, "background", Math.max(1, Math.min(60, Math.round(r2.width * r2.height / 4e3))));
@@ -117333,15 +118061,15 @@ var IMAGE = /\.(png|jpe?g|webp|gif|avif)$/i;
 var isImagePath = (p2) => IMAGE.test(p2 || "");
 async function resolveTarget({ url: url2, file: file4, html, css, js, dir }) {
   if (html !== void 0) {
-    const base = dir || path92.join(ensureProjectDrip(), "cache", `harness-${Date.now().toString(36)}`);
-    fs93.mkdirSync(base, { recursive: true });
-    fs93.writeFileSync(path92.join(base, "index.html"), harness({ html, css, js }));
-    return { url: `${await serveDir(base)}/index.html`, kind: "local", file: path92.join(base, "index.html") };
+    const base = dir || path93.join(ensureProjectDrip(), "cache", `harness-${Date.now().toString(36)}`);
+    fs94.mkdirSync(base, { recursive: true });
+    fs94.writeFileSync(path93.join(base, "index.html"), harness({ html, css, js }));
+    return { url: `${await serveDir(base)}/index.html`, kind: "local", file: path93.join(base, "index.html") };
   }
   const t2 = url2 || file4;
   if (!t2) throw new Error("Give url, file or html.");
-  if (!/^https?:/i.test(t2) && isImagePath(t2)) return { kind: "screenshot", file: path92.resolve(projectDir(), t2) };
-  return { url: await toUrl(t2), kind: /^https?:/i.test(t2) ? "live" : "local", file: /^https?:/i.test(t2) ? void 0 : path92.resolve(projectDir(), t2) };
+  if (!/^https?:/i.test(t2) && isImagePath(t2)) return { kind: "screenshot", file: path93.resolve(projectDir(), t2) };
+  return { url: await toUrl(t2), kind: /^https?:/i.test(t2) ? "live" : "local", file: /^https?:/i.test(t2) ? void 0 : path93.resolve(projectDir(), t2) };
 }
 function harness({ html, css = "", js = "" }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drip pattern preview</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:24px;font-family:system-ui,sans-serif}${css}</style></head><body>${html}${js ? `<script>${js}</script>` : ""}</body></html>`;
@@ -117500,8 +118228,8 @@ async function extractSpec(target, { selector, states = [], sizes = SIZES2, conf
   return { spec, shots };
 }
 async function inferFromImage(file4, { config: config2, source }) {
-  const base = await serveDir(path93.dirname(file4));
-  const src = `${base}/${encodeURIComponent(path93.basename(file4))}`;
+  const base = await serveDir(path94.dirname(file4));
+  const src = `${base}/${encodeURIComponent(path94.basename(file4))}`;
   const data = await withTab(config2, async (tab) => {
     await openPage(tab, `${base}/__drip_blank__`, { width: 800, height: 600, settleMs: 50 });
     return evalJson(
@@ -117686,12 +118414,12 @@ function compareSpecs(ref, impl) {
 init_paths();
 init_jsonstore();
 init_util();
-import fs94 from "node:fs";
-import path94 from "node:path";
+import fs95 from "node:fs";
+import path95 from "node:path";
 var KINDS3 = ["component", "section", "page", "motion", "style"];
-var patternsRoot = () => ensureDir(path94.join(ensureProjectDrip(), "patterns"));
-var indexFile4 = () => path94.join(patternsRoot(), "index.json");
-var patternDir = (id) => ensureDir(path94.join(patternsRoot(), id));
+var patternsRoot = () => ensureDir(path95.join(ensureProjectDrip(), "patterns"));
+var indexFile4 = () => path95.join(patternsRoot(), "index.json");
+var patternDir = (id) => ensureDir(path95.join(patternsRoot(), id));
 var slug6 = (s2) => slug(s2 || "pattern", { fallback: "pattern" });
 var rel2 = (p2) => relPath(projectDir(), p2);
 function listPatterns({ status, kind, tag } = {}) {
@@ -117701,7 +118429,7 @@ function listPatterns({ status, kind, tag } = {}) {
 function getPattern(id) {
   const entry = listPatterns().find((p2) => p2.id === id);
   if (!entry) return null;
-  return { entry, dir: path94.join(patternsRoot(), id), spec: readJson(path94.join(patternsRoot(), id, "spec.json"), null) };
+  return { entry, dir: path95.join(patternsRoot(), id), spec: readJson(path95.join(patternsRoot(), id, "spec.json"), null) };
 }
 function upsertPattern(entry) {
   return updateJson(
@@ -117718,14 +118446,14 @@ function upsertPattern(entry) {
 }
 function writeSpec(id, spec) {
   const dir = patternDir(id);
-  writeJsonAtomic(path94.join(dir, "spec.json"), spec);
+  writeJsonAtomic(path95.join(dir, "spec.json"), spec);
   return dir;
 }
 function saveImages(dir, sub, items) {
-  const out = ensureDir(path94.join(dir, sub));
+  const out = ensureDir(path95.join(dir, sub));
   return items.map(({ name, buf }) => {
-    const f3 = path94.join(out, name);
-    fs94.writeFileSync(f3, buf);
+    const f3 = path95.join(out, name);
+    fs95.writeFileSync(f3, buf);
     return f3;
   });
 }
@@ -117743,7 +118471,7 @@ var trim = (s2, n3) => s2.length > n3 ? s2.slice(0, n3) + "\n... (trimmed; the f
 var stepsOf = (spec) => (spec.states || []).map((s2) => ({ ...s2.step, label: s2.label }));
 function patternPaths(id) {
   const dir = patternDir(id);
-  return { dir, spec: path95.join(dir, "spec.json"), md: path95.join(dir, "spec.md") };
+  return { dir, spec: path96.join(dir, "spec.json"), md: path96.join(dir, "spec.md") };
 }
 function writeEvidence(id, shots, widths) {
   const dir = patternDir(id);
@@ -117766,8 +118494,8 @@ function register30(server2, ctx2) {
     safe(async ({ url: url2, file: file4, selector, states, sizes }) => {
       const target = await resolveTarget({ url: url2, file: file4 });
       const { spec, shots } = await extractSpec(target, { selector, states, sizes, config: ctx2.config() });
-      const out = path95.join(ensureDir(path95.join(projectDripDir(), "cache")), `extract-${stamp()}.json`);
-      fs95.writeFileSync(out, JSON.stringify(spec, null, 2));
+      const out = path96.join(ensureDir(path96.join(projectDripDir(), "cache")), `extract-${stamp()}.json`);
+      fs96.writeFileSync(out, JSON.stringify(spec, null, 2));
       const widths = Object.keys(shots).map(Number).sort((a2, b) => a2 - b);
       const desktop = shots[widths[widths.length - 1]];
       const content = [textBlock(`${trim(specToMarkdown(spec), 7e3)}
@@ -117802,19 +118530,19 @@ Next: pattern_study (save it with evidence), or build your own version and patte
       if (notes) spec.notes = notes;
       const { dir, md } = patternPaths(id);
       writeSpec(id, spec);
-      fs95.writeFileSync(md, specToMarkdown(spec, { name, notes }));
+      fs96.writeFileSync(md, specToMarkdown(spec, { name, notes }));
       const widths = Object.keys(shots).map(Number).sort((a2, b) => a2 - b);
       const files = writeEvidence(id, shots, widths);
       if (target.kind === "screenshot") {
-        const keep = path95.join(dir, "reference", `source${path95.extname(target.file)}`);
-        ensureDir(path95.dirname(keep));
-        fs95.copyFileSync(target.file, keep);
+        const keep = path96.join(dir, "reference", `source${path96.extname(target.file)}`);
+        ensureDir(path96.dirname(keep));
+        fs96.copyFileSync(target.file, keep);
         files.push(keep);
       }
-      upsertPattern({ id, name, kind, files: [], spec: rel2(path95.join(dir, "spec.json")), previews: files.map(rel2), source: { ...spec.source, file: spec.source.file ? rel2(spec.source.file) : void 0 }, status: "proposed", tags });
+      upsertPattern({ id, name, kind, files: [], spec: rel2(path96.join(dir, "spec.json")), previews: files.map(rel2), source: { ...spec.source, file: spec.source.file ? rel2(spec.source.file) : void 0 }, status: "proposed", tags });
       const desktop = shots[widths[widths.length - 1]];
       const phone = shots[widths[0]];
-      const content = [textBlock(`Studied "${name}" as ${id}. Spec ${rel2(path95.join(dir, "spec.json"))}, readable ${rel2(md)}, evidence in ${rel2(path95.join(dir, "reference"))} (${files.length} files). Status: proposed.
+      const content = [textBlock(`Studied "${name}" as ${id}. Spec ${rel2(path96.join(dir, "spec.json"))}, readable ${rel2(md)}, evidence in ${rel2(path96.join(dir, "reference"))} (${files.length} files). Status: proposed.
 
 ${trim(specToMarkdown(spec, { name }), 5e3)}
 Next: write your own implementation from this spec (primitives + your tokens, original styling), pattern_preview it, then pattern_compare({ id: "${id}", ... }).`)];
@@ -117857,7 +118585,7 @@ Next: write your own implementation from this spec (primitives + your tokens, or
       }
       writeSpec(id, spec);
       const { md } = patternPaths(id);
-      fs95.writeFileSync(md, specToMarkdown(spec, { name: cur.entry.name, notes: spec.notes }));
+      fs96.writeFileSync(md, specToMarkdown(spec, { name: cur.entry.name, notes: spec.notes }));
       upsertPattern({ id });
       return text(`Updated ${rel2(md)} and spec.json for ${id}.`);
     })
@@ -117880,7 +118608,7 @@ Next: write your own implementation from this spec (primitives + your tokens, or
     safe(async ({ id, url: url2, file: file4, selector, html, css, js, states, sizes }) => {
       const ref = id ? getPattern(id) : null;
       if (id && !ref) return text(`No pattern "${id}". pattern_list shows what exists.`, true);
-      const outDir = ref ? ensureDir(path95.join(ref.dir, "preview")) : ensureDir(path95.join(projectDripDir(), "cache", `preview-${stamp()}`));
+      const outDir = ref ? ensureDir(path96.join(ref.dir, "preview")) : ensureDir(path96.join(projectDripDir(), "cache", `preview-${stamp()}`));
       const target = await resolveTarget({ url: url2, file: file4, html, css, js, dir: outDir });
       const useStates = states || (ref?.spec ? stepsOf(ref.spec) : []);
       const useSel = selector || ref?.spec?.source?.selector;
@@ -117888,8 +118616,8 @@ Next: write your own implementation from this spec (primitives + your tokens, or
       const widths = Object.keys(shots).map(Number).sort((a2, b) => a2 - b);
       const files = [];
       for (const w of widths) files.push(...saveImages(outDir, ".", [{ name: `impl-base-${w}.png`, buf: shots[w].base }, ...shots[w].states.map((s2, i2) => ({ name: `impl-state-${i2 + 1}-${w}.png`, buf: s2.png }))]));
-      const specFile = path95.join(outDir, "impl-spec.json");
-      fs95.writeFileSync(specFile, JSON.stringify(spec, null, 2));
+      const specFile = path96.join(outDir, "impl-spec.json");
+      fs96.writeFileSync(specFile, JSON.stringify(spec, null, 2));
       const tiles = [];
       const legend = [];
       for (const w of widths) {
@@ -117934,15 +118662,15 @@ Next: pattern_compare({ id: "${id}", ${url2 ? `url: "${url2}"` : file4 ? `file: 
     safe(async ({ id, url: url2, file: file4, selector, html, css, js, threshold = 0.1, axe = true }) => {
       const ref = getPattern(id);
       if (!ref?.spec) return text(`No studied pattern "${id}". pattern_study first.`, true);
-      const outDir = ensureDir(path95.join(ref.dir, "preview"));
+      const outDir = ensureDir(path96.join(ref.dir, "preview"));
       const target = await resolveTarget({ url: url2, file: file4, html, css, js, dir: outDir });
       const refSpec = ref.spec;
       const widths = refSpec.responsive ? Object.keys(refSpec.responsive).map(Number) : SIZES2;
       const { spec: impl, shots } = await extractSpec(target, { selector: selector || refSpec.source?.selector, states: stepsOf(refSpec), sizes: widths, config: ctx2.config(), source: { title: "implementation" }, axe });
       const pairs2 = [];
       const readRef = (name) => {
-        const f3 = path95.join(ref.dir, "reference", name);
-        return fs95.existsSync(f3) ? fs95.readFileSync(f3) : null;
+        const f3 = path96.join(ref.dir, "reference", name);
+        return fs96.existsSync(f3) ? fs96.readFileSync(f3) : null;
       };
       for (const w of Object.keys(shots).map(Number).sort((a2, b) => a2 - b)) {
         const r2 = readRef(`base-${w}.png`);
@@ -117956,9 +118684,9 @@ Next: pattern_compare({ id: "${id}", ${url2 ? `url: "${url2}"` : file4 ? `file: 
       let diffs = [];
       if (pairs2.length) ({ sheet, results: diffs } = await diffSheet(pairs2.slice(0, 14), { threshold, config: ctx2.config() }));
       const deltas = compareSpecs(refSpec, impl);
-      const file0 = path95.join(outDir, `compare-${stamp()}.jpg`);
-      if (sheet) fs95.writeFileSync(file0, sheet);
-      fs95.writeFileSync(path95.join(outDir, "impl-spec.json"), JSON.stringify(impl, null, 2));
+      const file0 = path96.join(outDir, `compare-${stamp()}.jpg`);
+      if (sheet) fs96.writeFileSync(file0, sheet);
+      fs96.writeFileSync(path96.join(outDir, "impl-spec.json"), JSON.stringify(impl, null, 2));
       const order = { high: 0, medium: 1, low: 2 };
       deltas.sort((a2, b) => order[a2.severity] - order[b.severity]);
       const L2 = [];
@@ -117998,16 +118726,16 @@ Next: pattern_compare({ id: "${id}", ${url2 ? `url: "${url2}"` : file4 ? `file: 
     },
     safe(async ({ id, name, kind, files = [], status, tags, notes, source }) => {
       const cur = getPattern(id);
-      const missing = files.filter((f3) => !fs95.existsSync(path95.resolve(projectDir(), f3)));
+      const missing = files.filter((f3) => !fs96.existsSync(path96.resolve(projectDir(), f3)));
       if (missing.length) return text(`These files do not exist: ${missing.join(", ")}`, true);
       const dir = patternDir(id);
-      const previews = fs95.readdirSync(dir, { recursive: true }).filter((f3) => /\.(png|jpe?g|webp)$/i.test(String(f3))).map((f3) => rel2(path95.join(dir, String(f3))));
+      const previews = fs96.readdirSync(dir, { recursive: true }).filter((f3) => /\.(png|jpe?g|webp)$/i.test(String(f3))).map((f3) => rel2(path96.join(dir, String(f3))));
       const entry = {
         id,
         name: name || cur?.entry.name || id,
         kind: kind || cur?.entry.kind || "component",
-        files: [.../* @__PURE__ */ new Set([...cur?.entry.files || [], ...files.map((f3) => rel2(path95.resolve(projectDir(), f3)))])],
-        spec: fs95.existsSync(path95.join(dir, "spec.json")) ? rel2(path95.join(dir, "spec.json")) : void 0,
+        files: [.../* @__PURE__ */ new Set([...cur?.entry.files || [], ...files.map((f3) => rel2(path96.resolve(projectDir(), f3)))])],
+        spec: fs96.existsSync(path96.join(dir, "spec.json")) ? rel2(path96.join(dir, "spec.json")) : void 0,
         previews,
         source: { ...cur?.entry.source || {}, ...source || {} },
         status: status || cur?.entry.status || "proposed",
@@ -118045,10 +118773,10 @@ Next: pattern_compare({ id: "${id}", ${url2 ? `url: "${url2}"` : file4 ? `file: 
     safe(async ({ id }) => {
       const p2 = getPattern(id);
       if (!p2) return text(`No pattern "${id}". pattern_list shows what exists.`, true);
-      const md = path95.join(p2.dir, "spec.md");
+      const md = path96.join(p2.dir, "spec.md");
       return text(`${JSON.stringify(p2.entry, null, 2)}
 
-${fs95.existsSync(md) ? trim(fs95.readFileSync(md, "utf8"), 9e3) : "(no spec.md)"}`);
+${fs96.existsSync(md) ? trim(fs96.readFileSync(md, "utf8"), 9e3) : "(no spec.md)"}`);
     })
   );
 }
@@ -118058,8 +118786,8 @@ var project_exports = {};
 __export(project_exports, {
   register: () => register31
 });
-import fs98 from "node:fs";
-import path98 from "node:path";
+import fs99 from "node:fs";
+import path99 from "node:path";
 init_jsonstore();
 init_paths();
 init_serve();
@@ -118067,14 +118795,14 @@ init_serve();
 // src/modules/project/exchange.mjs
 init_paths();
 import crypto5 from "node:crypto";
-import fs97 from "node:fs";
-import path97 from "node:path";
+import fs98 from "node:fs";
+import path98 from "node:path";
 
 // src/modules/project/style.mjs
 init_browser();
 init_jsonstore();
-import fs96 from "node:fs";
-import path96 from "node:path";
+import fs97 from "node:fs";
+import path97 from "node:path";
 init_paths();
 var HEX3 = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b/gi;
 var FUNC_COLOR = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)/gi;
@@ -118146,7 +118874,7 @@ function parseCss(src) {
   };
 }
 function parseTokenFile(file4) {
-  const src = fs96.readFileSync(file4, "utf8");
+  const src = fs97.readFileSync(file4, "utf8");
   if (/\.json$/i.test(file4)) {
     let j;
     try {
@@ -118268,11 +118996,11 @@ async function measurePage(url2, { width = 1440, height = 900, config: config2 }
 function measureFiles(rels, root = projectDir()) {
   const out = [];
   for (const rel3 of rels) {
-    if (SECRET_FILE.test(path96.basename(rel3))) continue;
-    const abs2 = path96.resolve(root, rel3);
-    if (!abs2.startsWith(path96.resolve(root))) continue;
-    if (!fs96.existsSync(abs2)) continue;
-    const tokens2 = /\.(css|scss|sass|less)$/i.test(rel3) ? parseCss(fs96.readFileSync(abs2, "utf8")) : parseTokenFile(abs2);
+    if (SECRET_FILE.test(path97.basename(rel3))) continue;
+    const abs2 = path97.resolve(root, rel3);
+    if (!abs2.startsWith(path97.resolve(root))) continue;
+    if (!fs97.existsSync(abs2)) continue;
+    const tokens2 = /\.(css|scss|sass|less)$/i.test(rel3) ? parseCss(fs97.readFileSync(abs2, "utf8")) : parseTokenFile(abs2);
     out.push({ kind: "file", ref: rel3, hash: hashFile(abs2), tokens: tokens2 });
   }
   return out;
@@ -118312,12 +119040,12 @@ var SECRET_TEXT = /(-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk|pk|rk)_(?:live|te
 var TEXT_EXT = /\.(css|scss|sass|less|json|md|txt|svg|html?|js|ts|mjs|cjs|tsx|jsx)$/i;
 var safeName = (rel3) => rel3.replace(/^[./\\]+/, "").replace(/\.\.+/g, ".").replace(/[<>:"|?*]/g, "_");
 function whyNotShareable(abs2) {
-  if (SECRET_FILE.test(path97.basename(abs2))) return "looks like a secrets file";
+  if (SECRET_FILE.test(path98.basename(abs2))) return "looks like a secrets file";
   try {
-    const st = fs97.statSync(abs2);
+    const st = fs98.statSync(abs2);
     if (!st.isFile()) return "not a file";
     if (st.size > 12 * 1024 * 1024) return "larger than 12 MB";
-    if (TEXT_EXT.test(abs2) && st.size < 2 * 1024 * 1024 && SECRET_TEXT.test(fs97.readFileSync(abs2, "utf8"))) return "contains something that looks like a secret";
+    if (TEXT_EXT.test(abs2) && st.size < 2 * 1024 * 1024 && SECRET_TEXT.test(fs98.readFileSync(abs2, "utf8"))) return "contains something that looks like a secret";
   } catch {
     return "unreadable";
   }
@@ -118328,19 +119056,19 @@ function exportStylePack({ out, name, board: boardId, includePatterns = true, cw
   const idx = loadIndex2();
   const mid = boardId || idx.masters.default || masterId(null);
   const board = mid ? loadBoard(mid) : null;
-  const projName = name || path97.basename(root);
-  const dest = path97.resolve(root, out || path97.join(".drip", "exports", `style-pack-${safeName(projName)}`));
-  fs97.mkdirSync(dest, { recursive: true });
+  const projName = name || path98.basename(root);
+  const dest = path98.resolve(root, out || path98.join(".drip", "exports", `style-pack-${safeName(projName)}`));
+  fs98.mkdirSync(dest, { recursive: true });
   const files = [];
   const skipped = [];
   const write2 = (rel3, data, kind) => {
-    const abs2 = path97.join(dest, rel3);
-    fs97.mkdirSync(path97.dirname(abs2), { recursive: true });
-    fs97.writeFileSync(abs2, data);
+    const abs2 = path98.join(dest, rel3);
+    fs98.mkdirSync(path98.dirname(abs2), { recursive: true });
+    fs98.writeFileSync(abs2, data);
     files.push({ path: rel3, sha1: sha1(data), size: Buffer.byteLength(data), kind });
   };
   const copy = (srcRel, kind) => {
-    const abs2 = path97.resolve(root, srcRel);
+    const abs2 = path98.resolve(root, srcRel);
     if (!abs2.startsWith(root)) {
       skipped.push({ path: srcRel, why: "outside the project" });
       return null;
@@ -118350,8 +119078,8 @@ function exportStylePack({ out, name, board: boardId, includePatterns = true, cw
       skipped.push({ path: srcRel, why });
       return null;
     }
-    const rel3 = fwd(path97.join(kind === "font" ? "fonts" : kind === "code" ? "code" : "assets", safeName(srcRel)));
-    write2(rel3, fs97.readFileSync(abs2), kind);
+    const rel3 = fwd(path98.join(kind === "font" ? "fonts" : kind === "code" ? "code" : "assets", safeName(srcRel)));
+    write2(rel3, fs98.readFileSync(abs2), kind);
     return rel3;
   };
   let exportedBoard = null;
@@ -118377,7 +119105,7 @@ function exportStylePack({ out, name, board: boardId, includePatterns = true, cw
     }
     const directions = board.directions.map((d2) => {
       const o2 = { ...d2, tile: void 0 };
-      if (d2.tile && fs97.existsSync(d2.tile)) o2.tile = copy(fwd(path97.relative(root, d2.tile)), "asset");
+      if (d2.tile && fs98.existsSync(d2.tile)) o2.tile = copy(fwd(path98.relative(root, d2.tile)), "asset");
       return JSON.parse(JSON.stringify(o2));
     });
     exportedBoard = { schema: SCHEMA, name: board.name, brief: board.brief, scope: "master", items, directions, chosen: board.chosen, criteria: board.criteria || null, approved: idx.approved.default ? { direction: idx.approved.default.direction, snapshot: idx.approved.default.snapshot, reason: idx.approved.default.reason } : null };
@@ -118395,16 +119123,16 @@ function exportStylePack({ out, name, board: boardId, includePatterns = true, cw
   if (style?.tokens) write2("style.json", JSON.stringify({ schema: 1, tokens: style.tokens, sources: (style.sources || []).map(({ kind, ref, at }) => ({ kind, ref, at })) }, null, 2), "style");
   write2("guide.md", skillBody(cwd, { brandOnly: true }), "guide");
   if (includePatterns) {
-    const pdir = path97.join(projectDripDir(cwd), "patterns");
-    const pidx = path97.join(pdir, "index.json");
-    if (fs97.existsSync(pidx)) {
+    const pdir = path98.join(projectDripDir(cwd), "patterns");
+    const pidx = path98.join(pdir, "index.json");
+    if (fs98.existsSync(pidx)) {
       try {
-        const index = JSON.parse(fs97.readFileSync(pidx, "utf8"));
+        const index = JSON.parse(fs98.readFileSync(pidx, "utf8"));
         const entries = (index.patterns || index.entries || []).filter((p2) => p2.status === "approved");
         write2("patterns/index.json", JSON.stringify({ schema: index.schema || 1, patterns: entries }, null, 2), "patterns");
         for (const p2 of entries) for (const f3 of ["spec.json", "spec.md"]) {
-          const abs2 = path97.join(pdir, p2.id, f3);
-          if (fs97.existsSync(abs2) && !whyNotShareable(abs2)) write2(`patterns/${p2.id}/${f3}`, fs97.readFileSync(abs2), "patterns");
+          const abs2 = path98.join(pdir, p2.id, f3);
+          if (fs98.existsSync(abs2) && !whyNotShareable(abs2)) write2(`patterns/${p2.id}/${f3}`, fs98.readFileSync(abs2), "patterns");
         }
       } catch {
         skipped.push({ path: ".drip/patterns/index.json", why: "unreadable" });
@@ -118417,7 +119145,7 @@ function exportStylePack({ out, name, board: boardId, includePatterns = true, cw
     kind: "drip-style-pack",
     name: projName,
     createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-    source: { project: path97.basename(root), board: board?.id || null, styleRevision: idx.approved.default?.revision || null },
+    source: { project: path98.basename(root), board: board?.id || null, styleRevision: idx.approved.default?.revision || null },
     approvedDirection: idx.approved.default?.direction || null,
     fonts: fonts2.map((f3) => ({ family: f3, bundled: files.some((x2) => x2.kind === "font" && x2.path.toLowerCase().includes(f3.toLowerCase().replace(/\s+/g, "-"))) })),
     dependencies: [],
@@ -118425,15 +119153,15 @@ function exportStylePack({ out, name, board: boardId, includePatterns = true, cw
     skipped,
     notes: "Project-owned files only. Personal feedback and secrets are never included. Import copies assets into .drip/imports and creates an editable board; it never overwrites."
   };
-  fs97.writeFileSync(path97.join(dest, "manifest.json"), JSON.stringify(manifest, null, 2));
+  fs98.writeFileSync(path98.join(dest, "manifest.json"), JSON.stringify(manifest, null, 2));
   return { out: dest, manifest, skipped };
 }
 function importStylePack({ from, name, cwd } = {}) {
   const root = projectDir(cwd);
-  const src = path97.resolve(root, from);
+  const src = path98.resolve(root, from);
   let manifest;
   try {
-    manifest = JSON.parse(fs97.readFileSync(path97.join(src, "manifest.json"), "utf8"));
+    manifest = JSON.parse(fs98.readFileSync(path98.join(src, "manifest.json"), "utf8"));
   } catch {
     throw new Error(`${from} is not a style pack (no readable manifest.json).`);
   }
@@ -118441,19 +119169,19 @@ function importStylePack({ from, name, cwd } = {}) {
   const packName = name || manifest.name || "style";
   const slug7 = safeName(packName).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "style";
   ensureProjectDrip(cwd);
-  let dest = path97.join(projectDripDir(cwd), "imports", slug7);
-  for (let n3 = 2; fs97.existsSync(dest); n3++) dest = path97.join(projectDripDir(cwd), "imports", `${slug7}-${n3}`);
+  let dest = path98.join(projectDripDir(cwd), "imports", slug7);
+  for (let n3 = 2; fs98.existsSync(dest); n3++) dest = path98.join(projectDripDir(cwd), "imports", `${slug7}-${n3}`);
   const skipped = [];
   const copied = [];
   for (const f3 of manifest.files || []) {
-    const abs2 = path97.resolve(src, f3.path);
-    if (path97.isAbsolute(f3.path) || f3.path.split(/[\\/]/).includes("..") || !abs2.startsWith(src)) {
+    const abs2 = path98.resolve(src, f3.path);
+    if (path98.isAbsolute(f3.path) || f3.path.split(/[\\/]/).includes("..") || !abs2.startsWith(src)) {
       skipped.push({ path: f3.path, why: "path leaves the pack" });
       continue;
     }
     let data;
     try {
-      data = fs97.readFileSync(abs2);
+      data = fs98.readFileSync(abs2);
     } catch {
       skipped.push({ path: f3.path, why: "missing" });
       continue;
@@ -118462,15 +119190,15 @@ function importStylePack({ from, name, cwd } = {}) {
       skipped.push({ path: f3.path, why: "hash mismatch (changed since export)" });
       continue;
     }
-    const to2 = path97.join(dest, f3.path);
-    fs97.mkdirSync(path97.dirname(to2), { recursive: true });
-    fs97.writeFileSync(to2, data);
+    const to2 = path98.join(dest, f3.path);
+    fs98.mkdirSync(path98.dirname(to2), { recursive: true });
+    fs98.writeFileSync(to2, data);
     copied.push(f3.path);
   }
-  const relDest = fwd(path97.relative(root, dest));
+  const relDest = fwd(path98.relative(root, dest));
   const readIn = (rel3) => {
     try {
-      return JSON.parse(fs97.readFileSync(path97.join(dest, rel3), "utf8"));
+      return JSON.parse(fs98.readFileSync(path98.join(dest, rel3), "utf8"));
     } catch {
       return null;
     }
@@ -118489,11 +119217,11 @@ function importStylePack({ from, name, cwd } = {}) {
       b.items = (packBoard?.items || []).map((it) => ({
         ...it,
         status: asMaster ? it.status || "current" : "proposed",
-        ...it.path ? { path: fwd(path97.join(relDest, it.path)) } : {},
-        provenance: { source: "import", label: `${packName}${it.provenance?.label ? ` \xB7 ${it.provenance.label}` : ""}`, url: it.provenance?.url || null, path: it.path ? fwd(path97.join(relDest, it.path)) : null, addedBy: by, addedAt: (/* @__PURE__ */ new Date()).toISOString() },
+        ...it.path ? { path: fwd(path98.join(relDest, it.path)) } : {},
+        provenance: { source: "import", label: `${packName}${it.provenance?.label ? ` \xB7 ${it.provenance.label}` : ""}`, url: it.provenance?.url || null, path: it.path ? fwd(path98.join(relDest, it.path)) : null, addedBy: by, addedAt: (/* @__PURE__ */ new Date()).toISOString() },
         addedAt: (/* @__PURE__ */ new Date()).toISOString()
       }));
-      b.directions = (packBoard?.directions || []).map((d) => ({ ...d, tile: d.tile ? path97.resolve(root, relDest, d.tile) : void 0, items: d.items || [] }));
+      b.directions = (packBoard?.directions || []).map((d) => ({ ...d, tile: d.tile ? path98.resolve(root, relDest, d.tile) : void 0, items: d.items || [] }));
       b.criteria = packBoard?.criteria || void 0;
     },
     { op: "import", summary: `style pack "${packName}" (${copied.length} files)`, by }
@@ -118511,8 +119239,8 @@ function importStylePack({ from, name, cwd } = {}) {
   let approved = null;
   if (asMaster && packBoard?.approved?.direction) {
     const snap = packBoard.approved.snapshot || packBoard.directions?.find((x2) => x2.name === packBoard.approved.direction);
-    const has = board.directions.some((x2) => x2.name === packBoard.approved.direction);
-    if (!has && snap) updateBoard(board.id, (b) => {
+    const has2 = board.directions.some((x2) => x2.name === packBoard.approved.direction);
+    if (!has2 && snap) updateBoard(board.id, (b) => {
       b.directions.push({ ...snap, items: [] });
     }, { op: "import", summary: "approved direction" });
     approved = approveDirection({ boardId: board.id, direction: packBoard.approved.direction, reason: `imported with the style pack "${packName}"`, mode: "fresh", approved: true, cwd });
@@ -118534,7 +119262,7 @@ function importStylePack({ from, name, cwd } = {}) {
 init_util();
 function setShare(patch) {
   const dir = ensureProjectDrip();
-  const file4 = path98.join(dir, "config.json");
+  const file4 = path99.join(dir, "config.json");
   const cfg = readJson(file4, {}) || {};
   cfg.share = { ...cfg.share || {}, ...patch };
   writeJsonAtomic(file4, cfg);
@@ -118551,7 +119279,7 @@ async function shootApp(boardId, url2, config2, by) {
     const buf = cap.slices[0].buf;
     const hash2 = contentHash(buf);
     const { abs: abs2, rel: rel3 } = boardAssetPath(boardId, `app-${width}-${hash2}.jpg`, root);
-    fs98.writeFileSync(abs2, buf);
+    fs99.writeFileSync(abs2, buf);
     entries.push({ entry: { key: `screenshot:${target}@${width}`, kind: "screenshot", title: `${url2} at ${width}px`, path: rel3, hash: hash2, url: target, note: "the running app as it looks today (current implementation, not an approved look)" }, prov: makeProvenance({ source: "screenshot", label: `${url2} @${width}`, path: rel3, url: target, by }), status: "current" });
     shots.push(buf);
   }
@@ -118559,13 +119287,13 @@ async function shootApp(boardId, url2, config2, by) {
 }
 function entryForFile(boardId, input2, { by, status }) {
   const root = projectDir();
-  const abs2 = path98.resolve(root, input2);
-  const inside = abs2 === root || abs2.startsWith(root + path98.sep);
-  const name = path98.basename(abs2);
+  const abs2 = path99.resolve(root, input2);
+  const inside = abs2 === root || abs2.startsWith(root + path99.sep);
+  const name = path99.basename(abs2);
   if (SECRET_FILE.test(name)) return { skip: `${input2}: looks like a secrets file, never read` };
   let st;
   try {
-    st = fs98.statSync(abs2);
+    st = fs99.statSync(abs2);
   } catch {
     return { skip: `${input2}: not found` };
   }
@@ -118574,17 +119302,17 @@ function entryForFile(boardId, input2, { by, status }) {
   const why = whyNotShareable(abs2);
   if (why) return { skip: `${input2}: ${why}` };
   let rel3;
-  if (inside) rel3 = fwd(path98.relative(root, abs2));
+  if (inside) rel3 = fwd(path99.relative(root, abs2));
   else {
-    const a2 = boardAssetPath(boardId, `${contentHash(fs98.readFileSync(abs2)).slice(0, 8)}-${name}`, root);
-    fs98.copyFileSync(abs2, a2.abs);
+    const a2 = boardAssetPath(boardId, `${contentHash(fs99.readFileSync(abs2)).slice(0, 8)}-${name}`, root);
+    fs99.copyFileSync(abs2, a2.abs);
     rel3 = a2.rel;
   }
-  const hash2 = fileHash(path98.join(root, rel3));
-  const ext = path98.extname(name).toLowerCase();
+  const hash2 = fileHash(path99.join(root, rel3));
+  const ext = path99.extname(name).toLowerCase();
   const kind = /\.(png|jpe?g|webp|avif|gif|svg)$/.test(ext) ? /(logo|wordmark|brand|mark)/i.test(name) ? "logo" : "image" : /\.(woff2?|ttf|otf)$/.test(ext) ? "font" : /\.(css|scss|json)$/.test(ext) ? "tokens" : "doc";
   return {
-    entry: { key: kind === "font" ? `font:${name.replace(/\.[^.]+$/, "")}` : `file:${rel3}`, kind, title: name, path: rel3, hash: hash2, ...kind === "doc" ? { excerpt: fs98.readFileSync(abs2, "utf8").slice(0, 600).replace(/\s+/g, " ") } : {}, note: `a file you were given (${kind}), kept with its source path` },
+    entry: { key: kind === "font" ? `font:${name.replace(/\.[^.]+$/, "")}` : `file:${rel3}`, kind, title: name, path: rel3, hash: hash2, ...kind === "doc" ? { excerpt: fs99.readFileSync(abs2, "utf8").slice(0, 600).replace(/\s+/g, " ") } : {}, note: `a file you were given (${kind}), kept with its source path` },
     prov: makeProvenance({ source: inside ? "repo" : "user-file", label: inside ? "project file" : `given file, copied from ${name}`, path: rel3, by }),
     status
   };
@@ -118623,7 +119351,7 @@ function register31(server2, ctx2) {
       if (action === "discover" || action === "status") {
         const boards = listBoards();
         const idx = hasMemory() ? loadIndex2() : null;
-        out.push(`Project ${path98.basename(root)}: ${boards.length} board(s).${idx?.masters?.default ? ` Master: ${idx.masters.default}.` : " No master board yet."}`);
+        out.push(`Project ${path99.basename(root)}: ${boards.length} board(s).${idx?.masters?.default ? ` Master: ${idx.masters.default}.` : " No master board yet."}`);
         if (boards.length) out.push(boards.slice(0, 8).map((b) => `- ${b.id} (${b.scope}${b.status === "archived" ? ", archived" : ""}) r${b.revision} \xB7 ${liveItems(b).length} items${b.chosen ? ` \xB7 chose ${b.chosen}` : ""}`).join("\n"));
         out.push(describeInventory(inv));
         out.push(idx?.masters?.default ? "NEXT: board_import refreshes changed repo files; project_context is what a design task starts from." : 'NEXT: board_project({ action: "bootstrap" }) creates the master board from this.');
@@ -118642,8 +119370,8 @@ function register31(server2, ctx2) {
         board = r2.board;
         counts = r2.counts;
       } else {
-        const brief = inv.readme?.summary || `${path98.basename(root)}: existing product`;
-        const b0 = createBoard(name || `${inv.stack.name || path98.basename(root)} design memory`, brief, { scope: "master", brand: brand || null });
+        const brief = inv.readme?.summary || `${path99.basename(root)}: existing product`;
+        const b0 = createBoard(name || `${inv.stack.name || path99.basename(root)} design memory`, brief, { scope: "master", brand: brand || null });
         const r2 = importInventory(b0.id, inv, { by });
         board = r2.board;
         counts = r2.counts;
@@ -118708,13 +119436,13 @@ function register31(server2, ctx2) {
       if (paths?.length) {
         const entries = [];
         for (const p2 of paths) {
-          const abs2 = path98.resolve(root, p2);
+          const abs2 = path99.resolve(root, p2);
           let list5 = [p2];
           try {
-            if (fs98.statSync(abs2).isDirectory()) {
+            if (fs99.statSync(abs2).isDirectory()) {
               const inv = scanRepo(abs2);
-              list5 = [...inv.logos, ...inv.images, ...inv.tokens, ...inv.css].map((x2) => fwd(path98.relative(root, path98.join(abs2, x2.rel)))).slice(0, 60);
-              for (const d of inv.designDocs) list5.push(fwd(path98.relative(root, path98.join(abs2, d.rel))));
+              list5 = [...inv.logos, ...inv.images, ...inv.tokens, ...inv.css].map((x2) => fwd(path99.relative(root, path99.join(abs2, x2.rel)))).slice(0, 60);
+              for (const d of inv.designDocs) list5.push(fwd(path99.relative(root, path99.join(abs2, d.rel))));
             }
           } catch {
           }
@@ -118878,7 +119606,7 @@ function register31(server2, ctx2) {
         }
         if (a2.reset) {
           const r2 = resetBoard(board.id, { approved: a2.approved, by });
-          return text(`Reset "${board.name}": items and directions cleared. The previous content is saved at ${fwd(path98.relative(projectDir(), r2.snapshot))}.`);
+          return text(`Reset "${board.name}": items and directions cleared. The previous content is saved at ${fwd(path99.relative(projectDir(), r2.snapshot))}.`);
         }
         if (a2.master) {
           if (a2.approved !== true) return text("Changing the project master needs the user's yes. Ask them, then call again with approved: true.", true);
@@ -119102,7 +119830,7 @@ NEXT: style_update puts this into the project skill; compare a new page's number
       }
       const r2 = writeProjectSkill({ dryRun });
       const L2 = [dryRun ? `Preview of the project skill block:
-${r2.preview}` : r2.changed ? `Project skill updated (v${r2.version}): ${path98.relative(projectDir(), r2.file)}. Previous version kept in .history.` : "Project skill already matches the approved decisions."];
+${r2.preview}` : r2.changed ? `Project skill updated (v${r2.version}): ${path99.relative(projectDir(), r2.file)}. Previous version kept in .history.` : "Project skill already matches the approved decisions."];
       if (pack && !dryRun) L2.push(...syncProjectPack());
       return text(L2.join("\n"));
     })
@@ -119113,14 +119841,14 @@ ${r2.preview}` : r2.changed ? `Project skill updated (v${r2.version}): ${path98.
     const out = [];
     const skill = skillBody();
     if (!packDir(id)) {
-      createPack({ id, name: `${path98.basename(projectDir())} style`, niche: "this project's own design language", keywords: [], summary: "Generated from the project's approved decisions and measured tokens.", type: "project" });
+      createPack({ id, name: `${path99.basename(projectDir())} style`, niche: "this project's own design language", keywords: [], summary: "Generated from the project's approved decisions and measured tokens.", type: "project" });
       out.push(`Created the project style pack "${id}".`);
     } else {
       const meta3 = listPacks().find((p2) => p2.id === id);
       if (meta3 && meta3.type !== "project") return [`Pack "${id}" exists and is not a project pack; left alone.`];
     }
     for (const [file4, body] of [["guide.md", `${marker}
-# ${path98.basename(projectDir())} design language
+# ${path99.basename(projectDir())} design language
 
 ${skill}
 `], ["critic.md", `${marker}
@@ -119452,16 +120180,16 @@ var cta = {
 function parseInspora(html) {
   const out = [];
   for (const chunk2 of html.split("<article").slice(1)) {
-    const path108 = attr(chunk2, "data-feed-post-pathname");
+    const path110 = attr(chunk2, "data-feed-post-pathname");
     const title = attr(chunk2, "data-feed-post-title");
     const media = chunk2.match(/<(?:video|img)\s[^>]*data-feed-transition-media[^>]*>/)?.[0] || "";
     const poster = attr(media, "poster") || attr(media, "src");
-    if (!path108 || !title || !poster) continue;
+    if (!path110 || !title || !poster) continue;
     out.push(
       makeItem("inspora", {
-        id: path108.replace(/^\/posts\//, "") || slugify2(title),
+        id: path110.replace(/^\/posts\//, "") || slugify2(title),
         title,
-        url: abs(path108, "https://www.inspora.design"),
+        url: abs(path110, "https://www.inspora.design"),
         image: abs(poster, "https://www.inspora.design"),
         author: attr(chunk2, "data-feed-creator-name"),
         tags: ["visual"],
@@ -119971,8 +120699,8 @@ __export(art_tool_exports, {
   register: () => register33,
   specOf: () => specOf
 });
-import fs99 from "node:fs";
-import path99 from "node:path";
+import fs100 from "node:fs";
+import path100 from "node:path";
 init_paths();
 
 // src/modules/studio/rng.mjs
@@ -120035,14 +120763,14 @@ function fbm(noise, x2, y2, octaves = 4, lacunarity = 2, gain = 0.5) {
   let amp = 1;
   let freq = 1;
   let sum = 0;
-  let norm10 = 0;
+  let norm11 = 0;
   for (let o2 = 0; o2 < octaves; o2++) {
     sum += amp * noise(x2 * freq, y2 * freq);
-    norm10 += amp;
+    norm11 += amp;
     amp *= gain;
     freq *= lacunarity;
   }
-  return sum / norm10;
+  return sum / norm11;
 }
 function hexToRgb(hex4) {
   let h = String(hex4).trim().replace(/^#/, "");
@@ -120700,7 +121428,7 @@ function register33(server2, ctx2) {
       _meta: studioToolMeta()
     },
     safe(async (args) => {
-      const base = args.from ? JSON.parse(fs99.readFileSync(projectPath(args.from), "utf8")) : {};
+      const base = args.from ? JSON.parse(fs100.readFileSync(projectPath(args.from), "utf8")) : {};
       const kind = args.kind || "composition";
       const mood = args.mood || base.mood || "calm";
       let layers = args.layers || (kind !== "composition" || !base.layers ? null : base.layers);
@@ -120716,7 +121444,7 @@ function register33(server2, ctx2) {
       let optimizedNote = "";
       if (args.out) {
         const abs2 = projectPath(args.out);
-        const ext = path99.extname(abs2).slice(1).toLowerCase();
+        const ext = path100.extname(abs2).slice(1).toLowerCase();
         if (!["svg", "webp", "png"].includes(ext)) throw new Error("out must end in .svg, .webp or .png");
         const stem4 = abs2.slice(0, -(ext.length + 1));
         const rel3 = (p2) => relPath(projectDir(), p2);
@@ -120752,9 +121480,9 @@ __export(assets3d_exports, {
   register: () => register34,
   unzip: () => unzip
 });
-import fs100 from "node:fs";
-import path100 from "node:path";
-import zlib from "node:zlib";
+import fs101 from "node:fs";
+import path101 from "node:path";
+import zlib2 from "node:zlib";
 var UA3 = { "User-Agent": "drip-design-mcp/0.5 (design tool; https://github.com/8bitgfx/drip)" };
 var DAY3 = 24 * 36e5;
 var PH = "https://api.polyhaven.com";
@@ -120784,18 +121512,18 @@ function unzip(buf) {
     if (name.endsWith("/")) continue;
     const dataStart = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
     const raw2 = buf.subarray(dataStart, dataStart + csize);
-    out.push({ name, data: method === 0 ? Buffer.from(raw2) : zlib.inflateRawSync(raw2) });
+    out.push({ name, data: method === 0 ? Buffer.from(raw2) : zlib2.inflateRawSync(raw2) });
   }
   return out;
 }
 function extractTo(entries, dir) {
-  const root = path100.resolve(dir);
+  const root = path101.resolve(dir);
   const written = [];
   for (const e2 of entries) {
-    const target = path100.resolve(root, e2.name);
-    if (target !== root && !target.startsWith(root + path100.sep)) throw new Error(`Refusing to write outside the folder: ${e2.name}`);
-    fs100.mkdirSync(path100.dirname(target), { recursive: true });
-    fs100.writeFileSync(target, e2.data);
+    const target = path101.resolve(root, e2.name);
+    if (target !== root && !target.startsWith(root + path101.sep)) throw new Error(`Refusing to write outside the folder: ${e2.name}`);
+    fs101.mkdirSync(path101.dirname(target), { recursive: true });
+    fs101.writeFileSync(target, e2.data);
     written.push(e2.name);
   }
   return written;
@@ -120852,7 +121580,7 @@ async function acgDownloads(id) {
 }
 var download = async (url2) => (await get(url2, { as: "buffer", headers: UA3, ttlMs: 30 * DAY3 })).body;
 async function hdrBuffer(idOrPath, res = "1k") {
-  if (/\.hdr$/i.test(idOrPath)) return fs100.readFileSync(projectPath(idOrPath));
+  if (/\.hdr$/i.test(idOrPath)) return fs101.readFileSync(projectPath(idOrPath));
   const files = await phFiles(idOrPath);
   const hit = files.hdri?.[res]?.hdr || files.hdri?.["1k"]?.hdr;
   if (!hit) throw new Error(`Poly Haven has no HDRI "${idOrPath}" (search with assets_3d_search type hdri).`);
@@ -120905,9 +121633,9 @@ NEXT: assets_3d_save({ asset: "${tag}-1" }) downloads it into the project (resol
       const id = rest.join(":");
       if (!["polyhaven", "ambientcg"].includes(source) || !id) return text(`"${asset}" is not a Poly Haven or ambientCG asset. Use a number from assets_3d_search or source:id.`, true);
       const known = lookup(key);
-      const folder = path100.join(dest, source, id).replace(/\\/g, "/");
+      const folder = path101.join(dest, source, id).replace(/\\/g, "/");
       const abs2 = projectPath(folder);
-      fs100.mkdirSync(abs2, { recursive: true });
+      fs101.mkdirSync(abs2, { recursive: true });
       const files = [];
       let authors = [];
       let kind;
@@ -120918,15 +121646,15 @@ NEXT: assets_3d_save({ asset: "${tag}-1" }) downloads it into the project (resol
         authors = Object.keys(info.authors || {});
         page2 = `https://polyhaven.com/a/${id}`;
         const put = async (url2, rel3) => {
-          const target = path100.join(abs2, rel3);
-          fs100.mkdirSync(path100.dirname(target), { recursive: true });
-          fs100.writeFileSync(target, await download(url2));
+          const target = path101.join(abs2, rel3);
+          fs101.mkdirSync(path101.dirname(target), { recursive: true });
+          fs101.writeFileSync(target, await download(url2));
           files.push(rel3.replace(/\\/g, "/"));
         };
         if (kind === "hdri") {
           const hit = listing2.hdri?.[resolution]?.hdr || listing2.hdri?.["1k"]?.hdr;
           if (!hit) throw new Error(`No .hdr file for ${id} at ${resolution}`);
-          await put(hit.url, path100.basename(new URL(hit.url).pathname));
+          await put(hit.url, path101.basename(new URL(hit.url).pathname));
         } else if (kind === "texture") {
           for (const [map2, short] of Object.entries(PH_TEXTURE_MAPS)) {
             const hit = listing2[map2]?.[resolution]?.jpg || listing2[map2]?.["1k"]?.jpg;
@@ -120949,7 +121677,7 @@ NEXT: assets_3d_save({ asset: "${tag}-1" }) downloads it into the project (resol
         files.push(...extractTo(unzip(await download(pick6.downloadLink || pick6.fullDownloadPath)), abs2));
       }
       const record2 = { source, id, kind, url: page2, authors, license: "CC0 1.0 (as stated by the source)", resolution, retrievedAt: (/* @__PURE__ */ new Date()).toISOString(), files };
-      fs100.writeFileSync(path100.join(abs2, "provenance.json"), JSON.stringify(record2, null, 2));
+      fs101.writeFileSync(path101.join(abs2, "provenance.json"), JSON.stringify(record2, null, 2));
       logAsset(files.slice(0, 40).map((f3) => ({ file: `${folder}/${f3}`, source: page2, author: authors.join(", ") || null, license: record2.license })));
       const hint = kind === "hdri" ? `Use it: scene_render({ scene: { environment: { hdri: "${source === "polyhaven" ? id : `${folder}/${files.find((f3) => /\.hdr$/i.test(f3)) || ""}`}" } ... } }).` : kind === "texture" ? `Use it: material: { pbrFolder: "${folder}" } in scene_render.` : `A glTF model: open it in blender_render (objects can import it) or a three.js page.`;
       return text(`Saved ${kind} "${id}" (${source}, ${resolution}) to ${folder}/ \u2014 ${files.length} file${files.length === 1 ? "" : "s"}: ${files.slice(0, 8).join(", ")}${files.length > 8 ? ", ..." : ""}.
@@ -120969,8 +121697,8 @@ __export(blender_exports, {
   register: () => register36
 });
 import { execFile as execFile13 } from "node:child_process";
-import fs102 from "node:fs";
-import path102 from "node:path";
+import fs103 from "node:fs";
+import path103 from "node:path";
 
 // src/modules/studio/scene.mjs
 var scene_exports = {};
@@ -120987,8 +121715,8 @@ __export(scene_exports, {
   scenePage: () => scenePage,
   sceneSchema: () => sceneSchema
 });
-import fs101 from "node:fs";
-import path101 from "node:path";
+import fs102 from "node:fs";
+import path102 from "node:path";
 init_browser();
 init_imaging();
 init_paths();
@@ -121115,18 +121843,18 @@ async function inlineImage(src, maxSide = 2048) {
   if (!src) return void 0;
   if (src.startsWith("data:")) return src;
   const local = !/^https?:/i.test(src);
-  const buf = local ? fs101.readFileSync(projectPath(src)) : (await fetchImage(src)).buf;
+  const buf = local ? fs102.readFileSync(projectPath(src)) : (await fetchImage(src)).buf;
   const jpeg2 = await toJpeg(buf, maxSide, maxSide, 90).catch(() => null);
   return jpeg2 ? dataUrl2(jpeg2) : dataUrl2(buf, "image/png");
 }
 var PBR_NAMES = { map: /(color|diff|albedo|basecolor)/i, normalMap: /(normalgl|nor_gl|normal)/i, roughnessMap: /(rough)/i, aoMap: /(ambientocclusion|_ao|ao_)/i };
 function findPbrMaps(folder) {
   const abs2 = projectPath(folder);
-  const files = fs101.readdirSync(abs2).filter((f3) => /\.(jpe?g|png)$/i.test(f3));
+  const files = fs102.readdirSync(abs2).filter((f3) => /\.(jpe?g|png)$/i.test(f3));
   const out = {};
   for (const [role, re] of Object.entries(PBR_NAMES)) {
     const hit = files.filter((f3) => re.test(f3) && !(role === "map" && /normal/i.test(f3)) && !(role === "normalMap" && /dx|directx/i.test(f3)));
-    if (hit.length) out[role] = path101.join(folder, hit[0]);
+    if (hit.length) out[role] = path102.join(folder, hit[0]);
   }
   return out;
 }
@@ -121134,32 +121862,32 @@ async function resolveModel(src) {
   const ph = /^polyhaven:([\w-]+)$/i.exec(src);
   if (ph) {
     const id = ph[1];
-    const dir = path101.join(homeDripDir, "cache", "models", id);
-    const main = path101.join(dir, `${id}.gltf`);
-    if (fs101.existsSync(main)) return main;
+    const dir = path102.join(homeDripDir, "cache", "models", id);
+    const main = path102.join(dir, `${id}.gltf`);
+    if (fs102.existsSync(main)) return main;
     const r2 = await fetch(`https://api.polyhaven.com/files/${id}`, { headers: { "user-agent": "drip" } });
     if (!r2.ok) throw new Error(`Poly Haven has no model "${id}" (assets_3d_search lists them)`);
     const g = (await r2.json()).gltf;
     const pick6 = g?.["2k"]?.gltf || g?.["1k"]?.gltf;
     if (!pick6) throw new Error(`Poly Haven "${id}" has no glTF download`);
     const put = async (url2, rel3) => {
-      const target = path101.join(dir, rel3);
-      fs101.mkdirSync(path101.dirname(target), { recursive: true });
+      const target = path102.join(dir, rel3);
+      fs102.mkdirSync(path102.dirname(target), { recursive: true });
       const res = await fetch(url2, { headers: { "user-agent": "drip" } });
       if (!res.ok) throw new Error(`Download failed: ${url2}`);
-      fs101.writeFileSync(target, Buffer.from(await res.arrayBuffer()));
+      fs102.writeFileSync(target, Buffer.from(await res.arrayBuffer()));
     };
     for (const [rel3, f3] of Object.entries(pick6.include || {})) await put(f3.url, rel3);
     await put(pick6.url, `${id}.gltf`);
-    fs101.writeFileSync(path101.join(dir, "provenance.json"), JSON.stringify({ source: "polyhaven", id, url: `https://polyhaven.com/a/${id}`, license: "CC0" }, null, 2));
+    fs102.writeFileSync(path102.join(dir, "provenance.json"), JSON.stringify({ source: "polyhaven", id, url: `https://polyhaven.com/a/${id}`, license: "CC0" }, null, 2));
     return main;
   }
   const abs2 = projectPath(src);
-  if (!fs101.existsSync(abs2)) throw new Error(`Model not found: ${src}`);
-  if (fs101.statSync(abs2).isDirectory()) {
-    const f3 = fs101.readdirSync(abs2).find((n3) => /\.(glb|gltf)$/i.test(n3));
+  if (!fs102.existsSync(abs2)) throw new Error(`Model not found: ${src}`);
+  if (fs102.statSync(abs2).isDirectory()) {
+    const f3 = fs102.readdirSync(abs2).find((n3) => /\.(glb|gltf)$/i.test(n3));
     if (!f3) throw new Error(`No .glb or .gltf in ${src}`);
-    return path101.join(abs2, f3);
+    return path102.join(abs2, f3);
   }
   return abs2;
 }
@@ -121173,8 +121901,8 @@ async function prepareScene(spec) {
     if (o2.type === "model") {
       if (!o2.src) throw new Error("A model object needs src: a .glb/.gltf file, a folder from assets_3d_save, or polyhaven:<id>.");
       const file4 = await resolveModel(o2.src);
-      o2.modelDir = path101.dirname(file4);
-      o2.modelFile = path101.basename(file4);
+      o2.modelDir = path102.dirname(file4);
+      o2.modelFile = path102.basename(file4);
       if (o2.label) o2.label = { ...o2.label, image: await inlineImage(o2.label.image, 2048) };
     }
   }
@@ -121403,15 +122131,15 @@ async function renderScene(spec, { turntable, config: config2, timeout = 6e4 } =
   const width = prepared.width || 1600;
   const height = prepared.height || 1e3;
   const dir = tempDir("drip-scene-");
-  const file4 = path101.join(dir, "scene.html");
+  const file4 = path102.join(dir, "scene.html");
   prepared.objects.forEach((o2, i2) => {
     if (o2.type !== "model") return;
-    const to2 = path101.join(dir, "models", String(i2));
-    fs101.cpSync(o2.modelDir, to2, { recursive: true });
+    const to2 = path102.join(dir, "models", String(i2));
+    fs102.cpSync(o2.modelDir, to2, { recursive: true });
     o2.modelUrl = `models/${i2}/${encodeURIComponent(o2.modelFile)}`;
     delete o2.modelDir;
   });
-  fs101.writeFileSync(file4, scenePage(prepared));
+  fs102.writeFileSync(file4, scenePage(prepared));
   const toBuf = (u2) => Buffer.from(u2.split(",")[1], "base64");
   try {
     return await withTab(config2, async (tab) => {
@@ -121469,7 +122197,7 @@ function register35(server2, ctx2) {
       const seconds = ((Date.now() - t0) / 1e3).toFixed(1);
       const files = [];
       if (args.out) {
-        const ext = path101.extname(args.out).slice(1).toLowerCase();
+        const ext = path102.extname(args.out).slice(1).toLowerCase();
         if (!["png", "webp"].includes(ext)) throw new Error("out must end in .png or .webp");
         const buf = ext === "png" ? r2.still : (await processImage(r2.still, { outputs: [{ name: "", width: r2.width, format: "webp" }], focus: { x: 0.5, y: 0.5 }, maxKB: 600, config: ctx2.config() })).files[0].buf;
         files.push(saveFile(args.out, buf));
@@ -121838,14 +122566,14 @@ print("DRIP_DONE", out_path)
 `;
 async function localFile2(src, dir, name) {
   if (!src) return void 0;
-  const ext = (path102.extname(src.split("?")[0]) || ".png").toLowerCase();
-  const target = path102.join(dir, `${name}${ext}`);
+  const ext = (path103.extname(src.split("?")[0]) || ".png").toLowerCase();
+  const target = path103.join(dir, `${name}${ext}`);
   if (/^data:/.test(src)) {
-    fs102.writeFileSync(target, Buffer.from(src.split(",")[1], "base64"));
+    fs103.writeFileSync(target, Buffer.from(src.split(",")[1], "base64"));
     return target;
   }
   if (/^https?:/i.test(src)) {
-    fs102.writeFileSync(target, (await fetchImage(src)).buf);
+    fs103.writeFileSync(target, (await fetchImage(src)).buf);
     return target;
   }
   return projectPath(src);
@@ -121862,8 +122590,8 @@ async function blenderSpec(spec, dir, { samples = 48 } = {}) {
     if (o2.decal) o2.decal.image = await localFile2(o2.decal.image, dir, `decal${n3++}`);
   }
   if (out.environment?.hdri) {
-    const file4 = path102.join(dir, "env.hdr");
-    fs102.writeFileSync(file4, await hdrBuffer(out.environment.hdri, out.environment.resolution || "1k"));
+    const file4 = path103.join(dir, "env.hdr");
+    fs103.writeFileSync(file4, await hdrBuffer(out.environment.hdri, out.environment.resolution || "1k"));
     out.environment.hdriFile = file4;
   }
   out.samples = samples;
@@ -121903,22 +122631,22 @@ function register36(server2, ctx2) {
       const dir = tempDir("drip-blender-");
       try {
         const prepared = await blenderSpec(spec, dir, { samples: args.samples || 48 });
-        fs102.writeFileSync(path102.join(dir, "spec.json"), JSON.stringify(prepared));
-        fs102.writeFileSync(path102.join(dir, "render.py"), BLENDER_SCRIPT);
-        const png2 = path102.join(dir, "out.png");
+        fs103.writeFileSync(path103.join(dir, "spec.json"), JSON.stringify(prepared));
+        fs103.writeFileSync(path103.join(dir, "render.py"), BLENDER_SCRIPT);
+        const png2 = path103.join(dir, "out.png");
         const t0 = Date.now();
         let res;
         try {
-          res = await run5(exe2, ["-b", "--factory-startup", "-noaudio", "--python", path102.join(dir, "render.py"), "--", path102.join(dir, "spec.json"), png2], (args.timeoutSeconds || 600) * 1e3);
+          res = await run5(exe2, ["-b", "--factory-startup", "-noaudio", "--python", path103.join(dir, "render.py"), "--", path103.join(dir, "spec.json"), png2], (args.timeoutSeconds || 600) * 1e3);
         } catch (err) {
           const tail2 = `${err.stdout || ""}
 ${err.stderr || ""}`.split("\n").filter((l2) => /Error|Traceback|File "|Exception/i.test(l2)).slice(-8).join("\n");
           throw new Error(`Blender failed (${err.killed ? "timed out" : `exit ${err.code}`}).${tail2 ? `
 ${tail2}` : ""}`);
         }
-        if (!fs102.existsSync(png2)) throw new Error(`Blender finished without writing an image.
+        if (!fs103.existsSync(png2)) throw new Error(`Blender finished without writing an image.
 ${res.stdout.split("\n").slice(-6).join("\n")}`);
-        let buf = fs102.readFileSync(png2);
+        let buf = fs103.readFileSync(png2);
         const bg = spec.background;
         if (bg && bg !== "transparent") {
           const img = await Jimp.read(buf);
@@ -121932,7 +122660,7 @@ ${res.stdout.split("\n").slice(-6).join("\n")}`);
           files.push(saveFile(args.out, buf));
           files.push(saveFile(args.out.replace(/\.png$/i, ".scene.json"), JSON.stringify(spec, null, 2)));
         }
-        return blocks([textBlock(`Blender render ${prepared.width || 1600}x${prepared.height || 1e3}, ${prepared.samples} samples, ${((Date.now() - t0) / 1e3).toFixed(1)}s (${path102.basename(path102.dirname(exe2)) || exe2}).${files.length ? `
+        return blocks([textBlock(`Blender render ${prepared.width || 1600}x${prepared.height || 1e3}, ${prepared.samples} samples, ${((Date.now() - t0) / 1e3).toFixed(1)}s (${path103.basename(path103.dirname(exe2)) || exe2}).${files.length ? `
 Saved: ${files.map((f3) => `${f3.rel} (${f3.kb} KB)`).join(", ")}.` : ""}`), imageBlock(await toJpeg(buf, 1280, 900, 86))]);
       } finally {
         cleanDir(dir);
@@ -121948,8 +122676,8 @@ __export(motion_exports2, {
   naturalDuration: () => naturalDuration,
   register: () => register37
 });
-import fs103 from "node:fs";
-import path103 from "node:path";
+import fs104 from "node:fs";
+import path104 from "node:path";
 init_browser();
 init_serve();
 init_paths();
@@ -122063,9 +122791,9 @@ function register37(server2, ctx2) {
         files.push(saveFile(out, animatedWebp(frames.map((f3) => f3.buf), { fps: realFps })));
         if (keepFrames) {
           const dir = abs2.replace(/\.webp$/i, "-frames");
-          fs103.mkdirSync(dir, { recursive: true });
-          frames.forEach((f3, i2) => fs103.writeFileSync(path103.join(dir, `${String(i2 + 1).padStart(4, "0")}.webp`), f3.buf));
-          files.push({ rel: path103.relative(projectDir(), dir).replace(/\\/g, "/"), kb: 0 });
+          fs104.mkdirSync(dir, { recursive: true });
+          frames.forEach((f3, i2) => fs104.writeFileSync(path104.join(dir, `${String(i2 + 1).padStart(4, "0")}.webp`), f3.buf));
+          files.push({ rel: path104.relative(projectDir(), dir).replace(/\\/g, "/"), kb: 0 });
         }
       }
       const pick6 = Array.from({ length: Math.min(8, frames.length) }, (_, i2) => frames[Math.round(i2 * (frames.length - 1) / Math.max(1, Math.min(8, frames.length) - 1))]);
@@ -122104,10 +122832,10 @@ __export(shader_exports, {
   shaderPage: () => shaderPage,
   snippets: () => snippets
 });
-import path104 from "node:path";
+import path105 from "node:path";
 init_browser();
 init_imaging();
-import fs104 from "node:fs";
+import fs105 from "node:fs";
 import { pathToFileURL as pathToFileURL8 } from "node:url";
 var SHADERS_VERSION = "0.0.80";
 var SHADERS_URL = `https://cdn.jsdelivr.net/npm/@paper-design/shaders@${SHADERS_VERSION}/+esm`;
@@ -122224,8 +122952,8 @@ function register38(server2, ctx2) {
       const { preset, params = {}, width = 1600, height = 900, time: time3 = 2, frames = 0, duration: duration3 = 3, out } = args;
       const html = shaderPage(preset, params, { width, height });
       const dir = tempDir("drip-shader-");
-      const file4 = path104.join(dir, "shader.html");
-      fs104.writeFileSync(file4, html);
+      const file4 = path105.join(dir, "shader.html");
+      fs105.writeFileSync(file4, html);
       try {
         const shot3 = await withTab(ctx2.config(), async (tab) => {
           await openPage(tab, pathToFileURL8(file4).href, { width, height, settleMs: 200, timeout: 2e4 });
@@ -122246,7 +122974,7 @@ function register38(server2, ctx2) {
         const snip = snippets(preset, params);
         const files = [];
         if (out) {
-          const ext = path104.extname(out).slice(1).toLowerCase();
+          const ext = path105.extname(out).slice(1).toLowerCase();
           if (!["webp", "png", "jpg", "jpeg"].includes(ext)) throw new Error("out must end in .webp, .png or .jpg");
           const still = ext === "png" ? shot3.png : processImage(shot3.png, { outputs: [{ name: "", width, format: ext === "webp" ? "webp" : "jpeg" }], focus: { x: 0.5, y: 0.5 }, maxKB: 500, config: ctx2.config() }).then((r2) => r2.files[0].buf);
           files.push(saveFile(out, await still));
@@ -122298,8 +123026,8 @@ var art_exports = {};
 __export(art_exports, {
   register: () => register40
 });
-import fs106 from "node:fs";
-import path106 from "node:path";
+import fs107 from "node:fs";
+import path107 from "node:path";
 init_paths();
 
 // src/modules/art/lint.mjs
@@ -122406,13 +123134,13 @@ function pathPoints(d) {
   let cmd = "";
   let x2 = 0, y2 = 0, sx = 0, sy = 0, px = 0, py = 0;
   const n3 = () => parseFloat(toks[i2++]);
-  const cubic = (a2, b, c3, e2) => {
+  const cubic2 = (a2, b, c3, e2) => {
     for (let t2 = 0.125; t2 < 1; t2 += 0.125) {
       const u2 = 1 - t2;
       pts.push([u2 * u2 * u2 * a2[0] + 3 * u2 * u2 * t2 * b[0] + 3 * u2 * t2 * t2 * c3[0] + t2 * t2 * t2 * e2[0], u2 * u2 * u2 * a2[1] + 3 * u2 * u2 * t2 * b[1] + 3 * u2 * t2 * t2 * c3[1] + t2 * t2 * t2 * e2[1]]);
     }
   };
-  const quad = (a2, b, e2) => {
+  const quad2 = (a2, b, e2) => {
     for (let t2 = 0.125; t2 < 1; t2 += 0.125) {
       const u2 = 1 - t2;
       pts.push([u2 * u2 * a2[0] + 2 * u2 * t2 * b[0] + t2 * t2 * e2[0], u2 * u2 * a2[1] + 2 * u2 * t2 * b[1] + t2 * t2 * e2[1]]);
@@ -122452,7 +123180,7 @@ function pathPoints(d) {
       const v = [n3(), n3(), n3(), n3(), n3(), n3()];
       const o2 = rel3 ? [x2, y2] : [0, 0];
       const c1 = [v[0] + o2[0], v[1] + o2[1]], c22 = [v[2] + o2[0], v[3] + o2[1]], e2 = [v[4] + o2[0], v[5] + o2[1]];
-      cubic([x2, y2], c1, c22, e2);
+      cubic2([x2, y2], c1, c22, e2);
       x2 = e2[0];
       y2 = e2[1];
       pts.push([x2, y2]);
@@ -122462,7 +123190,7 @@ function pathPoints(d) {
       const v = [n3(), n3(), n3(), n3()];
       const o2 = rel3 ? [x2, y2] : [0, 0];
       const c1 = [2 * x2 - px, 2 * y2 - py], c22 = [v[0] + o2[0], v[1] + o2[1]], e2 = [v[2] + o2[0], v[3] + o2[1]];
-      cubic([x2, y2], c1, c22, e2);
+      cubic2([x2, y2], c1, c22, e2);
       x2 = e2[0];
       y2 = e2[1];
       pts.push([x2, y2]);
@@ -122472,7 +123200,7 @@ function pathPoints(d) {
       const v = [n3(), n3(), n3(), n3()];
       const o2 = rel3 ? [x2, y2] : [0, 0];
       const c1 = [v[0] + o2[0], v[1] + o2[1]], e2 = [v[2] + o2[0], v[3] + o2[1]];
-      quad([x2, y2], c1, e2);
+      quad2([x2, y2], c1, e2);
       x2 = e2[0];
       y2 = e2[1];
       pts.push([x2, y2]);
@@ -122482,14 +123210,14 @@ function pathPoints(d) {
       const a2 = n3(), b = n3();
       const e2 = [rel3 ? x2 + a2 : a2, rel3 ? y2 + b : b];
       const c1 = [2 * x2 - px, 2 * y2 - py];
-      quad([x2, y2], c1, e2);
+      quad2([x2, y2], c1, e2);
       x2 = e2[0];
       y2 = e2[1];
       pts.push([x2, y2]);
       px = c1[0];
       py = c1[1];
     } else if (C2 === "A") {
-      const rx0 = Math.abs(n3()), ry0 = Math.abs(n3()), rot = n3(), fa = n3(), fs108 = n3(), a2 = n3(), b = n3();
+      const rx0 = Math.abs(n3()), ry0 = Math.abs(n3()), rot = n3(), fa = n3(), fs110 = n3(), a2 = n3(), b = n3();
       const ex = rel3 ? x2 + a2 : a2, ey = rel3 ? y2 + b : b;
       if (rx0 && ry0) {
         const phi = rot * Math.PI / 180, cp = Math.cos(phi), sp = Math.sin(phi);
@@ -122498,14 +123226,14 @@ function pathPoints(d) {
         const lam = x1 * x1 / (rx0 * rx0) + y1 * y1 / (ry0 * ry0);
         const k = lam > 1 ? Math.sqrt(lam) : 1;
         const rx = rx0 * k, ry = ry0 * k;
-        const f3 = (fa === fs108 ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1)));
+        const f3 = (fa === fs110 ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1)));
         const cx1 = f3 * rx * y1 / ry, cy1 = -f3 * ry * x1 / rx;
         const cx = cp * cx1 - sp * cy1 + (x2 + ex) / 2, cy = sp * cx1 + cp * cy1 + (y2 + ey) / 2;
         const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
         const t1 = ang(1, 0, (x1 - cx1) / rx, (y1 - cy1) / ry);
         let dt = ang((x1 - cx1) / rx, (y1 - cy1) / ry, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
-        if (!fs108 && dt > 0) dt -= 2 * Math.PI;
-        if (fs108 && dt < 0) dt += 2 * Math.PI;
+        if (!fs110 && dt > 0) dt -= 2 * Math.PI;
+        if (fs110 && dt < 0) dt += 2 * Math.PI;
         for (let s2 = 1; s2 <= 12; s2++) {
           const t2 = t1 + dt * s2 / 12;
           pts.push([cx + rx * Math.cos(t2) * cp - ry * Math.sin(t2) * sp, cy + rx * Math.cos(t2) * sp + ry * Math.sin(t2) * cp]);
@@ -122671,8 +123399,8 @@ function lintSvg(svg, opts = {}) {
 
 // src/modules/art/sheet.mjs
 init_util();
-import fs105 from "node:fs";
-import path105 from "node:path";
+import fs106 from "node:fs";
+import path106 from "node:path";
 var BASE_WIDTH = 420;
 var PAD = 24;
 var GAP = 16;
@@ -122682,9 +123410,9 @@ var INK = { light: "#111111", dark: "#f3f1ec" };
 var GROUND = { light: "#ffffff", dark: "#17181b" };
 function loadSvgText(src, root) {
   if (/^\s*(<\?xml|<svg)/i.test(src)) return src;
-  const abs2 = path105.resolve(root, src);
-  if (!fs105.existsSync(abs2)) throw new Error(`SVG not found: ${src}`);
-  return fs105.readFileSync(abs2, "utf8");
+  const abs2 = path106.resolve(root, src);
+  if (!fs106.existsSync(abs2)) throw new Error(`SVG not found: ${src}`);
+  return fs106.readFileSync(abs2, "utf8");
 }
 function aspectOf(svg) {
   const tag = (String(svg).match(/<svg\b[^>]*>/i) || [""])[0];
@@ -122754,12 +123482,12 @@ function register40(server2, ctx2) {
     },
     safe(async ({ files, sizes = [1, 0.25], grounds = ["light", "dark"], fill = false, names: names3, out }) => {
       const root = projectDir();
-      const items = files.map((f3, i2) => ({ name: names3?.[i2] || (/^\s*(<\?xml|<svg)/i.test(f3) ? `inline ${i2 + 1}` : path106.basename(f3)), svg: loadSvgText(f3, root) }));
+      const items = files.map((f3, i2) => ({ name: names3?.[i2] || (/^\s*(<\?xml|<svg)/i.test(f3) ? `inline ${i2 + 1}` : path107.basename(f3)), svg: loadSvgText(f3, root) }));
       const sheet = buildSheet(items, { sizes, grounds, fill });
-      const file4 = out ? projectPath(out) : path106.join(rendersDir("art"), `sheet-${stamp()}.jpg`);
-      fs106.mkdirSync(path106.dirname(file4), { recursive: true });
+      const file4 = out ? projectPath(out) : path107.join(rendersDir("art"), `sheet-${stamp()}.jpg`);
+      fs107.mkdirSync(path107.dirname(file4), { recursive: true });
       const jpg = await renderHtml(sheet.html, file4, { width: sheet.width, height: sheet.height, format: "jpeg", quality: 90, config: ctx2.config() });
-      const rel3 = path106.relative(root, file4).replace(/\\/g, "/");
+      const rel3 = path107.relative(root, file4).replace(/\\/g, "/");
       return blocks([
         textBlock(
           `Sheet saved: ${rel3} (${sheet.width}x${sheet.height}, ${items.length} rows, sizes ${sizes.join(" / ")}, grounds ${grounds.join(" + ")}).
@@ -122805,13 +123533,13 @@ ${JSON.stringify(r2, null, 2)}`)]);
     safe(async ({ file: file4, sizes = [1, 2], formats = ["webp", "png"], outDir, rasterizer }) => {
       const root = projectDir();
       const src = projectPath(file4);
-      if (!fs106.existsSync(src)) throw new Error(`SVG not found: ${file4}`);
-      const svg = fs106.readFileSync(src, "utf8");
-      const dir = outDir ? projectPath(outDir) : path106.join(path106.dirname(src), "export");
-      const stem4 = path106.basename(src, path106.extname(src));
-      const rel3 = (p2) => path106.relative(root, p2).replace(/\\/g, "/");
+      if (!fs107.existsSync(src)) throw new Error(`SVG not found: ${file4}`);
+      const svg = fs107.readFileSync(src, "utf8");
+      const dir = outDir ? projectPath(outDir) : path107.join(path107.dirname(src), "export");
+      const stem4 = path107.basename(src, path107.extname(src));
+      const rel3 = (p2) => path107.relative(root, p2).replace(/\\/g, "/");
       const opt = await optimizeSvg(svg);
-      const saved = [saveFile(rel3(path106.join(dir, `${stem4}.svg`)), opt.svg)];
+      const saved = [saveFile(rel3(path107.join(dir, `${stem4}.svg`)), opt.svg)];
       const w1 = Math.min(4096, Math.round(naturalWidth(svg)));
       const aspect = aspectOf(svg);
       let first = null;
@@ -122821,7 +123549,7 @@ ${JSON.stringify(r2, null, 2)}`)]);
         for (const format of formats) {
           const buf = await rasterizeSvg(svg, { width, height, format, maxKB: 1500, rasterizer, config: ctx2.config() });
           first ||= buf;
-          saved.push(saveFile(rel3(path106.join(dir, `${stem4}@${s2}x.${format}`)), buf));
+          saved.push(saveFile(rel3(path107.join(dir, `${stem4}@${s2}x.${format}`)), buf));
         }
       }
       const preview = first ? await previewBlock(first) : null;
@@ -122940,6 +123668,9 @@ var CORE = /* @__PURE__ */ new Set([
   "skill_adopt",
   "muse_system",
   "lint_tools",
+  "calligram_draft",
+  "calligram_board",
+  "logo_library",
   "motion_refs",
   "motion_study",
   "motion_storyboard",
@@ -122959,9 +123690,9 @@ function registerAll(server2, c3 = ctx) {
   const enabled = c3.config().modules || {};
   for (const [name, mod] of Object.entries(MODULES)) if (enabled[name] !== false) mod.register(s2, c3);
 }
-var cache2 = null;
+var cache3 = null;
 function collectTools() {
-  if (cache2) return cache2;
+  if (cache3) return cache3;
   const tools = /* @__PURE__ */ new Map();
   let current = "workflow";
   const sink = { registerTool: (name, meta3, handler) => tools.set(name, { meta: meta3, handler: tracked(name, handler), module: current }), registerResource: () => {
@@ -122973,13 +123704,13 @@ function collectTools() {
     current = name;
     mod.register(sink, ctx);
   }
-  cache2 = tools;
+  cache3 = tools;
   return tools;
 }
 
 // src/core/cli.mjs
-import fs107 from "node:fs";
-import path107 from "node:path";
+import fs109 from "node:fs";
+import path109 from "node:path";
 import { fileURLToPath as fileURLToPath2, pathToFileURL as pathToFileURL9 } from "node:url";
 init_paths();
 var EXIT = { OK: 0, TOOL: 1, USAGE: 2, PREREQ: 3 };
@@ -123032,14 +123763,14 @@ var PREREQ = /(Chrome\/Edge not found|not installed|isn't installed|no API key|A
 function bound2(text2, flags, name, outDir) {
   const max = flags["max-chars"] ? Number(flags["max-chars"]) : flags.__legacy ? Infinity : DEFAULT_MAX_CHARS;
   if (!(text2.length > max)) return { text: text2 };
-  fs107.mkdirSync(outDir, { recursive: true });
-  const file4 = path107.join(outDir, `${name}-${Date.now()}.txt`);
-  fs107.writeFileSync(file4, text2);
+  fs109.mkdirSync(outDir, { recursive: true });
+  const file4 = path109.join(outDir, `${name}-${Date.now()}.txt`);
+  fs109.writeFileSync(file4, text2);
   return { text: `${text2.slice(0, max)}
 [output cut at ${max} of ${text2.length} characters; full text: ${file4}]`, textFile: file4 };
 }
 function outDirFor(flags) {
-  return path107.resolve(flags.out || path107.join(projectDripDir(), "cli"));
+  return path109.resolve(flags.out || path109.join(projectDripDir(), "cli"));
 }
 async function invokeTool(name, args, flags = {}) {
   const tools = collectTools();
@@ -123063,9 +123794,9 @@ async function invokeTool(name, args, flags = {}) {
   for (const c3 of res?.content || []) {
     if (c3.type === "text") body += (body ? "\n" : "") + c3.text;
     else if (c3.type === "image") {
-      fs107.mkdirSync(outDir, { recursive: true });
-      const file4 = path107.join(outDir, `${name}-${Date.now()}-${images.length + 1}.${c3.mimeType === "image/png" ? "png" : c3.mimeType === "image/webp" ? "webp" : "jpg"}`);
-      fs107.writeFileSync(file4, Buffer.from(c3.data, "base64"));
+      fs109.mkdirSync(outDir, { recursive: true });
+      const file4 = path109.join(outDir, `${name}-${Date.now()}-${images.length + 1}.${c3.mimeType === "image/png" ? "png" : c3.mimeType === "image/webp" ? "webp" : "jpg"}`);
+      fs109.writeFileSync(file4, Buffer.from(c3.data, "base64"));
       images.push(file4);
     }
   }
@@ -123081,7 +123812,7 @@ async function readInput(flags, pos) {
   if (flags.input !== void 0 && flags.input !== "-") raw2 = flags.input;
   else if (flags["input-file"]) {
     try {
-      raw2 = fs107.readFileSync(path107.resolve(flags["input-file"]), "utf8");
+      raw2 = fs109.readFileSync(path109.resolve(flags["input-file"]), "utf8");
     } catch (e2) {
       throw new UsageError(`Can't read --input-file: ${e2.message}`);
     }
@@ -123100,9 +123831,9 @@ async function readInput(flags, pos) {
   }
 }
 async function loadHosts() {
-  const here2 = path107.dirname(fileURLToPath2(import.meta.url));
-  for (const f3 of [path107.resolve(here2, "..", "hosts", "index.mjs"), path107.resolve(here2, "..", "src", "hosts", "index.mjs")]) {
-    if (fs107.existsSync(f3)) return import(pathToFileURL9(f3).href);
+  const here2 = path109.dirname(fileURLToPath2(import.meta.url));
+  for (const f3 of [path109.resolve(here2, "..", "hosts", "index.mjs"), path109.resolve(here2, "..", "src", "hosts", "index.mjs")]) {
+    if (fs109.existsSync(f3)) return import(pathToFileURL9(f3).href);
   }
   return null;
 }
@@ -123120,7 +123851,7 @@ var COMMANDS = [
   ["check [--changed|--full] [--json]", "Lint, typecheck, tests, fit-check lint and component audit in one pass."],
   ["lint [--only shadcn|react-doctor|design.md|drip] [--json]", "UI lint: shadcn/lint, react-doctor and @google/design.md when installed, Drip's token drift, and the craft findings of the last fitcheck_shot, as one list."],
   ["run --file workflow.js [--json]", "Run a Code Mode script: await drip.<tool>(args), return a value."],
-  ["install --agent <codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini> [--dry-run] [--lint|--no-lint]", "Add Drip to another agent host. Asks once whether to install the UI linters (--lint / --no-lint answer it)."],
+  ["install [--agent <claude-code|codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini>] [--dry-run] [--lint|--no-lint]", "Install Drip into an agent (without --agent: the one running the command). Ends with a DRIP INSTALLED line. Asks once about the UI linters (--lint / --no-lint answer it)."],
   ["uninstall --agent <host> [--dry-run]", "Remove only what install added."],
   ["hosts [--json]", "Which hosts Drip supports and their state (hosts doctor <host> for one)."]
 ];
@@ -123213,11 +123944,11 @@ function basicProject() {
   const root = projectDir();
   const lines = [`Project: ${root}`];
   const drip = projectDripDir();
-  lines.push(fs107.existsSync(drip) ? `.drip folder: ${drip}` : "No .drip folder yet (created on first use).");
-  for (const f3 of ["DESIGN.md", "docs/DESIGN.md", "design/DESIGN.md"]) if (fs107.existsSync(path107.join(root, f3))) lines.push(`Design doc: ${f3}`);
+  lines.push(fs109.existsSync(drip) ? `.drip folder: ${drip}` : "No .drip folder yet (created on first use).");
+  for (const f3 of ["DESIGN.md", "docs/DESIGN.md", "design/DESIGN.md"]) if (fs109.existsSync(path109.join(root, f3))) lines.push(`Design doc: ${f3}`);
   try {
-    const boards = path107.join(drip, "boards");
-    const ids = fs107.existsSync(boards) ? fs107.readdirSync(boards).filter((d) => fs107.existsSync(path107.join(boards, d, "board.json"))) : [];
+    const boards = path109.join(drip, "boards");
+    const ids = fs109.existsSync(boards) ? fs109.readdirSync(boards).filter((d) => fs109.existsSync(path109.join(boards, d, "board.json"))) : [];
     lines.push(ids.length ? `Boards: ${ids.join(", ")}` : "Boards: none");
   } catch {
     lines.push("Boards: unreadable");
@@ -123228,8 +123959,8 @@ function basicProject() {
   } catch {
     lines.push("Task: state unreadable");
   }
-  const cfg = path107.join(drip, "config.json");
-  lines.push(fs107.existsSync(cfg) ? `Config: ${cfg}` : "Config: defaults");
+  const cfg = path109.join(drip, "config.json");
+  lines.push(fs109.existsSync(cfg) ? `Config: ${cfg}` : "Config: defaults");
   return lines.join("\n");
 }
 async function cmdProject(pos, flags) {
@@ -123282,12 +124013,12 @@ async function cmdRun(flags) {
   let code;
   if (flags.file) {
     try {
-      code = fs107.readFileSync(path107.resolve(flags.file), "utf8");
+      code = fs109.readFileSync(path109.resolve(flags.file), "utf8");
     } catch (e2) {
       throw new UsageError(`Can't read --file: ${e2.message}`);
     }
   } else code = flags.code;
-  const r2 = await executeCode(code, { outDir: flags.out ? path107.resolve(flags.out) : void 0 });
+  const r2 = await executeCode(code, { outDir: flags.out ? path109.resolve(flags.out) : void 0 });
   const lines = [];
   if (r2.logs.length) lines.push(...r2.logs);
   if (r2.ok) lines.push(r2.value === void 0 ? "(no return value)" : JSON.stringify(r2.value, null, 2));
@@ -123310,7 +124041,14 @@ async function cmdHosts(sub, pos, flags) {
     }
     return show(await hosts.listHosts());
   }
-  const agent = flags.agent;
+  let agent = flags.agent;
+  const self2 = sub === "install" ? await Promise.resolve().then(() => (init_selfinstall(), selfinstall_exports)) : null;
+  if (!agent && self2) {
+    const d = self2.detectAgent();
+    if (!d.agent) throw new UsageError(`Which agent should Drip install into? Run again with --agent <host>${d.found?.length ? ` (found here: ${d.found.join(", ")})` : ""}. Hosts: drip hosts`);
+    agent = d.agent;
+    log(`Installing Drip for ${agent} (${d.why}).`);
+  }
   if (!agent) throw new UsageError(`Usage: drip ${sub} --agent <host> [--dry-run]. Hosts: drip hosts`);
   if (sub === "install") {
     const pre = await installPreflight({});
@@ -123318,14 +124056,24 @@ async function cmdHosts(sub, pos, flags) {
 ${pre.text}`), flags);
     if (pre.text) log(pre.text);
   }
-  const opts = { pluginRoot, home: process.env.HOME || process.env.USERPROFILE || path107.dirname(homeDripDir), dryRun: !!flags["dry-run"] };
+  const home = process.env.HOME || process.env.USERPROFILE || path109.dirname(homeDripDir);
+  const root = self2 && !flags["dry-run"] && self2.isEphemeral(pluginRoot) ? self2.settle(pluginRoot, home) : pluginRoot;
+  const opts = { pluginRoot: root, home, dryRun: !!flags["dry-run"] };
   const fn = hosts[sub];
   if (typeof fn !== "function") return finish(failure2(sub, EXIT.PREREQ, "not_available", `${sub} is not available in this build.`), flags);
   try {
     const r2 = await fn(agent, opts);
-    if (sub === "install" && !opts.dryRun) await askUiTools(flags, log);
+    if (sub === "install" && !opts.dryRun) {
+      await askUiTools(flags, log);
+      const { pluginVersion: pluginVersion2 } = await Promise.resolve().then(() => (init_paths(), paths_exports));
+      const line = self2.receipt(r2, { agent: r2.host || agent, version: pluginVersion2(root) || "", home, root });
+      return finish({ ok: r2.ok, tool: sub, ...flags.json ? { result: { ...r2, receipt: line } } : { text: `${JSON.stringify(r2, null, 2)}
+
+${line}` }, images: [] }, flags);
+    }
     return show(r2);
   } catch (e2) {
+    if (self2 && !opts.dryRun) log(`DRIP NOT INSTALLED for ${agent}: ${e2?.message || e2}`);
     return finish(failure2(sub, /unknown|unsupported/i.test(e2.message) ? EXIT.USAGE : EXIT.TOOL, "host_error", String(e2?.message || e2)), flags);
   }
 }
@@ -123351,8 +124099,8 @@ async function askUiTools(flags, log2) {
 }
 function applyGlobals(flags) {
   if (flags.project) {
-    const p2 = path107.resolve(flags.project);
-    if (!fs107.existsSync(p2)) throw new UsageError(`--project folder not found: ${p2}`);
+    const p2 = path109.resolve(flags.project);
+    if (!fs109.existsSync(p2)) throw new UsageError(`--project folder not found: ${p2}`);
     process.env.DRIP_PROJECT_DIR = p2;
   }
   let session = flags.session;
@@ -123452,7 +124200,7 @@ ${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while
 
 // src/index.mjs
 init_config();
-var VERSION = "1.0.0";
+var VERSION = "1.1.0";
 var INSTRUCTIONS = `Drip is a design director for UI work: pages, app screens, sites, dashboards, components and logos.
 For design work call drip_start with the request: it returns the task, the first calls and two guides (taste: what good looks like; the loop: in what order). Follow them; drip_status shows the next call when lost; drip_end closes the task.
 While a task is open, hooks hold UI writes until the work has been looked at and dealt, and hold the end of the turn until a fitcheck_shot has seen the latest version. Reference, palette, font, icon and piece tools are fine to use any time. Many more tools are one call away: drip_search finds them, drip_execute runs a script of calls.`;

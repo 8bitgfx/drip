@@ -81,6 +81,7 @@ const studiedIds = (task) => [
   ...(task?.refs?.studied || []).flatMap((s) => [s.key, s.designer, s.source, s.url]),
   ...(task?.motion?.studied || []).flatMap((s) => [s.source, s.url]),
   ...(task?.museSystems || []).flatMap((s) => [`design-md:${s.id}`, s.id]), // brand systems read with muse_system
+  ...(task?.logoRefs || []).flatMap((s) => [`logo:${s.f}`]), // logos studied with logo_library
 ]
   .filter(Boolean)
   .map((x) => String(x).toLowerCase());

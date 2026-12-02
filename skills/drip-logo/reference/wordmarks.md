@@ -11,6 +11,12 @@ Choose what the brand rejects, not what the category defaults to.
 | Transitional serif | Established | Law, finance, publishing | Stuffy; "tasteful AI" with cream |
 | Old-style serif | Literary, crafted | Food, books, craft | Soft "Fraunces" look is everywhere in AI output |
 | Script / lettering | Personal | Food, beauty, events | Unreadable small; needs real lettering skill |
+| Didone | Fashion, luxury | Beauty | Hairlines vanish small |
+| Slab | Sturdy, retro | Tools, craft | Dated if default |
+| Grotesque | Neutral, Swiss | Studios, B2B | Anonymous uncustomised |
+| Rounded sans | Playful, youthful | Kids, consumer | Childish if serious |
+
+Heavy reads strong, light elegant but fragile small; wide stable, condensed urgent; lowercase approachable, caps monumental. Test both cases and let the letter rhythm echo how the name sounds.
 
 ## 2. Shortlist and preview with the real name
 - `fonts_pair` with the 3 brand attributes, `fonts_search` for 4-6 candidates.
@@ -38,6 +44,10 @@ One move that carries the concept beats four that decorate.
 | Integrated symbol | The i's dot, the o's counter, the y's tail carries the mark | Survives without colour |
 
 Then re-harmonise weight, width and spacing.
+
+Depth, light to heavy: (1) kerning only; (2) a few letters or terminals; (3) the whole word redrawn under one rule (radius, terminal angle, stress); (4) drawn on a grid. More ownership, but the further from familiar letters, the faster it dates and the slower it reads. A neutral sans needs at least one device. Echo the symbol (radius, cut angle), never duplicate it.
+Never: scale type non-uniformly (choose a condensed or extended cut), outline, shadow or bevel, mix script, serif and sans, keep hairlines or counters that close small.
+Small-size cut: open apertures, bigger counters, a touch heavier, looser. Names over ~10 letters: stacked version plus a monogram.
 
 ## 6. Lettermarks and legibility
 Initials are rarely ownable; they need an idea (shared stroke, negative-space second letter, the brand grid). Draw them, don't set them; test as a 16px favicon from the start. Tests: letter, name (1 second), small (80px wide, every letter distinct), reversed (stems 3-6% thinner).

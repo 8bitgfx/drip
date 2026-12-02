@@ -8,7 +8,7 @@ user-invocable: false
 
 Applies to any logo or brand mark; logo tasks run in `drip_start` mode `logo`. Call `drip_guide logo` for the full rules; it records the read. (Not in your tools? ToolSearch `select:mcp__plugin_drip_drip__drip_guide`.)
 
-- Four construction routes, none the default: flat mark, cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli). The Book's Muse picks the route; concepts come from at least two. Write the Book (`drip_book`) before you draw.
+- Five construction routes, none the default: flat mark, cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli), calligram (the word inside its object, `calligram_draft` + `calligram_board`). The Book's Muse picks the route; concepts come from at least two. Write the Book (`drip_book`) before you draw.
 - A logo identifies; it does not explain. Every concept is one sentence of idea that could not describe a competitor's mark.
 - 8-12 concepts across at least 2 routes and 2 mark types before drawing anything final.
 - One bold silhouette, one master for every size. Simple over layered: no inner cuts or details that collapse at 16px.
@@ -22,6 +22,8 @@ Applies to any logo or brand mark; logo tasks run in `drip_start` mode `logo`. C
 |---|---|
 | Route 1, the flat mark: colour, the board, and what users rejected | `drip_guide logo/flat-mark` |
 | Routes 2-4: cut-paper, type-as-image, grid-built | `drip_guide logo/routes` |
+| Route 5, the calligram: the word drawn inside its object, in six steps | `drip_guide logo/calligram` |
+| The moves: negative space, letter substitution, ligature, containment, flat dimension; real logos that make them (`logo_library`) | `drip_guide logo/techniques` |
 | The craft in full, the slop tells, sources | `drip_guide logo/principles` |
 | Mark types, writing concepts, parallel concept agents, cutting | `drip_guide logo/concepts` |
 | Drawing it: the 256 grid, Béziers, overshoot, junctions, SVG hygiene | `drip_guide logo/construction` |

@@ -6,6 +6,7 @@
 // Files are copied, never run: scripts in a skill stay for the agent to run when the skill says so.
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { get } from "./http.mjs";
 import { projectDir, projectDripDir } from "./paths.mjs";
 import { slug } from "./util.mjs";
@@ -21,9 +22,10 @@ export const HOST_SKILL_DIRS = {
 };
 export const currentHost = (env = process.env) => String(env.DRIP_HOST || "").toLowerCase() || "claude-code";
 
-const SKIP_EXT = /\.(png|jpe?g|gif|webp|avif|ico|icns|mp4|mov|webm|zip|gz|tgz|woff2?|ttf|otf|pdf|psd|fig|sketch|bin|exe|dll)$/i;
-const MAX_FILE = 300 * 1024;
-const MAX_TOTAL = 3 * 1024 * 1024;
+// The whole skill folder is installed (references, scripts, assets, libraries): a partial copy is a skim.
+const MAX_FILE = 25 * 1024 * 1024;
+const MAX_TOTAL = 200 * 1024 * 1024;
+const PORT_MAX = 300 * 1024; // a ported README/doc file
 
 /** Parse what the user sent into { owner, repo, ref, path, skill } or { page }. */
 export function parseSource(input, skill) {
@@ -63,7 +65,51 @@ export function sourceFromPage(html, skill) {
   return links.length ? parseSource(`${links[0][1]}/${links[0][2]}`, skill) : null;
 }
 
+/** Files of a .tar.gz (GitHub's codeload archive) as a Map of repo-relative path -> Buffer (the top folder stripped). */
+export function untar(gz) {
+  const buf = zlib.gunzipSync(gz);
+  const files = new Map();
+  let off = 0;
+  let longName = null;
+  const cstr = (b) => {
+    const s = b.toString("utf8");
+    const z = s.indexOf(String.fromCharCode(0));
+    return z < 0 ? s : s.slice(0, z);
+  };
+  const str = (a, b) => cstr(buf.subarray(a, b));
+  while (off + 512 <= buf.length) {
+    const head = buf.subarray(off, off + 512);
+    if (head.every((b) => b === 0)) break;
+    let name = str(off, off + 100);
+    const prefix = str(off + 345, off + 500);
+    const size = parseInt(str(off + 124, off + 136).trim() || "0", 8) || 0;
+    const type = buf[off + 156] ? String.fromCharCode(buf[off + 156]) : "0";
+    const body = buf.subarray(off + 512, off + 512 + size);
+    off += 512 + Math.ceil(size / 512) * 512;
+    if (type === "x") {
+      const m = body.toString("utf8").match(/\d+ path=([^\n]*)\n/);
+      if (m) longName = m[1];
+      continue;
+    }
+    if (type === "L") {
+      longName = cstr(body);
+      continue;
+    }
+    if (type === "g") continue;
+    if (longName) {
+      name = longName;
+      longName = null;
+    } else if (prefix) name = `${prefix}/${name}`;
+    if (type !== "0") continue;
+    const rel = name.split("/").slice(1).join("/");
+    if (rel) files.set(rel, Buffer.from(body));
+  }
+  return files;
+}
+
 const defaultFetch = {
+  /** The whole repository at a ref, in one request. */
+  archive: async (src) => untar((await get(`https://codeload.github.com/${src.owner}/${src.repo}/tar.gz/${src.ref && src.ref !== "HEAD" ? src.ref : (await defaultFetch.json(`https://api.github.com/repos/${src.owner}/${src.repo}`)).default_branch}`, { as: "buffer", ttlMs: 10 * 60e3, timeoutMs: 120000, headers: { "User-Agent": "drip-adopt" } })).body),
   text: async (url) => (await get(url, { ttlMs: 10 * 60e3, headers: { "User-Agent": "drip-adopt" } })).body,
   json: async (url) => JSON.parse((await get(url, { ttlMs: 10 * 60e3, headers: { "User-Agent": "drip-adopt", Accept: "application/vnd.github+json" } })).body),
 };
@@ -89,7 +135,8 @@ export async function inspectRepo(src, { fetch = defaultFetch } = {}) {
   const license = blobs.find((b) => /^(LICEN[CS]E|COPYING)(\.\w+)?$/i.test(b.path));
   const extras = ["agents", "hooks", "commands"].filter((d) => blobs.some((b) => b.path.startsWith(`${d}/`)));
   if (has(".mcp.json")) extras.push("mcp servers");
-  return { skills, plugin: has(".claude-plugin/plugin.json"), marketplace: has(".claude-plugin/marketplace.json"), extras, blobs, license: license?.path, truncated: !!tree.truncated };
+  const notices = blobs.filter((b) => /^(TRADEMARKS?|NOTICE)(\.\w+)?$/i.test(b.path)).map((b) => b.path);
+  return { skills, plugin: has(".claude-plugin/plugin.json"), marketplace: has(".claude-plugin/marketplace.json"), extras, blobs, license: license?.path, notices, truncated: !!tree.truncated };
 }
 
 const raw = (src, p) => `https://raw.githubusercontent.com/${src.owner}/${src.repo}/${src.ref || "HEAD"}/${p.split("/").map(encodeURIComponent).join("/")}`;
@@ -100,16 +147,17 @@ async function downloadDir(src, repo, dir, fetch) {
   let total = 0;
   for (const b of repo.blobs) {
     if (dir && !b.path.startsWith(`${dir}/`)) continue;
-    if (SKIP_EXT.test(b.path) || (b.size || 0) > MAX_FILE || /(^|\/)(node_modules|\.git)\//.test(b.path)) continue;
-    if ((total += b.size || 0) > MAX_TOTAL) break;
-    files.push({ rel: dir ? b.path.slice(dir.length + 1) : b.path, text: await fetch.text(raw(src, b.path)) });
+    if ((b.size || 0) > MAX_FILE || /(^|\/)(node_modules|\.git)\//.test(b.path)) continue;
+    if ((total += b.size || 0) > MAX_TOTAL) throw new Error(`${src.owner}/${src.repo} is over ${MAX_TOTAL / 1048576} MB in ${dir || "the repo"}: pass skill: "<name>" for one skill.`);
+    const body = repo.archive?.get(b.path) ?? Buffer.from(await fetch.text(raw(src, b.path)));
+    files.push({ rel: dir ? b.path.slice(dir.length + 1) : b.path, text: body });
   }
   return files;
 }
 
 /** A rules repo with no SKILL.md: a skill that wraps its README and docs, so the agent can load it like one. */
 async function portRepo(src, repo, fetch) {
-  const md = repo.blobs.filter((b) => /\.(md|mdx|txt)$/i.test(b.path) && !/(^|\/)(CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|SECURITY)\b/i.test(b.path) && (b.size || 0) <= MAX_FILE).slice(0, 24);
+  const md = repo.blobs.filter((b) => /\.(md|mdx|txt)$/i.test(b.path) && !/(^|\/)(CHANGELOG|CODE_OF_CONDUCT|CONTRIBUTING|SECURITY)\b/i.test(b.path) && (b.size || 0) <= PORT_MAX).slice(0, 24);
   if (!md.length) return null;
   const files = [];
   for (const b of md) files.push({ rel: `reference/${b.path}`, text: await fetch.text(raw(src, b.path)) });
@@ -162,6 +210,8 @@ export async function adopt(input, { skill, replace = false, host = currentHost(
   const repo = await inspectRepo(src, { fetch });
   const notes = [];
   let packages = [];
+  // One archive download for the whole repo; the file-by-file fetch is only the fallback.
+  if (repo.skills.length && fetch.archive) repo.archive = await fetch.archive(src).catch(() => null);
   for (const k of repo.skills.slice(0, 40)) packages.push({ name: k.name || slug(src.repo), files: await downloadDir(src, repo, k.dir, fetch) });
   if (!packages.length) {
     if (src.skill) throw new Error(`No skill "${src.skill}" in ${src.owner}/${src.repo}. Skills there: ${(await inspectRepo({ ...src, skill: undefined }, { fetch })).skills.map((k) => k.name).join(", ") || "none"}.`);
@@ -198,6 +248,8 @@ export async function adopt(input, { skill, replace = false, host = currentHost(
       fs.writeFileSync(out, f.text);
     }
     if (licenseText && !p.files.some((f) => /^LICEN[CS]E/i.test(f.rel))) fs.writeFileSync(path.join(dir, "LICENSE"), licenseText);
+    // Trademark and notice files travel with the files they cover.
+    for (const n of repo.notices || []) if (!p.files.some((f) => f.rel === n)) fs.writeFileSync(path.join(dir, path.basename(n)), repo.archive?.get(n) ?? (await fetch.text(raw(src, n)).catch(() => "")));
     const fm = frontmatter(p.files.find((f) => f.rel === "SKILL.md")?.text || "");
     const rec = { name, description: fm.description || "", source: `${src.owner}/${src.repo}`, url: `https://github.com/${src.owner}/${src.repo}`, dir: path.relative(root, dir).split(path.sep).join("/"), host, files: p.files.map((f) => f.rel), ported: !!p.ported, license: repo.license ? path.basename(repo.license) : "", at: new Date().toISOString() };
     index[name] = rec;

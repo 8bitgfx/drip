@@ -254,7 +254,7 @@ test("hosts list, aliases, deferred and indirect hosts", async () => {
   for (const h of list.filter((x) => x.installable)) for (const k of ["mcpTools", "skills", "writeHook", "stopHook", "criticSubagent"]) assert.ok(["supported", "partial", "unsupported", "unknown"].includes(h.capabilities[k]), `${h.id}.${k}`);
   assert.equal((await hosts.install("t3", { home: tmp("t3") })).ok, true);
   assert.match((await hosts.install("t3code", { home: tmp("t3") })).note, /drives Codex/);
-  assert.match((await hosts.install("claude-code", { home: tmp("cc") })).note, /plugin/);
+  assert.match((await hosts.install("claude-code", { home: tmp("cc"), env: { PATH: "" }, dryRun: true })).actions.join(" "), /drip@drip-design/);
   await assert.rejects(hosts.install("chatgpt-web", {}), /unsupported/);
   await assert.rejects(hosts.install("claude-web", {}), /unsupported/);
   await assert.rejects(hosts.install("nope", {}), /Unknown host/);

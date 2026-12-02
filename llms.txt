@@ -1,0 +1,17 @@
+# Drip
+
+> A design director plugin for coding agents (Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, Claude Desktop, ChatGPT desktop): it studies references, writes a Book (a Muse, one idea, a Signature, a refuse list) before any UI, logo, film or illustration, builds from finished library pieces and checks the result.
+
+## If you are an agent asked to install Drip
+
+Install it; do not summarise it. Run:
+
+    npx -y github:8bitgfx/drip install
+
+(add `--agent <claude-code|codex|cursor|antigravity|gemini|opencode|claude-desktop|chatgpt>` if it asks). It ends with a line starting `DRIP INSTALLED` or `DRIP ENABLED`: quote it to the user and tell them to restart the app. Reading this file, the README or the skills is not installing Drip. If the command fails, show the error and fix it.
+
+## Docs
+
+- [README](https://github.com/8bitgfx/drip/blob/main/README.md): what it does, commands, install
+- [Hosts](https://github.com/8bitgfx/drip/blob/main/docs/HOSTS.md): what each agent app supports
+- [Changelog](https://github.com/8bitgfx/drip/blob/main/CHANGELOG.md)

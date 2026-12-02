@@ -11,7 +11,13 @@ A logo is a name tag with a face, not an illustration of the business: **recogni
 - **Concept before style.** Styling a literal pun twice is one concept, and failed twice on a real job.
 - **Don't** assemble a mark from primitives (rect + circle). Draw the outline as a designed path.
 
-Mark types: `drip_guide logo/concepts`.
+Mark types: `drip_guide logo/concepts`; techniques: `drip_guide logo/techniques`.
+
+### Simple is not plain
+A bare circle or stock initials carry nothing ownable; one thought-through thing does (a junction, a proportion, a cut). A puzzle solved in two seconds is remembered; one needing a caption fails. Basic shapes are common property; the arrangement must be new.
+
+### Longevity
+Effects and the face of the moment date a mark; ideas do not. Choose constancy or managed evolution (core kept, details updated) and say which in BRAND.md. A sacred or community symbol needs its custodians' permission.
 
 ### Construction in brief
 Black first on a 256 square. Nodes on extremes with axis-aligned handles (a circle is four nodes). Round shapes overshoot 1-3%; horizontals 5-10% thinner; gaps and strokes never under 16 units. Full method: `drip_guide logo/construction`.
@@ -30,6 +36,13 @@ The flat rules belong to the flat route; other routes keep the discipline (few c
 
 ### Small sizes decide the design
 At 16px, 16 units of the 256 grid is one pixel. Below ~24px details may blur if the silhouette still reads; if not, make a reduced version and say so in BRAND.md.
+
+## Redesign
+- **Good reasons**: the business changed; the mark fails (illegible small, breaks in one colour); redrawn versions circulate; it resembles a competitor; it dates the brand. **Weak**: a new executive, boredom, a trend.
+- **Equity audit**, strongest first: colour, symbol shape, a distinctive letter, name type, mascot. Keep the strongest one or two; list what is incidental and what is broken.
+- **Default to evolution**: fewer nodes, true overshoot and weights, flatten, retune the type, build the missing variants (symbol only, favicon, reversed: often the real problem), keep the hue family. Revolution only if the business must change, and keep one anchor.
+- Diagnose the old mark with `logo/testing`; concepts span 2+ routes, two inside the equity.
+- Show before and after at 32 and 16px, light and dark; say what stays.
 
 ## Slop tells (and the fix)
 

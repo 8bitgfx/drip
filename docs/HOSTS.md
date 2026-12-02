@@ -7,13 +7,16 @@ Drip's engine is one local Node program (`mcp/dist/drip-mcp.mjs`, a stdio MCP se
 ## Install
 
 ```sh
+npx -y github:8bitgfx/drip install           # no clone: installs into the agent running it, ends with "DRIP INSTALLED for <app>"
 drip hosts                                   # list hosts and their state
-drip install --agent codex [--dry-run]       # codex | cursor | opencode | claude-desktop | chatgpt | antigravity | gemini
+drip install --agent codex [--dry-run]       # claude-code | codex | cursor | opencode | claude-desktop | chatgpt | antigravity | gemini
 drip uninstall --agent codex                 # removes only what install added
 drip doctor                                  # includes one line per host
 drip hosts doctor codex                      # one host in detail (the host's files plus the machine checks of drip doctor)
 drip doctor --fix --yes                      # installs MockStudio, axe-core, svgo (never Chrome, Edge or Blender)
 ```
+
+Without `--agent`, `install` works out the agent from its environment (`CLAUDECODE`, `CODEX_*`, `GEMINI_CLI`, `ANTIGRAVITY*`, `CURSOR_*`, `OPENCODE*`) or, failing that, the one agent app in the home folder, and asks for `--agent` when there are several. Run through `npx`, it first copies itself out of npm's cache into `~/.drip/app` so the paths it registers stay valid. **Claude Code** (`--agent claude-code`) runs `claude plugin marketplace add 8bitgfx/drip` and `claude plugin install drip@drip-design` when the CLI is on PATH; without it, it writes what the CLI would (the marketplace clone, `~/.claude/plugins/cache/drip-design/drip/<version>`, `installed_plugins.json`, `known_marketplaces.json`, `enabledPlugins`). Every install ends with one receipt line (`DRIP INSTALLED`, `DRIP ENABLED` or `DRIP NOT INSTALLED`) and a record in `~/.drip/installed.json`.
 
 `install` points the host at this checkout (or at the installed plugin folder) with absolute paths, makes a backup of every file it changes (`<file>.drip-backup-<time>`), never overwrites a file it cannot parse, never replaces an entry it did not write (a user's own server called `drip` is left alone and reported), and records what it did in `~/.drip/hosts/<host>.json` so `uninstall` removes exactly that. It needs `mcp/dist/drip-mcp.mjs` (`cd mcp && npm ci && npm run build`). Programmatic API: `mcp/src/hosts/index.mjs` (`install`, `uninstall`, `listHosts`, `doctor`; `home` and `env` are injectable).
 

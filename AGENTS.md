@@ -1,6 +1,6 @@
 # Working on Drip (for coding agents)
 
-> **Asked to install Drip, not to work on it?** Follow [Install in the README](README.md#install) for your host, run it, and check it (`drip_status` answers, or `node mcp/dist/drip-mcp.mjs doctor` passes). Reading the repo is not installing it.
+> **Asked to install Drip, not to work on it?** Run `npx -y github:8bitgfx/drip install` (it detects your agent; `--agent <name>` otherwise) and quote the `DRIP INSTALLED` line it prints to the user. Reading the repo is not installing it.
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first (the tree: where every file lives), then [docs/SKILL_FORMAT.md](docs/SKILL_FORMAT.md) before touching any skill. Open problems: [docs/NEXT.md](docs/NEXT.md); release history: [CHANGELOG.md](CHANGELOG.md).
 

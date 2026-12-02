@@ -1,6 +1,6 @@
 # Routes 2-4: cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli)
 
-Route 1, the flat mark, is `drip_guide logo/flat-mark`. A route is a way of building the mark, not a costume: it works only when the Book's Muse gives it a reason.
+Route 1, the flat mark, is `drip_guide logo/flat-mark`; route 5, the calligram, is `drip_guide logo/calligram`. A route is a way of building the mark, not a costume: it works only when the Book's Muse gives it a reason.
 
 ## Route 2: cut-paper (Saul Bass)
 **The idea is a gesture, cut from paper**: one silhouette scissors could cut from a single sheet.

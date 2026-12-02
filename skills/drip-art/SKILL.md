@@ -31,6 +31,7 @@ Applies to illustration drawn as SVG; art tasks run in `drip_start` mode `art` (
 ## Read deeper when
 | Situation | Call |
 |---|---|
+| A calligram poster or spot: the word drawn inside its object | `calligram_draft`, then `drip_guide logo/calligram` |
 | Choosing the family; each family's palette, shapes, strokes, figures, texture and never-list | `drip_guide art/styles` |
 | Building people from primitives: proportions, poses, hands, hair | `drip_guide art/figures` |
 | Swirl lines, dot grids, rhythm, a continuous stroke | `drip_guide art/swirls` |

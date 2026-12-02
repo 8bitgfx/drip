@@ -1,0 +1,31 @@
+{
+  "name": "drip",
+  "version": "1.1.0",
+  "description": "Drip: a design director for coding agents. `npx -y github:8bitgfx/drip install` installs it into the agent running the command.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "drip": "mcp/dist/drip-mcp.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "mcp/dist",
+    "mcp/package.json",
+    "hooks",
+    "skills",
+    "agents",
+    "commands",
+    "content",
+    "hosts",
+    ".claude-plugin",
+    "plugin.json",
+    "mcp.json",
+    "README.md",
+    "LICENSE",
+    "CREDITS.md",
+    "AGENTS.md"
+  ]
+}

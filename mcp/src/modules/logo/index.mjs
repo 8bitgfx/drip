@@ -9,6 +9,10 @@ import { renderHtml, rendersDir, stamp } from "../../core/render.mjs";
 import { blocks, safe } from "../../core/result.mjs";
 import { loadFont, outline } from "./outline.mjs";
 import { escHtml as esc } from "../../core/util.mjs";
+import { STEP_FILES, boardHtml, draftCalligram, inkFrom } from "./calligram.mjs";
+import { auditLogo } from "./audit.mjs";
+import { anchorBenchmark, fetchLogoSvg, libraryFacets, logoLibrary, searchLogos } from "./library.mjs";
+import { updateState } from "../../core/state.mjs";
 
 
 function loadSvg(src) {
@@ -104,6 +108,137 @@ ${m.capHeight ? `<div style="position:absolute;left:-30px;right:-30px;top:${m.ba
   );
 
   server.registerTool(
+    "logo_library",
+    {
+      title: "Study shipped logos by how they are built",
+      description:
+        "1,432 real logos classified by mark type (abstract, combination, pictorial, letterform, wordmark, emblem, mascot, lettermark), technique (negative-space, containment, letter-substitution, ligature, hidden-meaning, modular-repetition, geometric-construction...), industry and mood, from kaankiziltug/logo-design-skill. " +
+        "No filters: the counts to filter by. With filters: a study sheet of the matches (each with its subject and a note on why it works) and each one counts as a studied reference for the Book (references: [\"logo:<file>\"]). " +
+        "They are their owners' trademarks: study the move (how negative space, a substitution or a ligature carries the idea), never copy, trace or echo a mark. Example: logo_library({ technique: \"negative-space\", mark: \"lettermark\", exemplary: true })",
+      inputSchema: {
+        query: z.string().optional().describe("Words for the subject or the idea, e.g. 'leaf', 'arrow', 'infinity'"),
+        mark: z.string().optional(),
+        technique: z.string().optional(),
+        industry: z.string().optional(),
+        mood: z.string().optional(),
+        exemplary: z.boolean().optional().describe("Only the marks the library flags as exemplary"),
+        limit: z.number().int().min(1).max(24).optional(),
+      },
+    },
+    safe(async ({ query, mark, technique, industry, mood, exemplary, limit = 12 }) => {
+      if (!query && !mark && !technique && !industry && !mood) {
+        const f = libraryFacets();
+        const top = (list, n = 30) => list.slice(0, n).map(([k, v]) => `${k} ${v}`).join(", ");
+        return blocks([textBlock(`Logo library: ${logoLibrary().logos.length} logos.
+Mark types: ${top(f.marks)}
+Techniques: ${top(f.techniques)}
+Industries: ${top(f.industries, 25)}
+Moods: ${top(f.moods, 20)}
+Filter with any of these (plus query) for a study sheet.`)]);
+      }
+      const hits = searchLogos({ query, mark, technique, industry, mood, exemplary, limit });
+      if (!hits.length) return blocks([textBlock("No logo matches every filter. Drop one, or call logo_library() for the counts.")]);
+      const svgs = await Promise.all(hits.map((l) => fetchLogoSvg(l.f).catch(() => "")));
+      // As <img> data URIs: a third-party SVG never runs script on the page that shows it.
+      const cell = (l, i) => `<figure><div class="art">${svgs[i] ? `<img src="data:image/svg+xml;base64,${Buffer.from(svgs[i]).toString("base64")}">` : "missing"}</div><figcaption><b>${esc(l.b)}</b> · ${esc(l.m)}${l.t ? ` · ${esc(l.t.join(", "))}` : ""}<br><span>${esc(l.note || l.sub || "")}</span></figcaption></figure>`;
+      const html = `<style>body{margin:0;padding:24px;background:#ECEBE7;font:13px system-ui;color:#111}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid #d9d7d0}.art{height:150px;display:grid;place-items:center}.art img{max-width:88%;max-height:130px}figcaption{margin-top:8px;line-height:1.35}figcaption span{color:#555}</style>
+<div class="grid">${hits.map(cell).join("")}</div>`;
+      const file = path.join(rendersDir("logo"), `library-${stamp()}.jpg`);
+      const png = await renderHtml(html, file, { width: 1200, height: Math.ceil(hits.length / 4) * 262 + 48, format: "jpeg", quality: 86, config: ctx.config() });
+      updateState((st) => {
+        if (!st.task) return;
+        st.task.logoRefs = st.task.logoRefs || [];
+        for (const l of hits) if (!st.task.logoRefs.some((r) => r.f === l.f)) st.task.logoRefs.push({ f: l.f, b: l.b, at: new Date().toISOString() });
+      });
+      return blocks([
+        textBlock(
+          `${hits.length} logos (study sheet: ${file}):\n${hits.map((l) => `- logo:${l.f} ${l.b} (${l.m}${l.t ? `; ${l.t.join(", ")}` : ""}): ${l.note || l.sub || ""}`).join("\n")}\n` +
+            "Name the MOVE each one makes and whether your idea needs it; never borrow a mark's shape. These ids count as studied references for drip_book. They are their owners' trademarks (study only).",
+        ),
+        imageBlock(png),
+      ]);
+    }),
+  );
+
+  server.registerTool(
+    "calligram_draft",
+    {
+      title: "Draft a calligram (a word inside its object's silhouette)",
+      description:
+        "Steps 1-4 of a calligram (PEAR drawn inside a pear) from a silhouette SVG and a word: 1 the shape, 2 one band per row of letters, split by AREA so a narrow neck gets a taller band, " +
+        "3 the letters placed, 4 each letter warped to fill its compartment (its sides follow the silhouette), plus drafts of 5 (outline to refine) and 6 (ink). Writes <out>/1-shape.svg ... 6-ink.svg and returns the six-step board. " +
+        "The silhouette: one closed body shape (id=\"body\", else the largest) plus parts kept as drawn (stem, leaf, handle); no transforms. Then refine 5-refine.svg by hand (junctions, curves, even stroke weight), ink it, logo_test the ink and calligram_board the six steps. drip_guide logo/calligram has the craft.",
+      inputSchema: {
+        word: z.string().min(1).max(24),
+        silhouette: z.string().describe("SVG markup or a project path: the object's outline, drawn first (step 1)"),
+        rows: z.array(z.string()).optional().describe('Letters per band, top to bottom (default one letter per band: ["P","E","A","R"]); a long word can pair letters ["CO","FF","EE"]'),
+        weights: z.array(z.number().positive()).optional().describe("A share of the area per row (default equal); raise one to give that letter more room"),
+        cuts: z.array(z.number().min(0.02).max(0.98)).optional().describe("Explicit band edges as fractions of the height, top to bottom (rows - 1 values); overrides the area split"),
+        font: z.string().optional().describe("A heavy display face (Fontsource family or a font file); default Archivo Black"),
+        weight: z.number().int().optional(),
+        gap: z.number().min(0).max(0.12).optional().describe("Ground between bands, as a share of the height (default 0.03)"),
+        out: z.string().optional().describe("Folder for the six step files (default brand/calligram/<word>)"),
+      },
+    },
+    safe(async ({ word, silhouette, rows, weights, cuts, font = "Archivo Black", weight = 400, gap, out }) => {
+      const list = rows?.length ? rows : Array.from(word.replace(/\s+/g, ""));
+      if (list.join("").replace(/\s+/g, "").toLowerCase() !== word.replace(/\s+/g, "").toLowerCase()) throw new Error(`rows (${list.join(" / ")}) must spell the word "${word}" top to bottom.`);
+      const f = await loadFont(font, weight);
+      const r = draftCalligram({ svg: loadSvg(silhouette), rows: list, outlineRow: (t) => outline(f, t, { size: 400 }).d, gap, weights, cuts });
+      const dir = path.resolve(projectDir(), out || path.join("brand", "calligram", word.toLowerCase().replace(/\W+/g, "-")));
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [name, svg] of Object.entries(r.files)) fs.writeFileSync(path.join(dir, name), svg);
+      const rel = path.relative(projectDir(), dir).split(path.sep).join("/");
+      const file = path.join(rendersDir("logo"), `calligram-draft-${stamp()}.jpg`);
+      const png = await renderHtml(boardHtml({ title: word.toUpperCase(), subtitle: "Draft: steps 5 and 6 are still the warp, refine them by hand", steps: STEP_FILES.map((n) => r.files[n]) }), file, { width: 1600, height: 2000, format: "jpeg", quality: 86, config: ctx.config() });
+      return blocks([
+        textBlock(
+          `Wrote ${rel}/: ${STEP_FILES.join(", ")}.\nBands (top to bottom): ${r.bands.map((b) => `${b.row} ${b.y0}-${b.y1}`).join(" · ")}. Kept as drawn: ${r.keep} part(s).\n` +
+            (r.notes.length ? `Watch:\n- ${r.notes.join("\n- ")}\n` : "") +
+            `Steps 5-6 are the raw warp: polylines, uneven weight. Now REFINE ${rel}/5-refine.svg like a letterer: clean Béziers, joins that meet the silhouette, counters that stay open, the same optical stroke in every band, the bottom letter riding the base curve. ` +
+            `Every letter must still read top to bottom at 64px. Then write ${rel}/6-ink.svg (or let calligram_board ink it), logo_test it, and calligram_board({ dir: "${rel}", title: "${word.toUpperCase()}" }).`,
+        ),
+        imageBlock(png),
+      ]);
+    }),
+  );
+
+  server.registerTool(
+    "calligram_board",
+    {
+      title: "The six-step calligram board",
+      description:
+        "Renders a calligram's process as one board: 1 sketch the shape, 2 separate by letter count, 3 place the letters, 4 fill each compartment, 5 refine the outline, 6 ink the final form, in two columns with arrows, title and subtitle on top. " +
+        "Reads <dir>/1-shape.svg ... 6-ink.svg (from calligram_draft, with your refined 5 and 6); a missing 6 is inked from 5. Saves a JPG for the critic and the hand-off.",
+      inputSchema: {
+        dir: z.string().describe("The folder calligram_draft wrote"),
+        title: z.string(),
+        subtitle: z.string().optional().describe('Default: "Six steps from silhouette to inked letterforms"'),
+        captions: z.array(z.string()).length(6).optional(),
+        out: z.string().optional().describe("Project path for the board image (default <dir>/board.jpg)"),
+      },
+    },
+    safe(async ({ dir, title, subtitle = "Six steps from silhouette to inked letterforms", captions, out }) => {
+      const abs = path.resolve(projectDir(), dir);
+      const read = (n) => (fs.existsSync(path.join(abs, n)) ? fs.readFileSync(path.join(abs, n), "utf8") : null);
+      const steps = STEP_FILES.map(read);
+      if (!steps[4] && !steps[5]) throw new Error(`No 5-refine.svg or 6-ink.svg in ${dir}: run calligram_draft first.`);
+      if (!steps[5]) {
+        steps[5] = inkFrom(steps[4]);
+        fs.writeFileSync(path.join(abs, STEP_FILES[5]), steps[5]);
+      }
+      const missing = STEP_FILES.filter((_, i) => !steps[i]);
+      const file = path.resolve(projectDir(), out || path.join(dir, "board.jpg"));
+      const png = await renderHtml(boardHtml({ title, subtitle, steps: steps.map((s) => s || ""), captions }), file, { width: 1600, height: 2000, format: "jpeg", quality: 90, config: ctx.config() });
+      return blocks([
+        textBlock(`Board saved: ${path.relative(projectDir(), file)}${missing.length ? ` (missing: ${missing.join(", ")})` : ""}. Judge step 6 at 64px: every letter reads, the object reads, one weight. critic_prepare({ kind: "logo", targets: ["${path.relative(projectDir(), file).split(path.sep).join("/")}"] }).`),
+        imageBlock(png),
+      ]);
+    }),
+  );
+
+  server.registerTool(
     "logo_sheet",
     {
       title: "Concept sheet for logo ideas",
@@ -162,16 +297,21 @@ ${strip("repeating-linear-gradient(45deg,#c9b8a0 0 14px,#7d8f7a 14px 28px,#e7e1d
       const file = path.join(rendersDir("logo"), `test-${name.replace(/\W+/g, "-")}-${stamp()}.jpg`);
       const png = await renderHtml(html, file, { width: 1140, height: 1340, format: "jpeg", quality: 88, config: ctx.config() });
       const stats = pathStats(svg);
+      const anchors = stats.reduce((n, p) => n + p.commands, 0);
+      const vb = (svg.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/) || []).slice(1).map(Number);
+      const bench = anchors ? anchorBenchmark(anchors, vb.length !== 2 || Math.abs(vb[0] / vb[1] - 1) < 0.25) : "";
       const hints = [];
       for (const s of stats) {
         if (s.shortSegments > 4) hints.push(`path ${s.path}: ${s.shortSegments} tiny segments; curves will look lumpy. Redraw with fewer, longer Béziers.`);
         if (s.commands / s.shapes > 45) hints.push(`path ${s.path}: ~${Math.round(s.commands / s.shapes)} commands per shape; shapes this complex rarely survive 32px. Simplify.`);
         if (s.decimals > 3) hints.push(`path ${s.path}: ${s.decimals}-decimal coordinates; round to 1-2 decimals (traced/noisy geometry).`);
       }
+      for (const h of auditLogo(svg)) hints.push(h);
       return blocks([
         textBlock(
           `Saved ${file}\nPaths: ${stats.length} · ${stats.map((s) => `#${s.path} ${s.commands} cmds/${s.curves} curves`).join(" · ") || "none (text or shapes only)"}\n` +
             (hints.length ? `Construction hints:\n- ${hints.join("\n- ")}\n` : "Construction: no obvious path problems.\n") +
+            (bench ? `Against 1,432 shipped logos: ${bench}\n` : "") +
             "Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour? Then critic_prepare({ kind: 'logo', targets: [this file] }).",
         ),
         imageBlock(png),
