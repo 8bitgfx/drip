@@ -10,7 +10,7 @@
 //   design.md    @google/design.md (Apache-2.0): lint() on the project's DESIGN.md.
 //   drip         token drift: raw hex, radii, font families, font sizes and spacing that are not tokens.
 // Tests inject `adapters` ({ id: { detect, run } }), so nothing here touches the network.
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -357,4 +357,94 @@ export function installUiTool(id) {
   return new Promise((resolve, reject) => {
     execFile(file, args, { timeout: 240000, windowsHide: true, shell: !cli && process.platform === "win32" }, (err, _o, stderr) => (err ? reject(new Error(String(stderr || err.message).trim().split("\n").slice(-2).join(" "))) : resolve()));
   });
+}
+
+// ---- the one-time choice: ask on the first UI task, then install in the background ----
+// config.uiTools: "ask" (default: drip_start asks the user once), "auto" (install what is missing, in the background,
+// whenever a task starts) or "off". The answer is saved in ~/.drip/config.json, so it is asked once per machine.
+const globalConfigFile = () => path.join(process.env.DRIP_HOME || homeDripDir, "config.json");
+const installLog = () => path.join(toolsDir(), "install.log");
+const installLock = () => path.join(toolsDir(), "install.lock");
+
+/** Save the user's answer for every project on this machine. */
+export function setUiToolsChoice(fields) {
+  const file = globalConfigFile();
+  let cfg = {};
+  try {
+    cfg = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    /* new file */
+  }
+  Object.assign(cfg, typeof fields === "string" ? { uiTools: fields } : fields);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
+}
+
+/** True while a background install runs (a lock younger than 10 minutes). */
+export function uiToolsInstalling() {
+  try {
+    return Date.now() - fs.statSync(installLock()).mtimeMs < 10 * 60e3;
+  } catch {
+    return false;
+  }
+}
+
+/** Install every missing linter in one background npm run (never awaited by a tool call). Returns the ids started. */
+/** The linters whose npm packages are on neither the project nor ~/.drip/tools (a machine-wide question, so a tool
+ *  this project doesn't use still counts: the next React project needs it). */
+export const missingUiTools = (root = projectDir()) => Object.keys(UI_TOOLS).filter((id) => UI_TOOLS[id].packages.some((p) => !findPackage(root, p)));
+
+export function startUiToolsInstall(root = projectDir(), { install } = {}) {
+  const missing = missingUiTools(root);
+  if (!missing.length || uiToolsInstalling()) return [];
+  fs.mkdirSync(toolsDir(), { recursive: true });
+  const pj = path.join(toolsDir(), "package.json");
+  if (!fs.existsSync(pj)) fs.writeFileSync(pj, JSON.stringify({ name: "drip-tools", private: true }));
+  fs.writeFileSync(installLock(), String(process.pid));
+  if (install) {
+    // Tests: an injected installer, run in this process.
+    (async () => {
+      for (const id of missing) await install(id).catch(() => {});
+    })().finally(() => fs.rmSync(installLock(), { force: true }));
+    return missing;
+  }
+  // A detached node process, so the install outlives this call (the CLI exits right after it; the server may too).
+  const bin = path.dirname(process.execPath);
+  const cli = [path.join(bin, "node_modules", "npm", "bin", "npm-cli.js"), path.join(bin, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js")].find((p) => fs.existsSync(p)) || "";
+  const job = { dir: toolsDir(), cli, log: installLog(), lock: installLock(), packages: [...new Set(missing.flatMap((id) => UI_TOOLS[id].packages))] };
+  const code = `const cp=require("child_process"),fs=require("fs");const j=${JSON.stringify(job)};
+const log=(s)=>fs.appendFileSync(j.log,new Date().toISOString()+" "+s+String.fromCharCode(10));
+const args=["install","--prefix",j.dir,"--no-audit","--no-fund",...j.packages];
+log("installing "+j.packages.join(" "));
+const r=j.cli?cp.spawnSync(process.execPath,[j.cli,...args],{windowsHide:true,encoding:"utf8"}):cp.spawnSync(process.platform==="win32"?"npm.cmd":"npm",args,{windowsHide:true,encoding:"utf8",shell:process.platform==="win32"});
+log(r.status===0?"done":"failed: "+String(r.stderr||r.error||"").trim().split(String.fromCharCode(10)).slice(-3).join(" "));
+fs.rmSync(j.lock,{force:true});`;
+  // A script file, not -e: a long quoted argument does not survive Windows command-line quoting.
+  const script = path.join(toolsDir(), "install.cjs");
+  fs.writeFileSync(script, code);
+  spawn(process.execPath, [script], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  return missing;
+}
+
+/** The drip_start line about the linters: a one-time question, a background install, or "". */
+export function uiToolsNote(config, root = projectDir()) {
+  const choice = config?.uiTools || "ask";
+  if (choice === "off") return "";
+  // "Not now" waits a week before asking again.
+  if (choice === "ask" && Date.now() - (Date.parse(config?.uiToolsAskedAt || "") || 0) < 7 * 86400e3) return "";
+  let missing;
+  try {
+    missing = missingUiTools(root).map((id) => ({ id, label: UI_TOOLS[id].label }));
+  } catch {
+    return "";
+  }
+  if (!missing.length) return "";
+  if (choice === "auto") {
+    const started = startUiToolsInstall(root);
+    return started.length ? `UI linters: installing ${started.join(", ")} in the background (into ${toolsDir()}); drip lint and fitcheck_done use them once they are in.` : "";
+  }
+  return (
+    `ASK THE USER ONCE (in your first question round, one clickable question): "Install Drip's UI linters? ${missing.map((t) => t.label).join(", ")}: about 60 MB in ${toolsDir()}, once for every project, so drip lint and the final check catch shadcn misuse, React problems and DESIGN.md drift." ` +
+    `Options "Install (recommended)" / "Not now" / "Never". Then lint_tools({ install: true }) (installs in the background; later tasks install what is missing by themselves) or lint_tools({ install: false }) for "Not now" (asked again in a week), lint_tools({ install: false, never: true }) for "Never". Do not skip the question.`
+  );
 }

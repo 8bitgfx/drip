@@ -1,8 +1,9 @@
 // UserPromptSubmit: keep Claude on track while this session's Drip task is live. In "always" mode, also
-// remind it to start Drip on design prompts. Otherwise silent: Drip is opt-in.
+// remind it to start Drip on design prompts. Otherwise silent (Drip is opt-in), except for one line when the user sends a skill or plugin link.
 import { REWORK_WORDS, allow, checklist, filmEvent, loadConfig, loadState, out, readInput, run, updateState, versionMismatch, hookDir } from "./lib.mjs";
 import { userWords } from "./transcript.mjs";
 import { isSettingsCommand, openSettingsInBackground } from "./settings-open.mjs";
+import { adoptNote } from "./adopt-note.mjs";
 
 const LOAD = "If the drip_* tools are not loaded, ToolSearch select:mcp__plugin_drip_drip__drip_status,mcp__plugin_drip_drip__drip_start,mcp__plugin_drip_drip__drip_guide.";
 const FRESH_MS = 30 * 60e3; // the task counts as in use when it was worked on this recently
@@ -29,8 +30,9 @@ run(async () => {
   }
   const config = loadConfig(dir);
   const { task } = loadState(dir); // this session's task, and only while it is live
+  const sent = adoptNote(userWords(input.prompt), !!task); // only the user's own words: a report quoting a link is not a request
   // A skipped task gates nothing: it isn't "active design work" to keep reminding about.
-  if (task?.skipped) return allow();
+  if (task?.skipped) return sent ? out({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: sent.trim() } }) : allow();
   if (task) {
     const now = Date.now();
     const used = now - (Number(task.activeAt) || Number(task.touchedAt) || Date.parse(task.startedAt) || 0) < FRESH_MS;
@@ -62,8 +64,8 @@ run(async () => {
     const warn = mismatch ? `\n[Drip] Hooks (${mismatch.hooks}) and server (${mismatch.server}) differ: reinstall Drip.` : "";
     // Idle for a while: one line, once. The full checklist only when the task is in use.
     if (!used && !rework) {
-      if (!quiet && !warn) return allow();
-      return out({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: `${quiet ? `[Drip] A design task is open ("${task.title}"). Ignore this unless the request is design work.` : ""}${warn}`.trim() } });
+      if (!quiet && !warn && !sent) return allow();
+      return out({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: `${quiet ? `[Drip] A design task is open ("${task.title}"). Ignore this unless the request is design work.` : ""}${warn}${sent}`.trim() } });
     }
     // A big-change request on a page that's already built opens a new round: a fresh look and pieces before any UI
     // write (reworkMissing in state.mjs). Without it every gate is already met and the agent hand-rolls effects.
@@ -76,11 +78,12 @@ run(async () => {
     return out({
       hookSpecificOutput: {
         hookEventName: "UserPromptSubmit",
-        additionalContext: `[Drip] Active design task:\n${checklist(task, config)}${round}\nContinue it (drip_status gives the next call). If the user says the design work is finished, call drip_end (it only closes this session's task). ${LOAD}${warn}`,
+        additionalContext: `[Drip] Active design task:\n${checklist(task, config)}${round}\nContinue it (drip_status gives the next call). If the user says the design work is finished, call drip_end (it only closes this session's task). ${LOAD}${warn}${sent}`,
       },
     });
   }
-  if (config.gates.mode !== "always" || !new RegExp(config.designWords, "i").test(input.prompt || "")) return allow();
+  if (config.gates.mode !== "always" || !new RegExp(config.designWords, "i").test(input.prompt || ""))
+    return sent ? out({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: sent.trim() } }) : allow();
   out({
     hookSpecificOutput: {
       hookEventName: "UserPromptSubmit",

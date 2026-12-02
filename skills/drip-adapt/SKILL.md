@@ -10,6 +10,7 @@ Applies when the user asks Drip to become good at a niche. Call `drip_guide adap
 
 - `pack_list` first: an existing pack means a refresh, not a new pack.
 - Research order: hard constraints and official standards, references, shipped products, the 10-20 artists at the top end, public skills.
+- A public skill or repo you fuse (or one the user sends) is installed with `skill_adopt({ url })` and read with `drip_guide adopted/<name>` before the pack cites it: never from its README alone.
 - Every claim has a source in `sources.md`; a standard you couldn't confirm is marked "verify".
 - Defaults are testable (a number, a count, a named element); at least 70% of rules fail the swap test.
 

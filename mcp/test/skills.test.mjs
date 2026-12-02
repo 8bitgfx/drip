@@ -68,11 +68,11 @@ test("every tool mentioned in skills, rules and commands exists", () => {
 });
 
 test("every drip_guide topic mentioned exists", () => {
-  const missing = [];
+  const missing = []; // adopted/<name> is dynamic: the skills installed with skill_adopt
   for (const f of mdFiles)
     for (const m of fs.readFileSync(f, "utf8").matchAll(/drip_guide[`\s(]+(?:topic\s+)?`?([a-z0-9][a-z0-9/-]*)`?/g)) {
       const t = m[1].replace(/^drip-/, "");
-      if (!["index", "with", "for", "topic", "is", "are", "and", "or", "to", "on", "first", "before"].includes(t) && !TOPICS.has(t) && !PENDING_TOPICS.has(t)) missing.push(`${path.relative(root, f)}: ${t}`);
+      if (!["index", "with", "for", "topic", "is", "are", "and", "or", "to", "on", "first", "before"].includes(t) && !TOPICS.has(t) && !PENDING_TOPICS.has(t) && !/^adopted(\/|$)/.test(t)) missing.push(`${path.relative(root, f)}: ${t}`);
     }
   assert.deepEqual(missing, []);
 });

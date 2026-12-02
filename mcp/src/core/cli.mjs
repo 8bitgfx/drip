@@ -23,7 +23,7 @@ import { toolSignature } from "./codemode/signatures.mjs";
 export const EXIT = { OK: 0, TOOL: 1, USAGE: 2, PREREQ: 3 };
 
 const VALUE_FLAGS = new Set(["project", "session", "task", "out", "input", "input-file", "install", "agent", "file", "max-chars", "code", "ttl", "only"]);
-const BOOL_FLAGS = new Set(["json", "changed", "full", "dry-run", "help", "no-wait", "no-open", "stdin", "version", "fix", "yes"]);
+const BOOL_FLAGS = new Set(["json", "changed", "full", "dry-run", "help", "no-wait", "no-open", "stdin", "version", "fix", "yes", "lint", "no-lint"]);
 const DEFAULT_MAX_CHARS = 20000;
 
 class UsageError extends Error {}
@@ -179,7 +179,7 @@ const COMMANDS = [
   ["check [--changed|--full] [--json]", "Lint, typecheck, tests, fit-check lint and component audit in one pass."],
   ["lint [--only shadcn|react-doctor|design.md|drip] [--json]", "UI lint: shadcn/lint, react-doctor and @google/design.md when installed, Drip's token drift, and the craft findings of the last fitcheck_shot, as one list."],
   ["run --file workflow.js [--json]", "Run a Code Mode script: await drip.<tool>(args), return a value."],
-  ["install --agent <codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini> [--dry-run]", "Add Drip to another agent host."],
+  ["install --agent <codex|cursor|opencode|claude-desktop|chatgpt|antigravity|gemini> [--dry-run] [--lint|--no-lint]", "Add Drip to another agent host. Asks once whether to install the UI linters (--lint / --no-lint answer it)."],
   ["uninstall --agent <host> [--dry-run]", "Remove only what install added."],
   ["hosts [--json]", "Which hosts Drip supports and their state (hosts doctor <host> for one)."],
 ];
@@ -393,10 +393,34 @@ ${pre.text}`), flags);
   const fn = hosts[sub];
   if (typeof fn !== "function") return finish(failure(sub, EXIT.PREREQ, "not_available", `${sub} is not available in this build.`), flags);
   try {
-    return show(await fn(agent, opts));
+    const r = await fn(agent, opts);
+    if (sub === "install" && !opts.dryRun) await askUiTools(flags, log);
+    return show(r);
   } catch (e) {
     return finish(failure(sub, /unknown|unsupported/i.test(e.message) ? EXIT.USAGE : EXIT.TOOL, "host_error", String(e?.message || e)), flags);
   }
+}
+
+/** At install: the one-time question about the UI linters (a terminal prompt, or --lint / --no-lint). */
+async function askUiTools(flags, log) {
+  const { loadConfig } = await import("./config.mjs");
+  const { missingUiTools, setUiToolsChoice, startUiToolsInstall, toolsDir } = await import("./uilint.mjs");
+  if (!flags.lint && (flags["no-lint"] || loadConfig().uiTools !== "ask")) return;
+  const missing = missingUiTools();
+  if (!missing.length) return;
+  let yes = !!flags.lint;
+  if (!yes && process.stdin.isTTY) {
+    const rl = (await import("node:readline/promises")).createInterface({ input: process.stdin, output: process.stderr });
+    const a = (await rl.question(`Install Drip's UI linters (${missing.join(", ")}: about 60 MB in ${toolsDir()}, once for every project)? [Y/n/never] `)).trim().toLowerCase();
+    rl.close();
+    if (a.startsWith("nev")) return setUiToolsChoice({ uiTools: "off" });
+    yes = !a || a.startsWith("y");
+    if (!yes) return setUiToolsChoice({ uiTools: "ask", uiToolsAskedAt: new Date().toISOString() });
+  }
+  if (!yes) return; // not a terminal: the first design task asks instead
+  setUiToolsChoice({ uiTools: "auto" });
+  startUiToolsInstall();
+  log(`UI linters: installing ${missing.join(", ")} in the background into ${toolsDir()}.`);
 }
 
 // ---- entry ----

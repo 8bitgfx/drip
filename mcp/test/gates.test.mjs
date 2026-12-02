@@ -491,7 +491,7 @@ test("the agent sees the core tools; Code Mode reaches the rest", async () => {
   const seen = [];
   registerAll({ registerTool: (name) => seen.push(name), registerResource: () => {} });
   process.env.DRIP_TOOLS = prev;
-  assert.ok(seen.length < 70, `too many listed tools: ${seen.length}`);
+  assert.ok(seen.length < 75, `too many listed tools: ${seen.length}`); // 1.0 added skill_adopt, muse_system, lint_tools
   for (const n of seen) assert.ok(CORE.has(n), `${n} listed but not core`);
   for (const n of ["drip_start", "layout_deal", "parts_get", "page_stitch", "fitcheck_shot", "drip_execute"]) assert.ok(seen.includes(n), `${n} missing`);
   assert.ok(collectTools().size > seen.length + 40, "Code Mode keeps every tool");

@@ -1,4 +1,4 @@
-# Open problems (Drip 0.14)
+# Open problems (Drip 1.0)
 
 What shipped is in [CHANGELOG.md](../CHANGELOG.md). These are the things not yet verified or not yet built.
 
@@ -22,5 +22,5 @@ What shipped is in [CHANGELOG.md](../CHANGELOG.md). These are the things not yet
 ## Hosts
 - **Codex** installs through the direct installer (`~/.codex/config.toml` pointing at `%LOCALAPPDATA%\Drip`), not a plugin. Codex's real shell tool name in hook payloads is unverified (the matcher covers the known names); `claims.mjs`, `agent-start.mjs` and `film.mjs` are not wired for it.
 
-## Release checks still to run (0.14.0)
+## Release checks still to run (1.0.0)
 End-to-end runs in fresh folders: a landing page, one revision round (check the Reel), `/drip:art`, `/drip:logo`, `/drip:motion`, and a plain non-Drip session that must show zero Drip output.

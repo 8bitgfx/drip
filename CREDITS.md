@@ -31,6 +31,7 @@ here with its notice; where it does not, Drip only paraphrases ideas (no copied 
 | [designer-skills](https://github.com/julianoczkowski/designer-skills) | Julian Oczkowski | Apache-2.0 | Design brief intake |
 | [dashboard-design-skill](https://github.com/abdiraimov-otabek/dashboard-design-skill) | abdiraimov-otabek | MIT | The niche-pack skeleton for `/drip:adapt` |
 | [draw-icons](https://github.com/ronykax/skills) | ronykax | Apache-2.0 | The method for drawing a custom icon set in code (list, style, size, draw, look, show, integrate, ICONS.md) and the ten icon styles with their weight fractions, adapted in Drip's words (`skills/drip-icons/reference/draw-icons.md`, `icon-styles.md`; licence copy in `skills/drip-icons/reference/LICENSE-draw-icons`) |
+| [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | VoltAgent | MIT | The 83 brand DESIGN.md analyses `muse_system` reads as Muse sources: the index in `content/data/design-md.json` (names and one-liners); the files are fetched from the repo at a pinned commit, never bundled |
 | brand-design (ziguishian), taste (senlindesign), taste (jaytel0), critique-design (guoyuhan1220) | — | not stated | Ideas only: locked choices, no simulated consent, unearned-praise checks |
 
 Full research notes: [docs/research/public-skills-2026-11.md](docs/research/public-skills-2026-11.md).

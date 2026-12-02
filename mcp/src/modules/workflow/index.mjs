@@ -24,6 +24,9 @@ import { finishFilm, openLiveFilm } from "../film/index.mjs";
 import { startRendererSetup } from "../motion/index.mjs";
 import { startArt } from "../art/start.mjs";
 import { register as registerBook } from "./book.mjs";
+import { adoptedGuide } from "../adopt/index.mjs";
+import { uiToolsNote } from "../../core/uilint.mjs";
+import { adoptedIndex, adoptedOwed } from "../../core/adopt.mjs";
 
 const SURFACE_WORDS = {
   readme: /\b(readme|github page|repo page|repository page|github profile)\b/i,
@@ -401,7 +404,7 @@ export function register(server, ctx) {
         return text(
           `Drip task started (task id ${t.id}): FAST LOOP, surface ${sf}, kind ${kind}. Ambition: bold within the Book (stick to the Muse and the references, hard; then one decision they didn't make: the Signature).\n` +
             filmLine +
-            (!memCtx && !redesignUrl ? `THE BOOK, NOT A DEFAULT LOOK: pick the Muse and the references first, then write the Book (drip_book: muse, idea, signature, refuse). Drip's own defaults (blob/aurora, bentos, the launch film, the flat brand board) are options a reference has to earn, never the starting point. The deal's layout, palette and type are options: pick by the Book, reject any that match its refuse list.\n` : "") +
+            (!memCtx && !redesignUrl ? `THE BOOK, NOT A DEFAULT LOOK: pick the Muse and the references first, then write the Book (drip_book: muse, idea, signature, refuse). A Muse can be a person or studio (muses.json) or a brand system (muse_system lists 83: Stripe, Linear, Ferrari, Nintendo 2001...; follow its principles, never its tokens). Drip's own defaults (blob/aurora, bentos, the launch film, the flat brand board) are options a reference has to earn, never the starting point. The deal's layout, palette and type are options: pick by the Book, reject any that match its refuse list.\n` : "") +
             (others.length ? `Other sessions are working on Drip tasks in this folder (${others.map((o) => `"${o.title}"`).join(", ")}): never touch them.\n` : "") +
             (memCtx ? `PROJECT MEMORY (${t.memory.mode}): ${memCtx.text}\n` : "") +
             (skills.length ? `The workspace has its own rules: ${skills.map((k) => `${k.name} (${k.file})`).join("; ")}. Load them.\n` : "") +
@@ -414,6 +417,11 @@ export function register(server, ctx) {
               : `ASK ONCE, after the look and the deal and before any building: one AskUserQuestion round of 2-4 clickable questions (only what the request leaves open), then drip_brief with the answers. Building waits for it. What to ask is in fast.md ("The questions").\n`) +
             (pk.filter((p) => !isProjectPack(p)).length ? `Niche packs on: ${pk.filter((p) => !isProjectPack(p)).join(", ")} (from /drip:adapt; their guide and what they learned on earlier tasks are below). Record the user's reactions with feedback_record: the pack learns them for next time.\n` : "") +
             (swarmOn(config, t) && hostHasSubagents() ? "" : "This host has no Drip subagents: you build the sections yourself, in the same order.\n") +
+            (() => {
+              const n = uiToolsNote(config);
+              return n ? `${n}\n` : "";
+            })() +
+            (Object.keys(adoptedIndex()).length ? `Skills the user gave you are installed here (${Object.keys(adoptedIndex()).join(", ")}): read the ones this task needs with drip_guide adopted/<name> and apply them.\n` : "") +
             (ownedKits() === null ? `ONCE (alongside the first calls): ask which paid UI kits the user owns (AskUserQuestion, multiSelect: Aceternity Pro, Magic UI Pro, bencho Pro, Breeze UI, Tailark, efferd Pro, Skiper UI, shadcnblocks; or none), then drip_kits({ owned }).\n` : "") +
             `\nFIRST CALLS (one message):\n` +
             `1. refs_site({ urls: [3-4 shipped sites people compare this with, or the best in the category] })${redesignUrl ? " (the client's site goes in its own call with before: true)" : ""} and refs_gallery({ ${sf === "app" ? 'query: "<the product kind> app screen"' : 'need: "hero"'} }); when they are back, ONE refs_study of the 3 best (with motion: what hover, scroll and load do).\n` +
@@ -444,7 +452,7 @@ export function register(server, ctx) {
           (swarmOn(config, t) ? `${swarmInstructions(t)}\n\n` : "") +
           (() => {
             try {
-              const n = setupNotes(config);
+              const n = [setupNotes(config), uiToolsNote(config)].filter(Boolean).join("\n");
               return n ? `${n}\n\n` : "";
             } catch {
               return "";
@@ -576,6 +584,16 @@ export function register(server, ctx) {
     },
     async ({ topic }) => {
       if (topic === "index") return text(listGuides().map((g) => `- ${g.topic}: ${g.title}`).join("\n"));
+      if (/^adopted(\/|$)/.test(topic)) {
+        const g = adoptedGuide(topic);
+        if (!g) return text(`No adopted skill "${topic.slice(8)}". drip_guide adopted lists them; skill_adopt({ url }) installs one.`, true);
+        if (typeof g === "string") return text(g);
+        updateState((st) => {
+          const a = (st.task?.adopted || []).find((x) => x.name === g.name);
+          if (a && !a.readAt) a.readAt = new Date().toISOString();
+        });
+        return text(`=================== ADOPTED SKILL: ${g.name} ===================\n${g.body}`);
+      }
       const t = normalizeTopic(topic);
       const body = readGuide(t);
       if (!body) return text(`No guide called "${topic}". Call drip_guide with topic "index" to list them.`, true);
@@ -692,9 +710,10 @@ export function register(server, ctx) {
         acceptOpen: z.string().optional().describe("The user's words accepting the open points (stale or missing checks), quoted. Never your own decision."),
         abandon: z.boolean().optional().describe("Drop the task without any checks (a task that isn't going anywhere, or one left over): it goes to the history as abandoned. No film, no project-skill update."),
         reason: z.string().optional().describe("Why the task is abandoned (kept in the history)."),
+        adopted: z.array(z.object({ name: z.string(), how: z.string().min(12).describe("Where and how the skill shaped the work (files, decisions)") })).optional().describe("For each skill installed with skill_adopt in this task: how it was applied"),
       },
     },
-    async ({ summary, acceptOpen, abandon, reason }) => {
+    async ({ summary, acceptOpen, abandon, reason, adopted }) => {
       const config = ctx.config();
       if (abandon) {
         const had = loadState().task;
@@ -708,6 +727,21 @@ export function register(server, ctx) {
       }
       const unseen = reconcileWorkspace();
       const cur = loadState().task;
+      // A skill the user sent and skill_adopt installed has to be read and applied: "installed" is not "used". No acceptOpen for this.
+      const owed = adoptedOwed(cur, adopted);
+      if (owed.length)
+        return text(
+          `Not closed: ${owed.map((a) => (a.readAt ? `${a.name} was read but you haven't said how it was applied` : `${a.name} was installed but never read (drip_guide adopted/${a.name})`)).join("; ")}. ` +
+            `Use it on the work, then drip_end({ adopted: [{ name, how }] }) saying where it shaped the result. abandon: true drops the task instead.`,
+          true,
+        );
+      if (adopted?.length)
+        updateState((st) => {
+          for (const g of adopted) {
+            const a = (st.task?.adopted || []).find((x) => x.name === g.name);
+            if (a) a.how = g.how;
+          }
+        });
       // "Decide for me" is the user's standing acceptance: close with the open points listed rather than ask.
       if (cur?.intake?.max === 0 && !acceptOpen) acceptOpen = "the user said: decide for me (open points listed in the hand-off)";
       if (cur && !cur.skipped && config.gates.enforce && !acceptOpen) {

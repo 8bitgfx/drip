@@ -80,6 +80,7 @@ export function ideaIsCategory(idea) {
 const studiedIds = (task) => [
   ...(task?.refs?.studied || []).flatMap((s) => [s.key, s.designer, s.source, s.url]),
   ...(task?.motion?.studied || []).flatMap((s) => [s.source, s.url]),
+  ...(task?.museSystems || []).flatMap((s) => [`design-md:${s.id}`, s.id]), // brand systems read with muse_system
 ]
   .filter(Boolean)
   .map((x) => String(x).toLowerCase());
@@ -87,6 +88,7 @@ const studiedIds = (task) => [
 const studiedText = (task) => [
   ...(task?.refs?.studied || []).map((s) => `${s.key} ${s.designer} ${s.source} ${s.take}`),
   ...(task?.motion?.studied || []).map((s) => `${s.source} ${s.role}`),
+  ...(task?.museSystems || []).map((s) => `design-md:${s.id} ${s.id} ${s.name}`),
 ].join(" \n ").toLowerCase();
 
 /** A reference id the task studied (loosely: the key, the site or the designer, either containing the other). */
@@ -231,7 +233,7 @@ export function register(server, ctx) {
         "It checks the work: the muse is in muses.json or was studied (refs_study / motion_study); the idea is 140 characters at most and not 'an AI platform for teams'; the signature names a shape, a type move or a motion verb; refuse has 3+ items; 2+ references were really studied. It writes BOOK.md (next to the page, else the project root), opens the Book gate, and returns a swap-test question to answer in your reply. " +
         'Example: drip_book({ muse: "saul-bass", idea: "Every vineyard row is a stripe on the label", signature: "a single diagonal cut across hero, logo and film", refuse: ["a blob hero", "Inter everywhere", "a trusted-by row"], references: ["site:aesop.com", "L3-7"], motionVerbs: ["cut"] })',
       inputSchema: {
-        muse: z.string().describe("An id from muses.json (e.g. saul-bass) or a named person/studio you studied at least one work of"),
+        muse: z.string().describe("An id from muses.json (e.g. saul-bass), a named person/studio you studied at least one work of, or a brand system you read with muse_system (e.g. design-md:stripe)"),
         alsoFrom: z.array(z.string()).optional().describe("Second influences, each for one thing"),
         idea: z.string().describe("One sentence (140 characters at most) the whole design is built on, from this client's own subject. Never the category ('an AI platform for teams')"),
         motto: z.string().optional().describe("A line that says it (optional)"),

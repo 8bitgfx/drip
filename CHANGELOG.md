@@ -2,6 +2,35 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 1.0.0: installs what you send it, asks before it installs its linters
+
+The first stable release: 0.14's Book, Muse, craft checks, Reel and quiet hooks, plus three fixes for "the agent said
+it's done and it wasn't".
+
+- **`skill_adopt`**: a skill, plugin or design-rules link the user sends (GitHub, owner/repo, a raw SKILL.md, a skills
+  directory page such as skills.sh or ui-skills.com) is installed, not skimmed. The skill folders go into this IDE's
+  skills folder (Claude Code `.claude/skills`, Antigravity and Codex `.agents/skills`, Gemini `.gemini/skills`, Cursor
+  `.cursor/skills`, OpenCode `.opencode/skills`; `.drip/adopted/` elsewhere) with their licence. A repo with no
+  SKILL.md is ported into one, and a Claude Code plugin with agents, hooks or MCP servers is enabled in
+  `.claude/settings.json`. Files are copied, never run.
+- **Use, not just install**: `drip_guide adopted/<name>` reads the skill in, and `fitcheck_done` and `drip_end` refuse
+  while a skill adopted in the task is unread or has no `adopted: [{ name, how }]` note. `acceptOpen` can't skip it.
+  The prompt hook adds one line when the user sends a skill or plugin link (also outside a task), so the agent reaches
+  for `skill_adopt` instead of the README.
+- **`muse_system`**: 83 brand design systems from VoltAgent/awesome-design-md (MIT): Stripe, Linear, Apple, Ferrari,
+  Nintendo 2001 and more, as a digest (type, colour tokens, philosophy, signature components, do's and don'ts) saved to
+  `.drip/refs/design-md/`. `drip_book({ muse: "design-md:<id>" })` accepts one as the Muse and as a studied reference.
+  Follow its principles; its tokens, fonts and signature go on the refuse list.
+- **UI linters, asked once**: the first design task asks the user whether to install shadcn/lint, react-doctor and
+  `@google/design.md` (about 60 MB in `~/.drip/tools`, once per machine); `lint_tools` records the answer
+  (`uiTools: "auto" | "ask" | "off"` in `~/.drip/config.json`, "not now" asks again in a week). The install runs in
+  a detached process, so it survives the CLI or the server exiting; later tasks install anything missing by
+  themselves. `drip install --agent <host>` asks at the terminal (`--lint` / `--no-lint`).
+- **The README** is rewritten: an install block addressed to agents (run it, prove it, then say done), the Book and the
+  loop up front, every command, and real output instead of the icon-card bento the Book now refuses. `AGENTS.md`
+  points an agent asked to install Drip at it.
+- Hooks print the error behind a silent failure with `DRIP_DEBUG=1`.
+
 ## 0.14.0 "Muse": a point of view per project, quiet hooks, the Drip Reel
 
 Drip produced Drip-looking work: `taste.md` told every task "never chase unique" and prescribed one look, and the

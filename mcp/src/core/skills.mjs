@@ -65,6 +65,8 @@ function allSkills(cwd) {
   const files = [];
   findSkillFiles(path.join(cwd, ".claude", "skills"), 2, files);
   findSkillFiles(path.join(cwd, ".drip", "skills"), 2, files); // the project's own design memory (core/memory.mjs)
+  // Other agents' project skill folders, and skills adopted on hosts without one (skill_adopt).
+  for (const d of [".agents/skills", ".gemini/skills", ".cursor/skills", ".opencode/skills", ".drip/adopted"]) findSkillFiles(path.join(cwd, ...d.split("/")), 2, files);
   const projectCount = files.length;
   findSkillFiles(path.join(os.homedir(), ".claude", "skills"), 2, files);
   findSkillFiles(path.join(os.homedir(), ".claude", "plugins", "cache"), 6, files);

@@ -12,6 +12,7 @@ import fs from "node:fs";
 import { capture, captureStates, formatAudit, judgeAudit, STEP } from "../../core/cdp.mjs";
 import { craftIssues, splitLine } from "../../core/craftaudit.mjs";
 import { runUiLint } from "../../core/uilint.mjs";
+import { adoptedOwed } from "../../core/adopt.mjs";
 import { designDoc } from "../../core/skills.mjs";
 import { designDrift } from "./drift.mjs";
 import { toUrl } from "../../core/serve.mjs";
@@ -343,9 +344,10 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
         fixes: z.array(z.string()).describe("What you fixed, or what is still wrong"),
         acceptedByUser: z.boolean().optional().describe("True only if the user said to ship despite the remaining gaps"),
         exceptions: z.array(z.object({ rule: z.string().describe('e.g. "craft/padding-mismatch"'), why: z.string().min(8).describe("Why this finding is intended here; the critic reads it") })).max(12).optional().describe("Error-level craft or UI-lint findings you decided to keep, each with a reason. Without one, fitcheck_done refuses while the finding stands"),
+        adopted: z.array(z.object({ name: z.string(), how: z.string().min(12) })).optional().describe("For each skill installed with skill_adopt in this task: where and how it shaped the page"),
       },
     },
-    safe(async ({ scores, verdict, fixes, acceptedByUser, exceptions }) => {
+    safe(async ({ scores, verdict, fixes, acceptedByUser, exceptions, adopted }) => {
       const low = Object.entries(scores).filter(([, v]) => v < 4);
       reconcileWorkspace(); // UI edits no hook saw (shell, other tools) count as changes after the shot
       const { task: t0 } = loadState();
@@ -356,6 +358,15 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
       const exc = [...(t0?.fitcheck?.exceptions || []).filter((e) => !(exceptions || []).some((n) => n.rule === e.rule)), ...(exceptions || [])];
       const excused = (b) => exc.some((e) => String(b).includes(`: ${e.rule}:`));
       const blockers = (t0?.fitcheck?.blockers || []).filter((b) => !excused(b));
+      const owed = verdict === "pass" ? adoptedOwed(t0, adopted) : [];
+      if (owed.length) return text(`Can't pass yet: ${owed.map((a) => (a.readAt ? `say how ${a.name} was applied` : `${a.name} was installed but never read: drip_guide adopted/${a.name}, then apply it`)).join("; ")}. Then fitcheck_done({ ..., adopted: [{ name, how }] }).`, true);
+      if (adopted?.length)
+        updateState((st) => {
+          for (const g of adopted) {
+            const a = (st.task?.adopted || []).find((x) => x.name === g.name);
+            if (a) a.how = g.how;
+          }
+        });
       // UI lint errors (shadcn/lint, react-doctor, design.md, token drift) from the files this task wrote: external linters run here, not in the hooks.
       if (verdict === "pass" && !acceptedByUser) {
         const files = [...new Set((t0?.uiWrites || []).map((w) => path.relative(projectDir(), path.resolve(projectDir(), w.file))))].filter((f) => f && !f.startsWith(".."));

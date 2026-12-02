@@ -227,5 +227,8 @@ export function directorTooBig(input, ti, task, config) {
 }
 
 export function run(main) {
-  main().catch(() => process.exit(0));
+  main().catch((e) => {
+    if (process.env.DRIP_DEBUG) console.error(e);
+    process.exit(0);
+  });
 }

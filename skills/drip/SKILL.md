@@ -11,4 +11,6 @@ user-invocable: false
 3. **Follow the first calls.** Lost at any point: `drip_status` shows what is done and the exact next call.
 4. **Finish with `drip_end`.**
 
+**A link the user sends** (a skill, plugin or design-rules repo: GitHub, skills.sh, ui-skills.com…) is installed, not skimmed: `skill_adopt({ url })` puts it in this IDE's skills folder, `drip_guide adopted/<name>` reads it in, and you apply it to the request. The task can't finish until you say how it was used. Brand DESIGN.md systems (Stripe, Linear, Ferrari… 83 of them) are a Muse source: `muse_system`.
+
 Other hosts (Codex and others): `docs/HOSTS.md`. Topic guides on demand: `drip_guide type | color | layout | motion | imagery | icons | copy | landing | app | mobile | a11y | logo | craft | apple | effects`.
