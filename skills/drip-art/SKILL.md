@@ -11,7 +11,7 @@ Applies to illustration drawn as SVG; art tasks run in `drip_start` mode `art` (
 ## Rules you must not break
 1. One style family per piece and per set, picked from `art/styles` by the Muse and the brief. Never blend two families.
 2. Look at 3 references of the family first (`refs_search` with the family words), and take shapes and rules from them in your own words. Never trace or copy a named artist's work.
-3. Three thumbnail concepts (300x200, composition only) on one `art_sheet` before any full piece; the user picks.
+3. Three thumbnail concepts (300x200, composition only) on one `art_sheet` before any full piece; you pick the strongest (the user can switch).
 4. Build in code: a seeded Node script (`art/src/<name>.mjs`) writes the SVG. Geometry is computed from numbers; never write out remembered path data.
 5. Shared parts live in `art/src/kit.mjs` (palette, figure builder, props, rhythm); every variant of the set imports it.
 6. Layers are named groups, in this order: `bg`, `rhythm` (swirls, dots), `ground`, `props`, `figures`, `fg`.

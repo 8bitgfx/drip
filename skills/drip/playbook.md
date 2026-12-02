@@ -20,7 +20,7 @@ With PROJECT MEMORY in `drip_start`: fidelity mode (default) extends that system
 9. The Signature is the subject's strongest real form, best on the first screen, then shown per section in a different form.
 
 ## Compose in pixels before CSS
-10. `board_create` then `board_directions`: two directions that are different IDEAS; read the closest gold page first (`drip_guide examples/gold`). Each has an `idea`, what it `takes` from which references, a `manifesto`, a palette in role order, two faces, a real `headline` (8 words or fewer), a concrete `picture`, a `layout`. Comps render at real size. Show the two strongest and let the user pick (AskUserQuestion, `board_choose`). Then tokens now, DESIGN.md at hand-off, a system page on big projects (`drip_kit template "system"`). Redo a comp if it could be any brand's hero or the headline wraps to 4+ lines.
+10. `board_create` then `board_directions`: two directions that are different IDEAS; read the closest gold page first (`drip_guide examples/gold`). Each has an `idea`, what it `takes` from which references, a `manifesto`, a palette in role order, two faces, a real `headline` (8 words or fewer), a concrete `picture`, a `layout`. Comps render at real size. `board_choose` the strongest yourself and show its comp with one line on why; the user can switch, so don't make them pick. Then tokens now, DESIGN.md at hand-off, a system page on big projects (`drip_kit template "system"`). Redo a comp if it could be any brand's hero or the headline wraps to 4+ lines.
 
 ## System (`kit/base.css`; never add a role)
 11. Exactly seven type roles:

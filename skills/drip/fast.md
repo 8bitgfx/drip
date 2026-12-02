@@ -34,9 +34,9 @@ Cost is calls times context: batch calls (Code Mode), keep pictures few and smal
 A big change to the finished page ("make it 10x better", "redo it") is a new round: look again at sites clearly better at what's asked, search and preview pieces per upgrade, build through builders. "Better" means bigger real pictures, stronger composition and finished pieces, never hand-made imitations.
 
 ## The questions
-One `AskUserQuestion` round after the look and deal, before building: 2-4 questions, only what the request leaves open, clickable options, your recommendation first.
-- **Direction:** 2-3 looks that differ in IDEA, not colour, each named for what it takes from a studied site or Muse.
-- **What stays** (redesign): what they love and hate. **Material:** what real screens or photos they can give. **Scope:** which sections, when vague.
+You pick the references, the Muse, the direction and the deal, and say what you picked in one line; the user can redirect. Never make them choose looks, references or directions.
+Ask only facts you can't look up that change the build (one `AskUserQuestion` round, at most 2, your recommendation first), often none:
+- **Material:** what real screens or photos they can give. **What stays** (redesign): what they love and hate. **Scope:** which sections, when vague.
 
 ## Code Mode
 For three or more similar calls, write one `drip_execute` script: `await drip.<tool>(args)`, loops, returns only what you need; `drip_search({ query })` gives argument names. Each call returns `{ text, data?, images }` and throws on errors.
@@ -54,7 +54,7 @@ return out;
 Use it for component search, pictures, references and re-checks (`fitcheck_shot({ url, numbersOnly: true, section })`); not for anything you must see (`pieces_preview`, a full `fitcheck_shot`).
 
 ## Rules the tools enforce
-- No UI before a look, a Book, a deal and the user's answers. No builder before 4 references and a pieces preview. Every section names its piece; homemade only as `custom: product-ui | data | brand-art | tiny | searched <what>` ("Pieces before homemade" in `taste.md`).
+- No UI before a look, a Book and a deal. No builder before 4 references and a pieces preview. Every section names its piece; homemade only as `custom: product-ui | data | brand-art | tiny | searched <what>` ("Pieces before homemade" in `taste.md`).
 - A turn can't end with UI changed after the last `fitcheck_shot`. Every named piece is installed and imported.
 - Past 150 own lines since the builders last ran, the rest goes to a builder. UI and `.drip/` files are never written from the shell.
 - The critic sees the finished page once, with `BOOK.md`; give it facts, not defence. Fix blockers; a second round only if the user asks.

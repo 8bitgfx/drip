@@ -462,13 +462,13 @@ export function missingBeforeUi(task, config) {
   const missing = [];
   // Art: the Muse and references, then the Book; the sheet, the lint and the critic are its other checks.
   if (task.mode === "art") return bookMissing(task);
-  // A film: films the user loves (given, or picked from the recommendation), then the Book, the storyboard, the composition.
+  // A film: one studied reference film (the user's, or one you picked), then the Book, the storyboard, the composition.
   if (task.mode === "motion") {
     const mo = task.motion || {};
     const studied = mo.studied || [];
-    const chosen = studied.some((s) => s.by) || (task.noAsk && studied.length > 0) || (mo.storyboard?.references || []).some((r) => r.given);
+    const chosen = studied.length > 0 || (mo.storyboard?.references || []).some((r) => r.given);
     if (!chosen)
-      missing.push({ need: "a motion reference", how: 'the first question: 1-3 films the user loves ("I\'ll paste links" / "Recommend some"). motion_study what they give (given: true), or motion_refs({ recommend: true }) and motion_study the ones they pick' });
+      missing.push({ need: "a motion reference", how: "motion_refs({ recommend: true }), choose 1-3 yourself and motion_study them (a film the user sent: motion_study it with given: true)" });
     missing.push(...bookMissing(task));
     if (!mo.storyboard) missing.push({ need: "storyboard", how: "motion_storyboard({ concept, hook, motif, format, look, moves, beats, references }): the plan, checked, before any composition file" });
     return missing;
@@ -480,8 +480,6 @@ export function missingBeforeUi(task, config) {
     missing.push(...bookMissing(task));
     if (!task.deal && !task.board?.chosen && !task.board?.adopted && !task.memory?.styleRevision)
       missing.push({ need: "deal", how: 'layout_deal({ kind, trade }) for the hero layout, palette, type and sections (or board_choose / an approved direction)' });
-    if (task.noAsk === false && task.brief?.assumed)
-      missing.push({ need: "the user's answers", how: "one AskUserQuestion round of 2-4 clickable questions (direction options from what you studied, what must stay, the material they have), then drip_brief with the answers. Skip only if the user said not to ask" });
     missing.push(...reworkMissing(task));
     return missing;
   }
@@ -539,10 +537,10 @@ export function missingBeforeUi(task, config) {
       const names = reworkNames(dc);
       missing.push({
         need: "direction",
-        how: `the critic said ${dc.verdict.toUpperCase()} on the directions (${String(dc.summary || "").slice(0, 160)}). Rework ${names || "the weak directions"}${dc.fixes?.length ? ` (${String(dc.fixes[0]).slice(0, 140)})` : ""}${dc.verdict === "reject" ? " into genuinely different ideas, not recolours" : ""}, then board_directions again with the reworked set, critic review again (critic_prepare kind 'directions' -> Agent drip:critic -> critic_record), show the user the two strongest comps, board_choose`,
+        how: `the critic said ${dc.verdict.toUpperCase()} on the directions (${String(dc.summary || "").slice(0, 160)}). Rework ${names || "the weak directions"}${dc.fixes?.length ? ` (${String(dc.fixes[0]).slice(0, 140)})` : ""}${dc.verdict === "reject" ? " into genuinely different ideas, not recolours" : ""}, then board_directions again with the reworked set, critic review again (critic_prepare kind 'directions' -> Agent drip:critic -> critic_record), board_choose the strongest yourself and show the user the comp`,
       });
     } else if (g.requireDirection && !task.board?.chosen)
-      missing.push({ need: "direction", how: task.board ? "board_directions (renders the comps), rank them yourself (fix what you can see), show the user the two strongest comps (the tile images), then board_choose" : "board_create, board_directions (3 ideas, each with what it takes from which reference), rank them yourself, show the user the two strongest comps, board_choose" });
+      missing.push({ need: "direction", how: task.board ? "board_directions (renders the comps), rank them yourself (fix what you can see), board_choose the strongest and show the user its comp (they can switch)" : "board_create, board_directions (3 ideas, each with what it takes from which reference), rank them yourself, board_choose the strongest and show the user its comp (they can switch)" });
     if (g.requireComponentSearch !== false && pageWork && task.components?.count > 0 && !task.components.search)
       missing.push({ need: "reuse", how: `this project already has ${task.components.count} components: components_local_find for what you're about to build (and components_plan for a page) before writing new ones` });
     // The parts come from somewhere: the project's or the catalogue's components for the interactive pieces, and a real
@@ -660,7 +658,7 @@ export function checklist(task, config) {
     const rec = lastCritique(task, "motion");
     return [
       `Task: ${task.title}  (motion film)`,
-      `${tick((mo.studied || []).some((x) => x.by) || ((mo.studied || []).length > 0 && !!task.noAsk))} studied films the user gave or picked${(mo.studied || []).length ? ` (${mo.studied.length} studied)` : ""}`,
+      `${tick((mo.studied || []).length > 0)} studied reference films${(mo.studied || []).length ? ` (${mo.studied.length} studied)` : ""}`,
       `${tick(!!task.book)} the Book${task.book ? ` (${task.book.muse})` : " (drip_book)"}`,
       `${tick(!!mo.storyboard)} storyboard${mo.storyboard ? `: ${mo.storyboard.concept} (${(mo.storyboard.beats || []).length} beats, ${mo.storyboard.format?.duration}s)` : ""}`,
       `${tick(task.uiWrites.length > 0)} composition built (${task.uiWrites.length} writes)`,

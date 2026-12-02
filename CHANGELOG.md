@@ -2,6 +2,20 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 1.2.0: Drip picks, the user doesn't have to
+
+- The agent chooses the references, the Muse, the direction and the deal itself and says what it picked in one line;
+  the user can redirect. The fast loop no longer holds the build for a question round (the "the user's answers" gate
+  and the drip_brief claim check are gone); it asks at most 2 questions, only for facts it can't look up (real
+  material, what must stay on a redesign), and often none.
+- Films: `drip_start` mode motion no longer opens with "Send 1-3 films you love". The agent picks 1-3 from
+  `motion_refs({ recommend: true })` and studies them; any studied film opens the motion gate. Films the user sends
+  still come first.
+- Directions: after the critic ranks them, the agent `board_choose`s the strongest and shows its comp, naming the
+  runner-up, instead of asking the user to choose. Art: the agent picks the strongest of the three thumbnails.
+- Still the user's call: the music (agents can't listen), the final logo, the voice, and shipping with open critic
+  points.
+
 ## 1.1.1: the UI linters install by themselves
 
 - `uiTools` defaults to `"auto"`: `drip install` (including `npx -y github:8bitgfx/drip install`, where an agent has

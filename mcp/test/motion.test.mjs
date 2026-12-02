@@ -123,8 +123,6 @@ test("motion gates: a reference look, then a storyboard, before composition file
   t.motion = { studied: [], renders: [] };
   assert.deepEqual(state.missingBeforeUi(t, config).map((m) => m.need), ["a motion reference", "book", "storyboard"]);
   t.motion.studied.push({ source: "x" });
-  assert.deepEqual(state.missingBeforeUi(t, config).map((m) => m.need), ["a motion reference", "book", "storyboard"], "a film the agent found alone is not enough: the user gave it or picked it");
-  t.motion.studied.push({ source: "y", by: "recommended" });
   assert.deepEqual(state.missingBeforeUi(t, config).map((m) => m.need), ["book", "storyboard"]);
   t.book = { path: "BOOK.md", muse: "saul-bass", signature: "a diagonal cut", at: "2026-01-01T00:00:00.000Z" };
   assert.deepEqual(state.missingBeforeUi(t, config).map((m) => m.need), ["storyboard"]);

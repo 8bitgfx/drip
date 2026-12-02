@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/8bitgfx/drip/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/8bitgfx/drip/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="v1.1.1" src="https://img.shields.io/badge/version-1.1.1-0D0E12">
+  <img alt="v1.2.0" src="https://img.shields.io/badge/version-1.2.0-0D0E12">
   <img alt="MIT" src="https://img.shields.io/badge/licence-MIT-2340FF">
 </p>
 

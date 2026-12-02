@@ -89588,9 +89588,9 @@ function missingBeforeUi(task, config2) {
   if (task.mode === "motion") {
     const mo = task.motion || {};
     const studied = mo.studied || [];
-    const chosen = studied.some((s2) => s2.by) || task.noAsk && studied.length > 0 || (mo.storyboard?.references || []).some((r2) => r2.given);
+    const chosen = studied.length > 0 || (mo.storyboard?.references || []).some((r2) => r2.given);
     if (!chosen)
-      missing.push({ need: "a motion reference", how: `the first question: 1-3 films the user loves ("I'll paste links" / "Recommend some"). motion_study what they give (given: true), or motion_refs({ recommend: true }) and motion_study the ones they pick` });
+      missing.push({ need: "a motion reference", how: "motion_refs({ recommend: true }), choose 1-3 yourself and motion_study them (a film the user sent: motion_study it with given: true)" });
     missing.push(...bookMissing(task));
     if (!mo.storyboard) missing.push({ need: "storyboard", how: "motion_storyboard({ concept, hook, motif, format, look, moves, beats, references }): the plan, checked, before any composition file" });
     return missing;
@@ -89601,8 +89601,6 @@ function missingBeforeUi(task, config2) {
     missing.push(...bookMissing(task));
     if (!task.deal && !task.board?.chosen && !task.board?.adopted && !task.memory?.styleRevision)
       missing.push({ need: "deal", how: "layout_deal({ kind, trade }) for the hero layout, palette, type and sections (or board_choose / an approved direction)" });
-    if (task.noAsk === false && task.brief?.assumed)
-      missing.push({ need: "the user's answers", how: "one AskUserQuestion round of 2-4 clickable questions (direction options from what you studied, what must stay, the material they have), then drip_brief with the answers. Skip only if the user said not to ask" });
     missing.push(...reworkMissing(task));
     return missing;
   }
@@ -89655,10 +89653,10 @@ function missingBeforeUi(task, config2) {
       const names3 = reworkNames(dc);
       missing.push({
         need: "direction",
-        how: `the critic said ${dc.verdict.toUpperCase()} on the directions (${String(dc.summary || "").slice(0, 160)}). Rework ${names3 || "the weak directions"}${dc.fixes?.length ? ` (${String(dc.fixes[0]).slice(0, 140)})` : ""}${dc.verdict === "reject" ? " into genuinely different ideas, not recolours" : ""}, then board_directions again with the reworked set, critic review again (critic_prepare kind 'directions' -> Agent drip:critic -> critic_record), show the user the two strongest comps, board_choose`
+        how: `the critic said ${dc.verdict.toUpperCase()} on the directions (${String(dc.summary || "").slice(0, 160)}). Rework ${names3 || "the weak directions"}${dc.fixes?.length ? ` (${String(dc.fixes[0]).slice(0, 140)})` : ""}${dc.verdict === "reject" ? " into genuinely different ideas, not recolours" : ""}, then board_directions again with the reworked set, critic review again (critic_prepare kind 'directions' -> Agent drip:critic -> critic_record), board_choose the strongest yourself and show the user the comp`
       });
     } else if (g.requireDirection && !task.board?.chosen)
-      missing.push({ need: "direction", how: task.board ? "board_directions (renders the comps), rank them yourself (fix what you can see), show the user the two strongest comps (the tile images), then board_choose" : "board_create, board_directions (3 ideas, each with what it takes from which reference), rank them yourself, show the user the two strongest comps, board_choose" });
+      missing.push({ need: "direction", how: task.board ? "board_directions (renders the comps), rank them yourself (fix what you can see), board_choose the strongest and show the user its comp (they can switch)" : "board_create, board_directions (3 ideas, each with what it takes from which reference), rank them yourself, board_choose the strongest and show the user its comp (they can switch)" });
     if (g.requireComponentSearch !== false && pageWork && task.components?.count > 0 && !task.components.search)
       missing.push({ need: "reuse", how: `this project already has ${task.components.count} components: components_local_find for what you're about to build (and components_plan for a page) before writing new ones` });
     if (g.requireSources !== false && pageWork && task.board?.chosen && !task.board?.adopted) {
@@ -89737,7 +89735,7 @@ function checklist(task, config2) {
     const rec = lastCritique(task, "motion");
     return [
       `Task: ${task.title}  (motion film)`,
-      `${tick2((mo.studied || []).some((x2) => x2.by) || (mo.studied || []).length > 0 && !!task.noAsk)} studied films the user gave or picked${(mo.studied || []).length ? ` (${mo.studied.length} studied)` : ""}`,
+      `${tick2((mo.studied || []).length > 0)} studied reference films${(mo.studied || []).length ? ` (${mo.studied.length} studied)` : ""}`,
       `${tick2(!!task.book)} the Book${task.book ? ` (${task.book.muse})` : " (drip_book)"}`,
       `${tick2(!!mo.storyboard)} storyboard${mo.storyboard ? `: ${mo.storyboard.concept} (${(mo.storyboard.beats || []).length} beats, ${mo.storyboard.format?.duration}s)` : ""}`,
       `${tick2(task.uiWrites.length > 0)} composition built (${task.uiWrites.length} writes)`,
@@ -105566,10 +105564,10 @@ function register4(server2, ctx2) {
     "motion_refs",
     {
       title: "Find motion design references (launch films and masters first)",
-      description: `References for a film, best first. LAUNCH FILMS (for a launch, product, AI, SaaS or app brief): official launch and brand films of AI, SaaS, developer-tool and tech brands, posted by the brands on YouTube, X or Vimeo and checked to play; picked by topic, a brand named in a query first. MASTERS: the studios and designers whose work is the bar (TimeFrame and others in Drip's vetted list), picked by the kind of film your queries describe (product launch, UI motion, brand film, explainer, kinetic type, 3D product, abstract, logo); their Dribbble video shots and Kisto pieces. Then open search with a quality floor: Dribbble's animation category (video shots, no paid boosts, 40+ likes, best liked first) and Kisto (curated studio motion; AI-generated clips dropped). 24fps.dev (indie films made in code) only with source "24fps": for how something is built, never for taste. Returns ONE numbered sheet (a frame of each film) and a numbered list: each film's title, what its maker says about it (from the post), facts (length, aspect, date, views, likes, palette, tags) and its playable video. Then motion_study the 1-3 that fit. Search the IDEA and the MOVES, not the product: "product launch ui motion", "shape morph transition", "kinetic typography". Name a designer to see their work: designers: ["TimeFrame_motion"]. A brand this list doesn't have (a competitor, a brand the user names): find its official launch video with WebSearch ("<brand> launch video", its YouTube channel or X account) and motion_study the post URL: YouTube, X and Vimeo posts play. recommend: true returns 6 films chosen from the Book's motion verbs and the kind of film, each with why and the move to study (the user picks 1-3). Example: motion_refs({ queries: ["saas product launch", "ui motion continuous"] }) \xB7 motion_refs({ recommend: true })`,
+      description: `References for a film, best first. LAUNCH FILMS (for a launch, product, AI, SaaS or app brief): official launch and brand films of AI, SaaS, developer-tool and tech brands, posted by the brands on YouTube, X or Vimeo and checked to play; picked by topic, a brand named in a query first. MASTERS: the studios and designers whose work is the bar (TimeFrame and others in Drip's vetted list), picked by the kind of film your queries describe (product launch, UI motion, brand film, explainer, kinetic type, 3D product, abstract, logo); their Dribbble video shots and Kisto pieces. Then open search with a quality floor: Dribbble's animation category (video shots, no paid boosts, 40+ likes, best liked first) and Kisto (curated studio motion; AI-generated clips dropped). 24fps.dev (indie films made in code) only with source "24fps": for how something is built, never for taste. Returns ONE numbered sheet (a frame of each film) and a numbered list: each film's title, what its maker says about it (from the post), facts (length, aspect, date, views, likes, palette, tags) and its playable video. Then motion_study the 1-3 that fit. Search the IDEA and the MOVES, not the product: "product launch ui motion", "shape morph transition", "kinetic typography". Name a designer to see their work: designers: ["TimeFrame_motion"]. A brand this list doesn't have (a competitor, a brand the user names): find its official launch video with WebSearch ("<brand> launch video", its YouTube channel or X account) and motion_study the post URL: YouTube, X and Vimeo posts play. recommend: true returns 6 films chosen from the Book's motion verbs and the kind of film, each with why and the move to study (you pick 1-3). Example: motion_refs({ queries: ["saas product launch", "ui motion continuous"] }) \xB7 motion_refs({ recommend: true })`,
       inputSchema: {
         queries: external_exports.array(external_exports.string()).min(1).max(4).optional().describe("1-4 searches, run at once (not needed with recommend)"),
-        recommend: external_exports.boolean().optional().describe("Recommend 6 films to choose from, from the Book's motion verbs and the kind of film (the muses' motion studios and the launch films), each with why and the move to study. The user picks 1-3; motion_study runs on them. No search, no images."),
+        recommend: external_exports.boolean().optional().describe("Recommend 6 films to choose from, from the Book's motion verbs and the kind of film (the muses' motion studios and the launch films), each with why and the move to study. You pick 1-3 and motion_study them; don't make the user choose. No search, no images."),
         book: external_exports.string().optional().describe("With recommend: the Book's path or its motion verbs as words (default: the task's BOOK.md)"),
         source: external_exports.enum(["best", "launches", "masters", "dribbble", "kisto", "24fps"]).optional().describe("Default best: launch films (launch/product/AI/SaaS briefs), masters, then Dribbble and Kisto with the quality floor"),
         designers: external_exports.array(external_exports.string()).max(4).optional().describe("Dribbble usernames to pull video shots from (e.g. one the user named)"),
@@ -105587,12 +105585,12 @@ function register4(server2, ctx2) {
         if (!verbs.length) verbs = task?.book?.verbs || [];
         const brief = [task?.title, task?.brief?.what, ...queries || []].filter(Boolean).join(" ");
         const recs = recommendFilms({ verbs, brief, muses: loadMuses() || [] });
-        if (!recs.length) return text("Nothing to recommend yet (no launch films or motion studios on file). Ask the user for 1-3 films they love, or search with queries.", true);
+        if (!recs.length) return text("Nothing to recommend yet (no launch films or motion studios on file). Search with queries and study the best 1-3.", true);
         updateState((st) => {
           if (st.task) (st.task.motion ||= { studied: [], renders: [] }).recommended = recs.map((r2) => r2.url).filter(Boolean);
         });
         return text(
-          `RECOMMENDED FILMS (${recs.length}; matched to ${verbs.length ? `the Book's motion verbs: ${verbs.join(", ")}` : "the kind of film (no Book verbs yet)"}). Show them to the user with AskUserQuestion (multiSelect, pick 1-3) and motion_study the ones they choose; a film they pick counts as theirs.
+          `RECOMMENDED FILMS (${recs.length}; matched to ${verbs.length ? `the Book's motion verbs: ${verbs.join(", ")}` : "the kind of film (no Book verbs yet)"}). Pick the 1-3 that fit this film best yourself (don't ask the user to choose), motion_study them, and name them in one line.
 ` + recs.map((r2, i2) => `${i2 + 1}. ${r2.title}${r2.url ? ` \xB7 ${r2.url}` : ""}
    why: ${r2.why}
    study: ${r2.move}${r2.note ? `
@@ -106193,7 +106191,12 @@ function startArt({ task, pk = [], memory, ctx: ctx2 }) {
   warmBrowser(ctx2.config());
   const others = otherTasks();
   const head = icons ? `Drip Icons task started (task id ${t2.id}): a custom icon set drawn in code (the draw-icons method), judged on sheets.` : `Drip Art task started (task id ${t2.id}): vector illustration built in code as clean SVG (a seeded script writes the file), judged on sheets.`;
-  const steps = icons ? "FIRST CALLS:\n1. Read ICONS.md at the project root if it exists (it is the spec), and list the icons the product shows now (step 1 of the guide below). Show the user the list and its count before drawing a full set.\n2. Find the style (ICONS.md, then the project's own icons, then the request; drip_guide icons/icon-styles for the ten styles), and settle the traits table before the first path.\n3. Draw in code from computed geometry (currentColor only), then art_sheet({ files, sizes: [16, 24, 32], fill: true }) and art_lint each file. Show 3-4 candidates in the real UI before the full set.\n4. Integrate, keep ICONS.md current, drip_end.\n" : 'FIRST CALLS (one message where you can):\n1. Brief in a line: what the art is for, the sizes, where it sits. Ask once (AskUserQuestion, your pick first) only what the request leaves open: the family if the user has no reference, the palette if the brand has none.\n2. The Muse and 3 references of the chosen family: refs_search with the family words ("flat geometric team illustration", "swirl line art", ...), refs_view the best; name what you take from each in your own words, never trace.\n3. Three thumbnail concepts (300x200, composition only) on ONE art_sheet. The user picks.\n4. Build the piece in code: art/src/<name>.mjs (seeded) writes the SVG; shared palette, figures and props in art/src/kit.mjs; ART.md at the project root is the living spec. art_lint, art_sheet full size and 25% on light and dark, the critic once, art_export.\n';
+  const steps = icons ? "FIRST CALLS:\n1. Read ICONS.md at the project root if it exists (it is the spec), and list the icons the product shows now (step 1 of the guide below). Show the user the list and its count before drawing a full set.\n2. Find the style (ICONS.md, then the project's own icons, then the request; drip_guide icons/icon-styles for the ten styles), and settle the traits table before the first path.\n3. Draw in code from computed geometry (currentColor only), then art_sheet({ files, sizes: [16, 24, 32], fill: true }) and art_lint each file. Show 3-4 candidates in the real UI before the full set.\n4. Integrate, keep ICONS.md current, drip_end.\n" : `FIRST CALLS (one message where you can):
+1. Brief in a line: what the art is for, the sizes, where it sits. Decide the family and palette yourself (the brand's palette when it has one) and state them in one line; don't ask the user to pick.
+2. The Muse and 3 references of the chosen family: refs_search with the family words ("flat geometric team illustration", "swirl line art", ...), refs_view the best; name what you take from each in your own words, never trace.
+3. Three thumbnail concepts (300x200, composition only) on ONE art_sheet. Pick the strongest yourself, show the sheet and say which; the user can switch.
+4. Build the piece in code: art/src/<name>.mjs (seeded) writes the SVG; shared palette, figures and props in art/src/kit.mjs; ART.md at the project root is the living spec. art_lint, art_sheet full size and 25% on light and dark, the critic once, art_export.
+`;
   return text(
     `${head}
 WORKING FOLDER: ${projectDir()}.
@@ -106682,7 +106685,7 @@ function nextStep(task, config2) {
     const missing2 = missingBeforeUi(task, config2);
     if (missing2.length) return `NEXT: ${missing2.map((m) => m.how).join("; then ")}. (Brief in a line, then the Muse and 3 references: refs_search / refs_view / refs_study, before the Book.)`;
     const used = task.toolUse || {};
-    if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; the user picks. Then build the piece in code.";
+    if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; pick the strongest yourself and say which. Then build the piece in code.";
     if (!used.art_lint) return "NEXT: build the piece in code (art/src/<name>.mjs, seeded), then art_lint every file and fix the errors.";
     const rec = (task.critic?.records || []).some((r2) => r2.kind === "art");
     if (!rec) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
@@ -106818,10 +106821,9 @@ WORKING FOLDER: ${projectDir()} (the film, its renders and Drip's state go here)
 ${identity}
 ` : "") + (memCtx ? `PROJECT BRAND (${t2.memory.mode}): ${memCtx.text}
 ` : "") + (packs.length ? `Niche packs on: ${packs.join(", ")} (drip_guide pack:<id>).
-` : "") + (t2.noAsk ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n" : `ASK ONCE (one AskUserQuestion round, only what the request leaves open, your pick first). The FIRST question is always: "Send 1-3 films you love (YouTube/Vimeo/X/local file). I'll study their moves." with the options "I'll paste links" and "Recommend some". Then what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up.
-`) + `
+` : "") + (t2.noAsk ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n" : "ASK ONCE, only if the request leaves something open that you can't look up (one AskUserQuestion round, your pick first): what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up. Never ask the user to pick reference films: you pick them.\n") + `
 FIRST CALLS (one message):
-1. The films the user loves. If they paste links: motion_study each (given: true; role moves / look / story). If they pick "Recommend some": motion_refs({ recommend: true }) returns 6 films matched to the Book's motion verbs and the kind of film, each with why and the move to study; the user picks 1-3 and you motion_study them. At least one film the user gave or picked is required.
+1. Reference films, picked by you: motion_refs({ recommend: true }) returns 6 films matched to the Book's motion verbs and the kind of film, each with why and the move to study; choose the 1-3 that fit best and motion_study them (say which in one line). Films the user sent come first: motion_study each (given: true; role moves / look / story).
 2. More moves and looks: motion_refs({ queries: [<the moves you need, e.g. "shape morph transition">, <the look, e.g. "minimal product launch type">] }). For a launch, product, AI or SaaS film it lists real brands' LAUNCH FILMS first; WebSearch the 1-2 closest real launches it may lack ("<brand> launch video"); their YouTube, X or Vimeo post URLs play in motion_study.
 3. The Muse and the Book: drip_book({ muse, idea, signature, refuse, motionVerbs, references: [the films you studied] }). The Book picks the film's style: the launch film (drip_guide video/launch-film) is one style among the Muse's, an option a reference has to earn, never the default.
 4. The concept, then motion_storyboard. Composition files are held until the storyboard is recorded.
@@ -106930,7 +106932,7 @@ function register6(server2, ctx2) {
 ` : "") + (!surface && sf === "app" && !SURFACE_WORDS.app.test(task) ? `SURFACE: the request names a product, not a page, so you design the product itself: its main screen working (e.g. an editor with its canvas or viewport, timeline and settings, real content in it), not a landing page about it. If the user may have meant a marketing page, make that one of the questions ("The product's main screen" first / "Its landing page"); on "landing page", drip_start again with surface: "landing".
 ` : "") + (redesignUrl ? `Redesign: refs_site({ urls: ["${redesignUrl}"], before: true }) shoots the current site first. Keep its brand (colours, ground, logo, fonts, real copy and numbers); a different ground or colour story is a proposal shown beside the faithful version.
 ` : "") + (t2.noAsk ? `The user said not to ask: state your assumptions in one line and decide.
-` : `ASK ONCE, after the look and the deal and before any building: one AskUserQuestion round of 2-4 clickable questions (only what the request leaves open), then drip_brief with the answers. Building waits for it. What to ask is in fast.md ("The questions").
+` : `YOU DECIDE the references, the Muse, the direction and the deal, and say what you picked in one line; never ask the user to choose them. Ask (one AskUserQuestion round, at most 2) only for facts you can't look up that change the build: real material they have, what must stay on a redesign. Nothing like that open: ask nothing. What to ask is in fast.md ("The questions").
 `) + (pk.filter((p2) => !isProjectPack(p2)).length ? `Niche packs on: ${pk.filter((p2) => !isProjectPack(p2)).join(", ")} (from /drip:adapt; their guide and what they learned on earlier tasks are below). Record the user's reactions with feedback_record: the pack learns them for next time.
 ` : "") + (swarmOn(config2, t2) && hostHasSubagents() ? "" : "This host has no Drip subagents: you build the sections yourself, in the same order.\n") + (() => {
             const n3 = uiToolsNote(config2);
@@ -110396,7 +110398,7 @@ NEXT: keep collecting (${n3}/${min} before directions).` : "\nNEXT: group the bo
           `${note}Live board: ${url2}
 ` + (file4 ? `Shareable file (images inlined): ${file4}
 ` : "") + `
-Show the user: publish the file as an artifact if you can, otherwise give them the live link. Ask them to star what they like and remove what they don't, or just pick a direction. Then board_read and board_choose.`
+Show the user: publish the file as an artifact if you can, otherwise give them the live link. Choose the strongest direction yourself (board_choose) and say which; they can star, remove or switch on the board if they want (board_read picks that up).`
         )
       ];
       try {
@@ -116469,7 +116471,7 @@ Then critic_record the verdict and show the user the critic's own words.`
       }
       const rounds = (st.task?.critic?.records || []).filter((x2) => x2.kind === rec.kind).length;
       const max = ctx2.config().gates.maxCriticRounds;
-      const next = rec.verdict === "pass" ? rec.kind === "directions" ? "NEXT: show the user the two strongest comps (Read the tile images and present them side by side, with the critic's ranking and your pick), ask them to choose with buttons, then board_choose. No moodboard page unless they ask (board_open)." : rec.kind === "build" ? "NEXT: fitcheck_done, then hand off (screenshots, scores, the critic's summary, what's left)." : rec.kind === "motion" ? "NEXT: motion_export the final, motion_study the file, then hand off (the video, the critic's summary, what's left) and drip_end." : "NEXT: continue." : rounds >= max + (st.task?.critic?.extraRounds || 0) && rec.kind === "build" ? `That's ${rounds} critic rounds, the limit. Fix what you can, then ask the user with AskUserQuestion: "Ship with these open points" (list them) or "One more critic round" (critic_prepare with extraRound: true). Don't stop silently.` : rec.verdict === "reject" ? "NEXT: start over on what was rejected (new concepts / directions), not cosmetic tweaks. Then prepare a new review." : "NEXT: fix the listed problems in order, re-render / re-shoot, and prepare a new review.";
+      const next = rec.verdict === "pass" ? rec.kind === "directions" ? "NEXT: board_choose the critic's strongest direction yourself (don't make the user pick), then show them its comp with one line on why and name the runner-up; they can switch. No moodboard page unless they ask (board_open)." : rec.kind === "build" ? "NEXT: fitcheck_done, then hand off (screenshots, scores, the critic's summary, what's left)." : rec.kind === "motion" ? "NEXT: motion_export the final, motion_study the file, then hand off (the video, the critic's summary, what's left) and drip_end." : "NEXT: continue." : rounds >= max + (st.task?.critic?.extraRounds || 0) && rec.kind === "build" ? `That's ${rounds} critic rounds, the limit. Fix what you can, then ask the user with AskUserQuestion: "Ship with these open points" (list them) or "One more critic round" (critic_prepare with extraRound: true). Don't stop silently.` : rec.verdict === "reject" ? "NEXT: start over on what was rejected (new concepts / directions), not cosmetic tweaks. Then prepare a new review." : "NEXT: fix the listed problems in order, re-render / re-shoot, and prepare a new review.";
       const stale = movedOn ? "\nWARNING: the work changed after critic_prepare, so this verdict is about the earlier version and does not count for the current one. critic_prepare again when you're done changing it." : "";
       return text(`Recorded critic verdict: ${rec.verdict.toUpperCase()} (${rec.kind}, round ${rounds}). Worst: ${rec.worst}${stale}
 ${next}
@@ -124207,7 +124209,7 @@ ${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while
 
 // src/index.mjs
 init_config();
-var VERSION = "1.1.1";
+var VERSION = "1.2.0";
 var INSTRUCTIONS = `Drip is a design director for UI work: pages, app screens, sites, dashboards, components and logos.
 For design work call drip_start with the request: it returns the task, the first calls and two guides (taste: what good looks like; the loop: in what order). Follow them; drip_status shows the next call when lost; drip_end closes the task.
 While a task is open, hooks hold UI writes until the work has been looked at and dealt, and hold the end of the turn until a fitcheck_shot has seen the latest version. Reference, palette, font, icon and piece tools are fine to use any time. Many more tools are one call away: drip_search finds them, drip_execute runs a script of calls.`;

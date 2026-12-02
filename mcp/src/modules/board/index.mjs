@@ -568,7 +568,7 @@ export function register(server, ctx) {
         textBlock(
           `${note}Live board: ${url}\n` +
             (file ? `Shareable file (images inlined): ${file}\n` : "") +
-            `\nShow the user: publish the file as an artifact if you can, otherwise give them the live link. Ask them to star what they like and remove what they don't, or just pick a direction. Then board_read and board_choose.`,
+            `\nShow the user: publish the file as an artifact if you can, otherwise give them the live link. Choose the strongest direction yourself (board_choose) and say which; they can star, remove or switch on the board if they want (board_read picks that up).`,
         ),
       ];
       try {

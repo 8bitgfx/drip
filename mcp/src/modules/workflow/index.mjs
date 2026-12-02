@@ -103,7 +103,7 @@ export function nextStep(task, config) {
     const missing = missingBeforeUi(task, config);
     if (missing.length) return `NEXT: ${missing.map((m) => m.how).join("; then ")}. (Brief in a line, then the Muse and 3 references: refs_search / refs_view / refs_study, before the Book.)`;
     const used = task.toolUse || {};
-    if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; the user picks. Then build the piece in code.";
+    if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; pick the strongest yourself and say which. Then build the piece in code.";
     if (!used.art_lint) return "NEXT: build the piece in code (art/src/<name>.mjs, seeded), then art_lint every file and fix the errors.";
     const rec = (task.critic?.records || []).some((r) => r.kind === "art");
     if (!rec) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
@@ -287,9 +287,9 @@ function startMotion({ task, pk, memory, ctx }) {
       (packs.length ? `Niche packs on: ${packs.join(", ")} (drip_guide pack:<id>).\n` : "") +
       (t.noAsk
         ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n"
-        : 'ASK ONCE (one AskUserQuestion round, only what the request leaves open, your pick first). The FIRST question is always: "Send 1-3 films you love (YouTube/Vimeo/X/local file). I\'ll study their moves." with the options "I\'ll paste links" and "Recommend some". Then what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up.\n') +
+        : 'ASK ONCE, only if the request leaves something open that you can\'t look up (one AskUserQuestion round, your pick first): what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up. Never ask the user to pick reference films: you pick them.\n') +
       "\nFIRST CALLS (one message):\n" +
-      '1. The films the user loves. If they paste links: motion_study each (given: true; role moves / look / story). If they pick "Recommend some": motion_refs({ recommend: true }) returns 6 films matched to the Book\'s motion verbs and the kind of film, each with why and the move to study; the user picks 1-3 and you motion_study them. At least one film the user gave or picked is required.\n' +
+      '1. Reference films, picked by you: motion_refs({ recommend: true }) returns 6 films matched to the Book\'s motion verbs and the kind of film, each with why and the move to study; choose the 1-3 that fit best and motion_study them (say which in one line). Films the user sent come first: motion_study each (given: true; role moves / look / story).\n' +
       '2. More moves and looks: motion_refs({ queries: [<the moves you need, e.g. "shape morph transition">, <the look, e.g. "minimal product launch type">] }). For a launch, product, AI or SaaS film it lists real brands\' LAUNCH FILMS first; WebSearch the 1-2 closest real launches it may lack ("<brand> launch video"); their YouTube, X or Vimeo post URLs play in motion_study.\n' +
       "3. The Muse and the Book: drip_book({ muse, idea, signature, refuse, motionVerbs, references: [the films you studied] }). The Book picks the film's style: the launch film (drip_guide video/launch-film) is one style among the Muse's, an option a reference has to earn, never the default.\n" +
       "4. The concept, then motion_storyboard. Composition files are held until the storyboard is recorded.\n" +
@@ -414,7 +414,7 @@ export function register(server, ctx) {
             (redesignUrl ? `Redesign: refs_site({ urls: ["${redesignUrl}"], before: true }) shoots the current site first. Keep its brand (colours, ground, logo, fonts, real copy and numbers); a different ground or colour story is a proposal shown beside the faithful version.\n` : "") +
             (t.noAsk
               ? `The user said not to ask: state your assumptions in one line and decide.\n`
-              : `ASK ONCE, after the look and the deal and before any building: one AskUserQuestion round of 2-4 clickable questions (only what the request leaves open), then drip_brief with the answers. Building waits for it. What to ask is in fast.md ("The questions").\n`) +
+              : `YOU DECIDE the references, the Muse, the direction and the deal, and say what you picked in one line; never ask the user to choose them. Ask (one AskUserQuestion round, at most 2) only for facts you can't look up that change the build: real material they have, what must stay on a redesign. Nothing like that open: ask nothing. What to ask is in fast.md ("The questions").\n`) +
             (pk.filter((p) => !isProjectPack(p)).length ? `Niche packs on: ${pk.filter((p) => !isProjectPack(p)).join(", ")} (from /drip:adapt; their guide and what they learned on earlier tasks are below). Record the user's reactions with feedback_record: the pack learns them for next time.\n` : "") +
             (swarmOn(config, t) && hostHasSubagents() ? "" : "This host has no Drip subagents: you build the sections yourself, in the same order.\n") +
             (() => {

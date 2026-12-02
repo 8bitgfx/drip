@@ -173,12 +173,11 @@ test("mode art: the next step walks brief, Book, thumbnails, build, lint, critic
 
 // ---- drip_start ----------------------------------------------------------------------------------------------------
 
-test("drip_start has no DEFAULT LOGO or DEFAULT FILM, carries the craft digest, and asks for films first", async () => {
+test("drip_start has no DEFAULT LOGO or DEFAULT FILM, carries the craft digest, and picks the films itself", async () => {
   const motion = await call("drip_start", { task: "make a launch video for our app", mode: "motion" });
   assert.doesNotMatch(motion.text.split("=================== GUIDE")[0], /THE DEFAULT/);
-  assert.match(motion.text, /Send 1-3 films you love/);
-  assert.match(motion.text, /I'll paste links/);
-  assert.match(motion.text, /Recommend some/);
+  assert.doesNotMatch(motion.text, /Send 1-3 films you love|Recommend some/);
+  assert.match(motion.text, /Never ask the user to pick reference films/);
   assert.match(motion.text, /motion_refs\(\{ recommend: true \}\)/);
   assert.match(motion.text, /video\/launch-film/);
   const logo = await call("drip_start", { task: "logo for a bakery called Crumb", mode: "logo" });

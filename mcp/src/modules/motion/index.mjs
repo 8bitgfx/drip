@@ -174,11 +174,11 @@ export function register(server, ctx) {
         "Then open search with a quality floor: Dribbble's animation category (video shots, no paid boosts, 40+ likes, best liked first) and Kisto (curated studio motion; AI-generated clips dropped). 24fps.dev (indie films made in code) only with source \"24fps\": for how something is built, never for taste. " +
         "Returns ONE numbered sheet (a frame of each film) and a numbered list: each film's title, what its maker says about it (from the post), facts (length, aspect, date, views, likes, palette, tags) and its playable video. Then motion_study the 1-3 that fit. Search the IDEA and the MOVES, not the product: \"product launch ui motion\", \"shape morph transition\", \"kinetic typography\". Name a designer to see their work: designers: [\"TimeFrame_motion\"]. " +
         "A brand this list doesn't have (a competitor, a brand the user names): find its official launch video with WebSearch (\"<brand> launch video\", its YouTube channel or X account) and motion_study the post URL: YouTube, X and Vimeo posts play. " +
-        'recommend: true returns 6 films chosen from the Book\'s motion verbs and the kind of film, each with why and the move to study (the user picks 1-3). ' +
+        'recommend: true returns 6 films chosen from the Book\'s motion verbs and the kind of film, each with why and the move to study (you pick 1-3). ' +
         'Example: motion_refs({ queries: ["saas product launch", "ui motion continuous"] }) · motion_refs({ recommend: true })',
       inputSchema: {
         queries: z.array(z.string()).min(1).max(4).optional().describe("1-4 searches, run at once (not needed with recommend)"),
-        recommend: z.boolean().optional().describe("Recommend 6 films to choose from, from the Book's motion verbs and the kind of film (the muses' motion studios and the launch films), each with why and the move to study. The user picks 1-3; motion_study runs on them. No search, no images."),
+        recommend: z.boolean().optional().describe("Recommend 6 films to choose from, from the Book's motion verbs and the kind of film (the muses' motion studios and the launch films), each with why and the move to study. You pick 1-3 and motion_study them; don't make the user choose. No search, no images."),
         book: z.string().optional().describe("With recommend: the Book's path or its motion verbs as words (default: the task's BOOK.md)"),
         source: z.enum(["best", "launches", "masters", "dribbble", "kisto", "24fps"]).optional().describe("Default best: launch films (launch/product/AI/SaaS briefs), masters, then Dribbble and Kisto with the quality floor"),
         designers: z.array(z.string()).max(4).optional().describe("Dribbble usernames to pull video shots from (e.g. one the user named)"),
@@ -196,12 +196,12 @@ export function register(server, ctx) {
         if (!verbs.length) verbs = task?.book?.verbs || [];
         const brief = [task?.title, task?.brief?.what, ...(queries || [])].filter(Boolean).join(" ");
         const recs = recommendFilms({ verbs, brief, muses: loadMuses() || [] });
-        if (!recs.length) return text("Nothing to recommend yet (no launch films or motion studios on file). Ask the user for 1-3 films they love, or search with queries.", true);
+        if (!recs.length) return text("Nothing to recommend yet (no launch films or motion studios on file). Search with queries and study the best 1-3.", true);
         updateState((st) => {
           if (st.task) (st.task.motion ||= { studied: [], renders: [] }).recommended = recs.map((r) => r.url).filter(Boolean);
         });
         return text(
-          `RECOMMENDED FILMS (${recs.length}; matched to ${verbs.length ? `the Book's motion verbs: ${verbs.join(", ")}` : "the kind of film (no Book verbs yet)"}). Show them to the user with AskUserQuestion (multiSelect, pick 1-3) and motion_study the ones they choose; a film they pick counts as theirs.\n` +
+          `RECOMMENDED FILMS (${recs.length}; matched to ${verbs.length ? `the Book's motion verbs: ${verbs.join(", ")}` : "the kind of film (no Book verbs yet)"}). Pick the 1-3 that fit this film best yourself (don't ask the user to choose), motion_study them, and name them in one line.\n` +
             recs.map((r, i) => `${i + 1}. ${r.title}${r.url ? ` · ${r.url}` : ""}\n   why: ${r.why}\n   study: ${r.move}${r.note ? `\n   (${r.note})` : ""}`).join("\n"),
         );
       }

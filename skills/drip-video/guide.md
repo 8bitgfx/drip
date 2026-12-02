@@ -13,8 +13,8 @@ film animates the real UI frozen from the page (`motion_ui_freeze`), not a scree
 
 ## The procedure
 
-0. **Films first.** Ask for 1-3 films the user loves, or offer `motion_refs({ recommend: true })` (six, each with the
-   move to study). `motion_study` the picks. Write the Book (`drip_book`): its one or two motion verbs (cut, fold,
+0. **Films first.** Pick 1-3 yourself from `motion_refs({ recommend: true })` (six, each with the move to study),
+   or take the ones the user sent; never make them choose. `motion_study` the picks. Write the Book (`drip_book`): its one or two motion verbs (cut, fold,
    stamp, pour, orbit) come from those films. The launch film (`drip_guide video/launch-film`) is one style, never
    the default.
 1. **Open the task.** `drip_start`, mode `motion`. Read README, brand files, logo, tokens, screenshots; collect real

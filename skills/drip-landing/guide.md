@@ -8,7 +8,7 @@ This guide owns hero, section anatomy, pricing and persuasion. Grid, spacing, rh
 
 1. **Brief in four lines:** what is sold, who buys, the one main action, the real material (logo, screens, photographs, prices, quotes, address). Missing material is listed, never invented. No Drip task yet: `drip_start`.
 2. **Name the visitor's job** from the anatomy table; it decides where the action lives and how the page ends.
-3. **References and direction:** `refs_search` (category plus two adjacent), `refs_view` on 8 to 15 shots, one line each naming what it does; `board_create`, `board_add`, `board_directions` (2 to 3); user picks, or pick with a reason.
+3. **References and direction:** `refs_search` (category plus two adjacent), `refs_view` on 8 to 15 shots, one line each naming what it does; `board_create`, `board_add`, `board_directions` (2 to 3); you pick the strongest with a reason (the user can switch).
 4. **Write all copy** before markup: h1, sub-line, h2s, buttons, FAQ, form labels, errors, success line (`drip_guide copy`). Mark assumed facts.
 5. **Plan in screens:** one line per section: id, one idea, picture, height (one or two viewports at 1440x900), where the signature moment lives. Check `drip_guide layout/composition`.
 6. **System:** `fonts_pair`, `palette_generate`, `palette_check`; tokens (`drip_guide type`, `drip_guide color`).

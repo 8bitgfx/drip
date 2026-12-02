@@ -8,7 +8,7 @@ user-invocable: false
 
 Film tasks run in `drip_start` mode `motion` (`/drip:motion`). **Call `drip_guide video`** for the full procedure; it records the read. (Not in your tools? ToolSearch `select:mcp__plugin_drip_drip__drip_guide`.)
 
-- Films first, then the Book: ask for 1-3 films the user loves (or recommend), study them with `motion_study`, then write the Book (`drip_book`) with one or two motion verbs. The launch film (`drip_guide video/launch-film`; `drip_kit({ template: "motion" })` writes it working) is one style among the Muse's, never the default. Selection boxes that select nothing and highlight blocks are out; glows and blobs are fine when the Book allows them.
+- Films first, then the Book: pick 1-3 reference films yourself (`motion_refs({ recommend: true })`, or the ones the user sent), study them with `motion_study`, then write the Book (`drip_book`) with one or two motion verbs. The launch film (`drip_guide video/launch-film`; `drip_kit({ template: "motion" })` writes it working) is one style among the Muse's, never the default. Selection boxes that select nothing and highlight blocks are out; glows and blobs are fine when the Book allows them.
 - Music first, chosen by the user by ear (`motion_music` listen); the Book's feel decides the genre, never game or action music by accident. Time everything on its beat grid.
 - Concept before animation: one visual idea in one sentence (a metaphor, not a feature list), and a hook inside 2 seconds.
 - One clock. Every frame is a pure function of time on one paused GSAP timeline `tl`; no timers, no CSS animations, seeded `rand()` only.

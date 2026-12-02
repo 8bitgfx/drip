@@ -530,7 +530,7 @@ export function register(server, ctx) {
       const next =
         rec.verdict === "pass"
           ? rec.kind === "directions"
-            ? "NEXT: show the user the two strongest comps (Read the tile images and present them side by side, with the critic's ranking and your pick), ask them to choose with buttons, then board_choose. No moodboard page unless they ask (board_open)."
+            ? "NEXT: board_choose the critic's strongest direction yourself (don't make the user pick), then show them its comp with one line on why and name the runner-up; they can switch. No moodboard page unless they ask (board_open)."
             : rec.kind === "build"
               ? "NEXT: fitcheck_done, then hand off (screenshots, scores, the critic's summary, what's left)."
               : rec.kind === "motion"

@@ -1,6 +1,6 @@
 // PreToolUse on Drip's claim tools: things the agent can only say on someone else's behalf are checked against the
 // session transcript. drip_skip / drip_end acceptOpen quote the user; fitcheck_done acceptedByUser and critic_prepare
-// extraRound need the user's reply after the critic; drip_brief needs the user's answers when the loop asks;
+// extraRound need the user's reply after the critic;
 // critic_record must match what the critic wrote. Without a transcript (other hosts) nothing is checked here.
 import { allow, loadState, out, readInput, run, hookDir } from "./lib.mjs";
 import { criticVerdict, readTranscript, userReplied, userSaid } from "./transcript.mjs";
@@ -35,10 +35,6 @@ run(async () => {
     return deny('acceptedByUser needs the user\'s reply. Ask with AskUserQuestion: "Ship with these open points" (list them) or "One more critic round", then record what they chose.');
   if (name === "critic_prepare" && a.extraRound && task?.intake?.max !== 0 && !userReplied(tr, ROUND, lastCritic?.at || ""))
     return deny('extraRound is the user\'s call after the round limit. Ask with AskUserQuestion: "Ship with these open points" or "One more critic round".');
-  if (name === "drip_brief" && task?.loop === "fast" && task.noAsk === false && task.brief?.assumed) {
-    const asked = tr.answers.some((m) => !task.startedAt || m.at >= task.startedAt) || tr.user.some((m) => task.startedAt && m.at > task.startedAt);
-    if (!asked) return deny("drip_brief records the user's answers, and they haven't answered anything since the task started. Ask first: one AskUserQuestion round (fast.md, \"The questions\"), then record their answers.");
-  }
   if (name === "critic_record") {
     const real = criticVerdict(tr, task?.critic?.pending?.at || "");
     if (!real && task?.critic?.pending)

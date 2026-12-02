@@ -1,5 +1,5 @@
 // drip_start mode "art": vector illustration (team scenes, spot art, heroes, empty states) and drawn icon sets.
-// Its own short loop: brief, Muse and references, three thumbnails on one sheet, the user picks, the piece is built in
+// Its own short loop: brief, Muse and references, three thumbnails on one sheet, you pick one, the piece is built in
 // code, linted, sheeted, the critic once, exported. No page gates: the art is SVG built by a script, not a UI file.
 import { readGuide } from "../../core/guides.mjs";
 import { buildTaskMemory } from "../../core/project.mjs";
@@ -37,9 +37,9 @@ export function startArt({ task, pk = [], memory, ctx }) {
       "3. Draw in code from computed geometry (currentColor only), then art_sheet({ files, sizes: [16, 24, 32], fill: true }) and art_lint each file. Show 3-4 candidates in the real UI before the full set.\n" +
       "4. Integrate, keep ICONS.md current, drip_end.\n"
     : "FIRST CALLS (one message where you can):\n" +
-      "1. Brief in a line: what the art is for, the sizes, where it sits. Ask once (AskUserQuestion, your pick first) only what the request leaves open: the family if the user has no reference, the palette if the brand has none.\n" +
+      "1. Brief in a line: what the art is for, the sizes, where it sits. Decide the family and palette yourself (the brand's palette when it has one) and state them in one line; don't ask the user to pick.\n" +
       '2. The Muse and 3 references of the chosen family: refs_search with the family words ("flat geometric team illustration", "swirl line art", ...), refs_view the best; name what you take from each in your own words, never trace.\n' +
-      "3. Three thumbnail concepts (300x200, composition only) on ONE art_sheet. The user picks.\n" +
+      "3. Three thumbnail concepts (300x200, composition only) on ONE art_sheet. Pick the strongest yourself, show the sheet and say which; the user can switch.\n" +
       "4. Build the piece in code: art/src/<name>.mjs (seeded) writes the SVG; shared palette, figures and props in art/src/kit.mjs; ART.md at the project root is the living spec. art_lint, art_sheet full size and 25% on light and dark, the critic once, art_export.\n";
   return text(
     `${head}\nWORKING FOLDER: ${projectDir()}.\n` +
