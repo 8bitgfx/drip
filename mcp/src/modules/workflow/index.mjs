@@ -1,5 +1,5 @@
 // The process tools: start a task, read guides, see what is left, skip, finish.
-// These are what make Drip enforce the designer loop instead of hoping Claude reads a skill.
+// They size the process to the job and point at the next step. Nothing is refused unless strict mode is on (gates.enforce).
 import { z } from "zod";
 import { listGuides, normalizeTopic, readGuide, subTopics } from "../../core/guides.mjs";
 import { checklist, discardTask, evidenceStale, lastCritique, listTasks, liveTask, loadState, missingBeforeUi, needsFitcheck, newTask, orphanTasks, otherTasks, reconcileWorkspace, resumeOrphan, touchTask, updateState } from "../../core/state.mjs";
@@ -19,14 +19,13 @@ import path from "node:path";
 import { kitDir, projectDir, projectDripDir, rulesDir, sessionDir, setWorkspace, workspaceFor } from "../../core/paths.mjs";
 import { setupNotes } from "../../core/setup.mjs";
 import { hostHasSubagents, swarmInstructions, swarmOn } from "../swarm/index.mjs";
-import { ownedKits } from "../parts/pieces.mjs";
-import { finishFilm, openLiveFilm } from "../film/index.mjs";
 import { startRendererSetup } from "../motion/index.mjs";
 import { startArt } from "../art/start.mjs";
 import { register as registerBook } from "./book.mjs";
 import { adoptedGuide } from "../adopt/index.mjs";
 import { uiToolsNote } from "../../core/uilint.mjs";
 import { adoptedIndex, adoptedOwed } from "../../core/adopt.mjs";
+import { skillPicks } from "../../core/skillpicks.mjs";
 
 const SURFACE_WORDS = {
   readme: /\b(readme|github page|repo page|repository page|github profile)\b/i,
@@ -36,21 +35,8 @@ const SURFACE_WORDS = {
   component: /\b(component|button|card|modal|dialog|navbar|nav|header|footer|form|input|dropdown|menu|tooltip|toast|tabs|sidebar)\b/i,
 };
 
-const TOPIC_WORDS = {
-  color: /\b(colou?r|palette|dark mode|theme|gradient|contrast)\b/i,
-  type: /\b(font|type|typography|heading|text size)\b/i,
-  layout: /\b(layout|spacing|grid|align|responsive|breakpoint|density)\b/i,
-  motion: /\b(anim|motion|transition|stagger|scroll effect)\b/i,
-  interaction: /\b(hover|press|focus|drag|popover|tooltip|interaction)\b/i,
-  icons: /\b(icon)\b/i,
-  copy: /\b(copy|text|headline|wording|microcopy|label)\b/i,
-  imagery: /\b(image|photo|illustration|picture|hero image|3d)\b/i,
-  a11y: /\b(a11y|accessib|screen reader|keyboard)\b/i,
-  components: /\b(component|library|shadcn)\b/i,
-};
-
 const FULL_WORDS = /\b(new|design|redesign|redo|rewrite|build|create|make|landing|page|screen|site|dashboard|from scratch|revamp|overhaul)\b/i;
-const QUICK_WORDS = /\b(tweak|fix|adjust|nudge|small|slightly|change the|bump|align|rename|padding|margin)\b/i;
+const QUICK_WORDS = /\b(tweak|fix|adjust|nudge|small|slightly|change the|bump|align|rename|padding|margin|\d+ ?px|a (bit|little|touch)|bigger|smaller|wider|narrower|taller|shorter|thicker|thinner|rounder|darker|lighter|move the|swap|hide the|remove the)\b/i;
 
 // "An AI animation studio for turning stills into anime scenes" names a product and what it does, not a page: the
 // product's own main screen (an editor with its viewport, timeline and settings), not a landing page about it.
@@ -82,25 +68,34 @@ function guessMode(task) {
 
 const PERSUADE = (surface, mode) => ["landing", "other"].includes(surface) && !["logo", "refs", "board", "motion"].includes(mode);
 
-// What must be read before UI is written. Kept small on purpose: the playbook carries the numbers; deep guides are on demand.
-function requiredGuides(size, surface, task, mode, packs) {
+// The guides drip_start hands over. Kept small on purpose: a tweak gets none, deep guides are on demand.
+function requiredGuides(size, surface, mode, packs) {
   const g = [];
   if (mode === "refs") g.push("refs");
   else if (mode === "board") g.push("refs", "moodboard");
   else if (mode === "logo") g.push("logo");
-  else if (PERSUADE(surface, mode)) g.push("taste", "playbook");
+  else if (PERSUADE(surface, mode) && !(size === "quick" && mode === "polish")) g.push("taste", "playbook");
   else if (size === "full") g.push("taste", "rules/hard-rules", { app: "app", mobile: "mobile", component: "components", readme: "readme" }[surface] || "layout");
-  else {
-    const topics = Object.entries(TOPIC_WORDS).filter(([, re]) => re.test(task)).map(([t]) => t);
-    g.push("rules/hard-rules", ...(topics.length ? topics.slice(0, 2) : ["polish"]));
-  }
   for (const p of packs) if (!isProjectPack(p)) g.push(`pack:${p}`); // a project's own style pack reaches the agent through project_context, not pasted in full
   return [...new Set(g)];
 }
 
+/** The steps a chosen process is made of, whether or not strict mode holds the tools to them. */
+const planned = (task, config) => missingBeforeUi(task, { ...config, gates: { ...config.gates, enforce: true } });
+
+/** A page in the fast loop, or a tweak: build, look once, show it. */
+function nextSimple(task, config) {
+  const missing = missingBeforeUi(task, config); // strict mode only
+  if (missing.length) return `NEXT (strict mode is on):\n${missing.map((m) => `- ${m.need}: ${m.how}`).join("\n")}`;
+  if (!task.uiWrites?.length) return "NEXT: build it, in the app's own system.";
+  if (!task.fitcheck?.lastShotAt || (task.lastUiWriteAt && task.fitcheck.lastShotAt < task.lastUiWriteAt)) return "NEXT: look at it once (fitcheck_shot), fix what is wrong, show the user.";
+  return "NEXT: show the user. drip_end when they are happy.";
+}
+
 export function nextStep(task, config) {
+  if (!["art", "motion", "refs", "board", "logo"].includes(task.mode) && (task.loop === "fast" || task.size === "quick")) return nextSimple(task, config);
   if (task.mode === "art") {
-    const missing = missingBeforeUi(task, config);
+    const missing = planned(task, config);
     if (missing.length) return `NEXT: ${missing.map((m) => m.how).join("; then ")}. (Brief in a line, then the Muse and 3 references: refs_search / refs_view / refs_study, before the Book.)`;
     const used = task.toolUse || {};
     if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; pick the strongest yourself and say which. Then build the piece in code.";
@@ -110,7 +105,7 @@ export function nextStep(task, config) {
     return "NEXT: art_export (SVG plus WebP/PNG at 1x and 2x), update ART.md, drip_end.";
   }
   if (task.mode === "motion") {
-    const missing = missingBeforeUi(task, config);
+    const missing = planned(task, config);
     if (missing.length) return `NEXT: ${missing.map((m) => m.how).join("; then ")}.`;
     const mo = task.motion || {};
     if (!task.uiWrites?.length) return 'NEXT: drip_kit({ template: "motion", out: "<film folder>/index.html" }), set its FORMAT from the storyboard, build the style frames (hook, biggest transformation, end card) and motion_frames them at those times.';
@@ -118,7 +113,7 @@ export function nextStep(task, config) {
     return 'NEXT: motion_export({ draft: true }) and motion_study it for the movement; the critic once (critic_prepare({ kind: "motion", targets: [<composition>] }) -> Agent drip:critic -> critic_record); fix; motion_export the final and motion_study the file; drip_end.';
   }
   if (task.size === "full" && config.gates.requireBrief && !task.brief) return `NEXT: ${task.intake?.max === 0 ? "no questions needed: drip_brief with your assumptions" : `ask at most ${task.intake?.max ?? 2} intake question(s) (AskUserQuestion; see INTAKE), then drip_brief with the answers.`}`;
-  const missing = missingBeforeUi(task, config);
+  const missing = planned(task, config);
   // Everything missing at once: each refusal found one at a time costs the director a full call.
   if (missing.length) return missing.length === 1 ? `NEXT: ${missing[0].how}.` : `NEXT (all of these, batched where you can):\n${missing.map((m) => `- ${m.need}: ${m.how}`).join("\n")}`;
   if (task.mode === "refs") return "NEXT: summarise what the studied references have in common and where they differ (6-10 lines), then offer a moodboard.";
@@ -313,9 +308,8 @@ export function register(server, ctx) {
       title: "Start a design task",
       description:
         "Start a Drip design task (the user ran /drip:ui or /drip:logo or asked for Drip / a proper design process): a new page, screen, component, redesign, or a polish pass. " +
-        "It decides the loop (fast or full for new/redesigned UI, quick for tweaks) and returns the task, the first calls, the guides the loop needs and a short craft digest, so no extra reads. " +
-        "Every design, logo, film and art task picks a Muse and writes a Book (drip_book) before any UI. " +
-        "While the task is open, the plugin blocks writing UI files until its requirements are met; close it with drip_end.",
+        "It sizes the job (a tweak, a page, or the full process for brand work) and returns a short plan, with at most one or two guides. " +
+        "Nothing is blocked while a task is open. Not needed for ordinary code changes.",
       inputSchema: {
         task: z.string().describe("What you are designing, in the user's words plus context. e.g. 'portfolio site for Claude', 'logo for a bakery called Crumb', 'polish the pricing cards'"),
         mode: z.enum(["design", "logo", "motion", "art", "refs", "board", "polish"]).optional().describe("design = new UI/redesign; art = vector illustration or a drawn icon set built in code; logo = logo/wordmark/icon/identity; motion = a motion-design film (launch film, brand film, explainer, ad, logo animation, loop) made in code and rendered to video; refs = references only; board = moodboard only; polish = tweak existing UI. Omit to let Drip decide."),
@@ -323,9 +317,9 @@ export function register(server, ctx) {
         surface: z.enum(["landing", "app", "mobile", "component", "brand", "other"]).optional(),
         packs: z.array(z.string()).optional().describe("Niche pack ids to use (pack_list). Omit: packs matching the task are picked automatically."),
         memory: z.enum(["fidelity", "redesign", "fresh"]).optional().describe("How to treat the project's approved design (when it has one). fidelity (default): extend the existing system, new content only. redesign: explore a new direction as a proposal; the approved one stays until the user approves. fresh: ignore it (a new brand inside this repo)."),
-        loop: z.enum(["fast", "full"]).optional().describe("fast (default for design): look, deal, build, check once (the critic on request): a page in ~10 minutes. full: the old process (intake, references by role, three comps, critic, design system, plan) for big brand projects or when the user asks for it."),
-        project: z.string().optional().describe("A folder for this task's work and Drip state (.drip, renders, the film) when it does not belong to the repo the session is open in, e.g. a launch film made in C:/Dev/drip-lab/<name>. Hooks and tools follow it until drip_end. Created if missing."),
-        swarm: z.boolean().optional().describe("Swarm Mode: you direct and study the references yourself; one or two builders (sonnet) write the sections, so your context stays on decisions. On by default; pass false for a small job, or set \"swarm\": false in .drip/config.json."),
+        loop: z.enum(["fast", "full"]).optional().describe("fast (default): read the app, decide, build, look once. full: the long process (intake, references by role, three comps, design system, plan) for big brand projects or when the user asks for it."),
+        project: z.string().optional().describe("A folder for this task's work and Drip state (.drip, renders, the film) when it does not belong to the repo the session is open in, e.g. a launch film made in C:/Dev/drip-lab/<name>. The tools follow it until drip_end. Created if missing."),
+        swarm: z.boolean().optional().describe("true: one or two builder subagents (Sonnet) write the sections while you direct. Off by default: building it yourself is faster for anything but a long page."),
       },
     },
     async ({ task, mode, size, surface, packs, memory, swarm, loop, project }) => {
@@ -343,7 +337,7 @@ export function register(server, ctx) {
       if (m === "motion") return startMotion({ task, pk, memory, ctx });
       if (m === "art") return startArt({ task, pk, memory, ctx });
       const fast = m === "design" && s === "full" && (loop || process.env.DRIP_LOOP || ctx.config().loop || "fast") === "fast" && !/\b(full (process|loop)|moodboard|three directions|3 directions|brand (book|system|identity))\b/i.test(task);
-      const guides = fast ? ["taste", "fast", ...pk.filter((p) => !isProjectPack(p)).map((p) => `pack:${p}`)] : requiredGuides(s, sf, task, m, pk);
+      const guides = fast ? ["taste", "fast", ...pk.filter((p) => !isProjectPack(p)).map((p) => `pack:${p}`)] : requiredGuides(s, sf, m, pk);
       const t = newTask({ title: task, size: s, surface: sf, guides, mode: m, packs: pk });
       if (fast) {
         t.loop = "fast";
@@ -385,57 +379,55 @@ export function register(server, ctx) {
       });
       if (["design", "logo", "polish"].includes(m)) {
         try {
-          takeSnapshot(t); // the UI files as they are now: edits no hook sees show up at the end (drip_end, the Stop hook)
+          takeSnapshot(t); // the UI files as they are now, so later edits can be told apart
         } catch {
           /* a read-only project must not stop the task */
         }
       }
       const config = ctx.config();
-      // The live film opens in the user's browser once per task, so they can watch the work from the first reference on.
-      const live = ["design", "board"].includes(m) ? await openLiveFilm(t).catch(() => ({ url: "" })) : { url: "" };
-      const filmLine = live.url ? `Film (live${live.opened ? ", opened in the user's browser" : ""}): ${live.url}${live.opened ? "" : " (give the user the link)"}\n` : "";
       // Every UI task carries the short craft rules; drip_guide craft / apple go deeper.
       const digest = (m === "design" || ["app", "landing", "component"].includes(sf)) && m !== "logo" && sf !== "readme" ? craftDigest() : "";
-      const digestBlock = digest ? `${digest}
-
-` : "";
-      if (t.loop === "fast") {
-        const kind = /\b(game|gaming)\b/i.test(task) ? "gaming" : /\b(hardware|device|gadget|controller|headphone|keyboard|drone|robot)\b/i.test(task) ? "tech" : /\b(cafe|café|bakery|restaurant|bar|hotel|shop|store|gym|salon|florist|guesthouse)\b/i.test(task) ? "place" : /\b(clinic|agency|studio|law|consult|dentist|architect)\b/i.test(task) ? "service" : /\b(saas|app|ai|platform|tool|api|dashboard|software|startup|fintech)\b/i.test(task) ? "software" : "product";
+      const digestBlock = digest ? `${digest}\n\n` : "";
+      const picks = skillPicks(task);
+      const pickLine = picks.length ? `Emil Kowalski's skill${picks.length > 1 ? "s" : ""} for this: ${picks.map((k) => `drip_guide ${k.name} (${k.why})`).join(" · ")}.\n` : "";
+      const around =
+        (others.length ? `Other sessions are working in this folder (${others.map((o) => `"${o.title}"`).join(", ")}): leave their work alone.\n` : "") +
+        (skills.length ? `The workspace has its own design rules: ${skills.map((k) => `${k.name} (${k.file})`).join("; ")}. They win over Drip's.\n` : "") +
+        pickLine;
+      if (t.size === "quick" && m === "polish" && sf !== "readme")
         return text(
-          `Drip task started (task id ${t.id}): FAST LOOP, surface ${sf}, kind ${kind}. Ambition: bold within the Book (stick to the Muse and the references, hard; then one decision they didn't make: the Signature).\n` +
-            filmLine +
-            (!memCtx && !redesignUrl ? `THE BOOK, NOT A DEFAULT LOOK: pick the Muse and the references first, then write the Book (drip_book: muse, idea, signature, refuse). A Muse can be a person or studio (muses.json) or a brand system (muse_system lists 83: Stripe, Linear, Ferrari, Nintendo 2001...; follow its principles, never its tokens). Drip's own defaults (blob/aurora, bentos, the launch film, the flat brand board) are options a reference has to earn, never the starting point. The deal's layout, palette and type are options: pick by the Book, reject any that match its refuse list.\n` : "") +
-            (others.length ? `Other sessions are working on Drip tasks in this folder (${others.map((o) => `"${o.title}"`).join(", ")}): never touch them.\n` : "") +
+          `Drip: a small change (${t.id}). Make it in the app's own style, look at it once if it shows (fitcheck_shot), done. No references, no plan, no review.\n` +
+            around +
+            (memCtx ? `${memCtx.text}\n` : "") +
+            (missingBeforeUi(t, config).length ? `${nextStep(t, config)}\n` : "") +
+            (pk.length ? "" : `If this is really new UI, drip_start again with mode "design".\n`) +
+            `\n${digest || craftDigest()}` +
+            bodies.map(([x, b]) => `\n\n=================== GUIDE: ${x} ===================\n${b}`).join(""),
+        );
+      if (t.loop === "fast") {
+        const packsOn = pk.filter((p) => !isProjectPack(p));
+        const builders = swarmOn(config, t) && hostHasSubagents();
+        const strict = missingBeforeUi(t, config);
+        return text(
+          `Drip: one ${sf === "other" ? "page" : `${sf} design`} (${t.id}).${config.gates?.enforce ? "" : " Nothing is enforced: skip any step this job doesn't need."}\n` +
+            around +
             (memCtx ? `PROJECT MEMORY (${t.memory.mode}): ${memCtx.text}\n` : "") +
-            (skills.length ? `The workspace has its own rules: ${skills.map((k) => `${k.name} (${k.file})`).join("; ")}. Load them.\n` : "") +
-            (!surface && sf === "app" && !SURFACE_WORDS.app.test(task)
-              ? `SURFACE: the request names a product, not a page, so you design the product itself: its main screen working (e.g. an editor with its canvas or viewport, timeline and settings, real content in it), not a landing page about it. If the user may have meant a marketing page, make that one of the questions ("The product's main screen" first / "Its landing page"); on "landing page", drip_start again with surface: "landing".\n`
-              : "") +
-            (redesignUrl ? `Redesign: refs_site({ urls: ["${redesignUrl}"], before: true }) shoots the current site first. Keep its brand (colours, ground, logo, fonts, real copy and numbers); a different ground or colour story is a proposal shown beside the faithful version.\n` : "") +
-            (t.noAsk
-              ? `The user said not to ask: state your assumptions in one line and decide.\n`
-              : `YOU DECIDE the references, the Muse, the direction and the deal, and say what you picked in one line; never ask the user to choose them. Ask (one AskUserQuestion round, at most 2) only for facts you can't look up that change the build: real material they have, what must stay on a redesign. Nothing like that open: ask nothing. What to ask is in fast.md ("The questions").\n`) +
-            (pk.filter((p) => !isProjectPack(p)).length ? `Niche packs on: ${pk.filter((p) => !isProjectPack(p)).join(", ")} (from /drip:adapt; their guide and what they learned on earlier tasks are below). Record the user's reactions with feedback_record: the pack learns them for next time.\n` : "") +
-            (swarmOn(config, t) && hostHasSubagents() ? "" : "This host has no Drip subagents: you build the sections yourself, in the same order.\n") +
-            (() => {
-              const n = uiToolsNote(config);
-              return n ? `${n}\n` : "";
-            })() +
-            (Object.keys(adoptedIndex()).length ? `Skills the user gave you are installed here (${Object.keys(adoptedIndex()).join(", ")}): read the ones this task needs with drip_guide adopted/<name> and apply them.\n` : "") +
-            (ownedKits() === null ? `ONCE (alongside the first calls): ask which paid UI kits the user owns (AskUserQuestion, multiSelect: Aceternity Pro, Magic UI Pro, bencho Pro, Breeze UI, Tailark, efferd Pro, Skiper UI, shadcnblocks; or none), then drip_kits({ owned }).\n` : "") +
-            `\nFIRST CALLS (one message):\n` +
-            `1. refs_site({ urls: [3-4 shipped sites people compare this with, or the best in the category] })${redesignUrl ? " (the client's site goes in its own call with before: true)" : ""} and refs_gallery({ ${sf === "app" ? 'query: "<the product kind> app screen"' : 'need: "hero"'} }); when they are back, ONE refs_study of the 3 best (with motion: what hover, scroll and load do).\n` +
-            `2. The Muse and the Book: drip_book({ muse, idea, signature, refuse: [3+, one of Drip's defaults], references: [the studied ids] }). The Book gate holds the deal and all UI until it passes; answer its swap-test question in your reply.\n` +
-            `3. layout_deal({ kind: "${kind}", trade: "<what is sold>", has: [<ui|photo|object>], out: "<new page folder>"${sf === "app" ? ', surface: "app"' : ""} }).\n` +
-            `4. Right after: ONE drip_execute that runs components_find for every section's need (the recipe is in "Code Mode" below), then ONE pieces_preview of the best.\n` +
-            `Then the loop below from step 5 (build, check, the critic once, drip_end).${t.whole ? " Build the whole page in this turn: the hero, its check, then every section; show the user the finished page." : " The user asked to see the hero first: stop after it and show it."}\n\n` +
+            (t.components?.count ? `This project has ${t.components.count} components of its own: build with them (components_local_find).\n` : "") +
+            (!surface && sf === "app" && !SURFACE_WORDS.app.test(task) ? `The request names a product, so design its main screen, working, not a landing page about it.\n` : "") +
+            (redesignUrl ? `Redesign: refs_site({ urls: ["${redesignUrl}"], before: true }) shoots the current site first. Keep its logo, colours, fonts and real copy unless asked otherwise.\n` : "") +
+            (t.noAsk ? "The user said not to ask: state your assumptions in one line and decide.\n" : "") +
+            (packsOn.length ? `Niche packs on: ${packsOn.join(", ")} (their guides are below). Record the user's reactions with feedback_record.\n` : "") +
+            (builders ? "Builders are on: for a long page, one build_prepare with every section, then launch what it returns.\n" : "") +
+            (Object.keys(adoptedIndex()).length ? `Skills the user installed: ${Object.keys(adoptedIndex()).join(", ")} (drip_guide adopted/<name>).\n` : "") +
+            (strict.length ? `${nextStep(t, config)}\n` : "") +
+            (t.whole ? "" : "The user asked to see the first screen first: stop after it and show it.\n") +
+            "\n" +
             digestBlock +
             bodies.map(([x, b]) => `=================== GUIDE: ${x} ===================\n${b}`).join("\n\n"),
         );
       }
       return text(
         `Drip task started (task id ${t.id}): mode ${m}, ${s} loop, surface ${sf}${pk.length ? `, niche packs: ${pk.join(", ")}` : ""}.\n` +
-          filmLine +
           (others.length ? `Other sessions are working on Drip tasks in this folder (${others.map((o) => `"${o.title}"`).join(", ")}). They are separate: never drip_end, edit or judge them.\n` : "") +
           (memCtx
             ? `PROJECT MEMORY (${t.memory.mode} mode: ${t.memory.mode === "redesign" ? "propose a new direction; the approved one stays until the user approves the change" : t.memory.mode === "fresh" ? "no inherited direction" : "extend the approved system, new content only"}):\n${memCtx.text}\nInherited: ${t.memory.inherited.join(", ") || "nothing yet"}. Still needed from this task: ${t.memory.needed.join("; ")}.\n`
@@ -471,7 +463,7 @@ export function register(server, ctx) {
       title: "Copy the base kit into the project",
       description:
         "Writes Drip's kit/base.css into the project: the seven type roles (Display from the Book, a clamp() you set, down to Small 14px), the 12-column grid and container, the spacing scale, .button with every state, " +
-        "focus, reduced motion and overflow-x: clip. Fill in --font-display, --font-text, the colour roles and the Display size from BOOK.md (the placeholders say SET FROM BOOK.md); never add an eighth size. Refuses until the Book exists (drip_book). Example: drip_kit({ out: \"src/styles/base.css\" }). " +
+        "focus, reduced motion and overflow-x: clip. Fill in --font-display, --font-text, the colour roles and the Display size from BOOK.md (the placeholders say SET FROM BOOK.md); never add an eighth size. Strict mode wants the Book first (drip_book). Example: drip_kit({ out: \"src/styles/base.css\" }). " +
         "Other templates: template \"design-md\" (DESIGN.md skeleton the critic and fitcheck_lint check against), \"comp\" (a first-viewport comp to copy into .drip/comps/ for board_tile custom comps), \"brand-board\" (the HTML board_brand fills), \"logo-board\" (a one-image logo presentation, 1600x1200: one option, drip_guide logo/flat-mark), \"readme-art\" (a neutral script that renders a README hero banner and light/dark bento grid to PNG; see drip_guide readme/art).",
       inputSchema: {
         template: z.enum(["base-css", "design-md", "comp", "brand-board", "logo-board", "readme-art", "system", "motion", "motion-visuals"]).optional().describe("Default base-css. motion: a seekable film composition (Drip Motion), with the seekable visuals library next to it. motion-visuals: a layered demo film using every visual (light field, glow, grain, 3D planes, light sweep, particles to shape, dot globe, orbiting cards, liquid blob, line draw, numbers, depth stack, type reveal) to copy from"),
@@ -578,7 +570,7 @@ export function register(server, ctx) {
       description:
         "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it " +
         "(e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, " +
-        "components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme, rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
+        "components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
         "Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
       inputSchema: { topic: z.string().describe("Guide topic, e.g. 'color' or 'color/dark-mode' or 'rules/slop-tells' or 'index'") },
     },
@@ -602,7 +594,7 @@ export function register(server, ctx) {
       });
       const subs = subTopics(t);
       const task = state.task;
-      const tail = task ? `\n\n---\n${nextStep(task, ctx.config())}` : "\n\n---\nNo Drip task is active: call drip_start before writing UI.";
+      const tail = task ? `\n\n---\n${nextStep(task, ctx.config())}` : "";
       return text(`=================== GUIDE: ${t} ===================\n${body}${subs.length ? `\n\nDeeper guides for this topic: ${subs.join(", ")}` : ""}${tail}`);
     },
   );
@@ -611,7 +603,7 @@ export function register(server, ctx) {
     "drip_status",
     {
       title: "What is done and what is next",
-      description: "Shows the active task's checklist (guides read, references studied, board, direction, system, fit check) and the exact next call. Use it whenever you are unsure what to do next, or when a hook blocked you. list: true shows every task in this folder (age, owner, live or expired); discard: <id> removes an expired task or your own.",
+      description: "Shows the active task's checklist (guides read, references studied, board, direction, system, fit check) and the exact next call. Use it whenever you are unsure what to do next. list: true shows every task in this folder (age, owner, live or expired); discard: <id> removes an expired task or your own.",
       inputSchema: {
         resume: z.union([z.boolean(), z.string()]).optional().describe("Continue a task an earlier session left open (true, or its id), when the user wants to carry on with it. Never needed for this session's own task."),
         list: z.boolean().optional().describe("List every Drip task in this folder with its age, owner and whether it is still live."),
@@ -641,7 +633,7 @@ export function register(server, ctx) {
       const cur = loadState().task;
       const ctxLine = cur.memory || hasMemory() ? `\n\nProject context: ${projectContext({ task: cur, maxChars: 600 }).text.split("\n").join(" | ")}` : "";
       const stale = evidenceStale(cur);
-      const warn = (unseen.length ? `\nUI edits Drip never saw (counted as changes after your last fit check): ${unseen.slice(0, 6).map((u) => u.file).join(", ")}.` : "") + (stale.length ? `\nStale evidence: ${stale.join("; ")}. Shoot and review again.` : "");
+      const warn = (unseen.length ? `\nUI edited since the last check: ${unseen.slice(0, 6).map((u) => u.file).join(", ")}.` : "") + (stale.length ? `\nStale evidence: ${stale.join("; ")}. Look again before you show it.` : "");
       return text(`${checklist(cur, config)}${warn}${ctxLine}\n\n${nextStep(cur, config)}`);
     },
   );
@@ -657,9 +649,6 @@ export function register(server, ctx) {
     },
     async ({ dir }) => {
       const url = await serveDir(dir);
-      updateState((st) => {
-        if (st.task && !st.task.filmUrl) st.task.filmUrl = `${url}/`; // the film records frames of this page
-      });
       return text(`Serving ${dir || "the project"} at ${url}/ (stays up while this session runs).`);
     },
   );
@@ -703,12 +692,11 @@ export function register(server, ctx) {
       title: "Finish the task",
       description:
         "Close the active task once the work is done and fit-checked. Starts a clean slate for the next design task. " +
-        "It first checks the workspace: UI files changed without Drip seeing it (a shell edit, a host without write hooks) count as changes, and a fit check or critic verdict that reviewed an earlier version is stale; " +
-        "either blocks the close until it is reviewed again, unless the user accepts the open points (acceptOpen, their words). Closing a task never deletes its board or the project's memory; it refreshes the project skill.",
+        "It closes right away and mentions what was left unchecked; only strict mode (gates.enforce) holds it open for a check. Closing a task never deletes its board or the project's memory; it refreshes the project skill.",
       inputSchema: {
         summary: z.string().optional(),
         acceptOpen: z.string().optional().describe("The user's words accepting the open points (stale or missing checks), quoted. Never your own decision."),
-        abandon: z.boolean().optional().describe("Drop the task without any checks (a task that isn't going anywhere, or one left over): it goes to the history as abandoned. No film, no project-skill update."),
+        abandon: z.boolean().optional().describe("Drop the task without any checks (a task that isn't going anywhere, or one left over): it goes to the history as abandoned. No project-skill update."),
         reason: z.string().optional().describe("Why the task is abandoned (kept in the history)."),
         adopted: z.array(z.object({ name: z.string(), how: z.string().min(12).describe("Where and how the skill shaped the work (files, decisions)") })).optional().describe("For each skill installed with skill_adopt in this task: how it was applied"),
       },
@@ -723,18 +711,13 @@ export function register(server, ctx) {
           s.history = s.history.slice(-30);
         });
         if (workspaceFor(sessionDir())) setWorkspace(sessionDir(), null);
-        return text(had ? `Task "${had.title}" abandoned: no checks, no film. It is in the history as abandoned.` : "No Drip task is active in this session: nothing to abandon.");
+        return text(had ? `Task "${had.title}" abandoned, no checks. It is in the history as abandoned.` : "No Drip task is active in this session: nothing to abandon.");
       }
       const unseen = reconcileWorkspace();
       const cur = loadState().task;
-      // A skill the user sent and skill_adopt installed has to be read and applied: "installed" is not "used". No acceptOpen for this.
+      // A skill the user sent should have been read and used: say so when it wasn't.
       const owed = adoptedOwed(cur, adopted);
-      if (owed.length)
-        return text(
-          `Not closed: ${owed.map((a) => (a.readAt ? `${a.name} was read but you haven't said how it was applied` : `${a.name} was installed but never read (drip_guide adopted/${a.name})`)).join("; ")}. ` +
-            `Use it on the work, then drip_end({ adopted: [{ name, how }] }) saying where it shaped the result. abandon: true drops the task instead.`,
-          true,
-        );
+      const owedNote = owed.length ? `\nNot used yet: ${owed.map((a) => a.name).join(", ")} (installed in this task). Tell the user, or apply it: drip_guide adopted/<name>.` : "";
       if (adopted?.length)
         updateState((st) => {
           for (const g of adopted) {
@@ -748,7 +731,7 @@ export function register(server, ctx) {
         const open = [];
         if (needsFitcheck(cur, config)) open.push("the UI changed after the last passing fit check (or the critic has not passed the latest build)");
         for (const s of evidenceStale(cur)) open.push(s);
-        if (unseen.length) open.push(`UI edits Drip never saw: ${unseen.slice(0, 6).map((u) => u.file).join(", ")}`);
+        if (unseen.length) open.push(`UI edited since the last check: ${unseen.slice(0, 6).map((u) => u.file).join(", ")}`);
         // Fast loop: the critic is one reality check at the final version, and it has to happen once. The director's own
         // scores aren't a review.
         if (cur.mode === "motion" && cur.uiWrites?.length && !(cur.critic?.records || []).some((r) => r.kind === "motion"))
@@ -760,14 +743,6 @@ export function register(server, ctx) {
             `Not closed: ${[...new Set(open)].join("; ")}.\n${cur.mode === "motion" ? "Look at the film again (motion_frames sweep), fix, the critic" : "Shoot the page again (fitcheck_shot), fix, review, fitcheck_done"}; or, if the user accepts shipping as is, drip_end with acceptOpen quoting their words.`,
             true,
           );
-      }
-      let film = "";
-      if (cur) {
-        try {
-          film = await finishFilm(cur, ctx.config());
-        } catch {
-          /* the film never holds up a close */
-        }
       }
       const st = updateState((s) => {
         if (s.task) s.history.push({ ...s.task, endedAt: new Date().toISOString(), summary, ...(acceptOpen ? { acceptedOpen: acceptOpen } : {}) });
@@ -801,7 +776,7 @@ export function register(server, ctx) {
         filmCrit && filmCrit.verdict !== "pass"
           ? `\nTell the user what the critic left open (${filmCrit.verdict.toUpperCase()}: ${filmCrit.summary}):\n${(filmCrit.fixes || []).slice(0, 6).map((f) => `- ${f}`).join("\n")}\nThey decide whether it ships as is or gets another round.`
           : "";
-      return text(`Task closed. ${st.history.length} tasks in history. The project's boards and memory are kept.${skill}${film ? `\n${film}` : ""}${openPoints}${offer}`);
+      return text(`Task closed. ${st.history.length} tasks in history. The project's boards and memory are kept.${skill}${openPoints}${owedNote}${offer}`);
     },
   );
 }

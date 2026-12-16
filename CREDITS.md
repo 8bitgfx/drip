@@ -8,8 +8,9 @@ here with its notice; where it does not, Drip only paraphrases ideas (no copied 
 |---|---|---|---|
 | [Impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Apache-2.0 | The design-director stance, surface modes, process, critique rubric, DESIGN.md convention |
 | [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | Anti-slop rules, one system / one section per screen, real imagery, finish gate |
-| [Emil Kowalski's skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | Interaction and animation craft |
+| [Emil Kowalski's skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | All 22 skills, in `skills/<name>/` as he wrote them (commit `26190d5`; licence in `skills/LICENSE-emilkowalski`). One line is added to each SKILL.md, `disable-model-invocation: true`, so they load when asked for. `content/rules/ui-cheatsheet.md` and `performance-cheatsheet.md` come from the same repo. Drip's own interaction guides adapt his ideas |
 | [Emil Kowalski's apple-design](https://github.com/emilkowalski/skills/tree/main/skills/apple-design) | Emil Kowalski | MIT | Fluid interfaces: springs, gestures, momentum, materials (`skills/drip-interaction/reference/fluid-interfaces.md`, licence beside it) |
+| [Lobe Icons](https://github.com/lobehub/lobe-icons) | LobeHub | MIT | AI product logos, fetched from jsDelivr when asked for (`icons_search({ brand: true })`), never stored here. The marks belong to their owners |
 | [Make Interfaces Feel Better](https://github.com/jakubkrehel/make-interfaces-feel-better) | Jakub Krehel | MIT | Detail checklist: surfaces, typography, icons, motion restraint |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Next Level Builder | MIT | Style, palette, font-pairing, chart and UX-guideline knowledge |
 | [Hallmark](https://github.com/Nutlope/hallmark) | Hallmark contributors | MIT | Brand truth, directions and genres, gates, anatomy |

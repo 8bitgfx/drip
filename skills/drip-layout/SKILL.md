@@ -2,6 +2,7 @@
 name: drip-layout
 description: Layout rules - spacing, grids, containers, composition, alignment, hierarchy, density, responsive breakpoints, fluid sizing with clamp(), above-the-fold and whitespace. Use when laying out a page, screen or component, or when a layout feels cramped, empty, templated or off.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Layout and spacing (Drip)

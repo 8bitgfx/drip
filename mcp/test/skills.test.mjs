@@ -5,7 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { listGuides } from "../src/core/guides.mjs";
+import { listGuides, readGuide } from "../src/core/guides.mjs";
+import { EMIL_SKILLS } from "../src/core/skillpicks.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const skillsDir = path.join(root, "skills");
@@ -18,7 +19,9 @@ function walk(dir) {
 const TOOLS = new Set(walk(srcDir).filter((f) => f.endsWith(".mjs")).flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1])));
 const TOPICS = new Set(listGuides().map((g) => g.topic));
 const TOOL_PREFIXES = /^(drip|refs|board|components|palette|fonts|icons|gradient|images|gen|keys|fitcheck|critic|logo|pack)_[a-z_]+$/;
-const skills = fs.readdirSync(skillsDir).filter((d) => fs.statSync(path.join(skillsDir, d)).isDirectory());
+// Emil Kowalski's skills are kept as written, so Drip's own size and wording rules don't apply to them.
+const isEmil = (f) => EMIL_SKILLS.includes(path.relative(skillsDir, f).split(path.sep)[0]);
+const skills = fs.readdirSync(skillsDir).filter((d) => fs.statSync(path.join(skillsDir, d)).isDirectory() && !EMIL_SKILLS.includes(d));
 const mdFiles = walk(skillsDir).concat(walk(path.join(root, "content", "rules")), walk(path.join(root, "commands")), walk(path.join(root, "agents")), walk(path.join(root, "content", "examples"))).filter((f) => f.endsWith(".md"));
 
 test("there are 24+ skills, each with SKILL.md and guide.md", () => {
@@ -26,6 +29,25 @@ test("there are 24+ skills, each with SKILL.md and guide.md", () => {
   for (const s of skills) {
     assert.ok(fs.existsSync(path.join(skillsDir, s, "SKILL.md")), `${s}/SKILL.md`);
     assert.ok(fs.existsSync(path.join(skillsDir, s, "guide.md")), `${s}/guide.md`);
+  }
+});
+
+test("Emil's skills ship whole, licensed, quiet, and one drip_guide call away", () => {
+  assert.equal(EMIL_SKILLS.length, 22);
+  assert.match(fs.readFileSync(path.join(skillsDir, "LICENSE-emilkowalski"), "utf8"), /MIT License[\s\S]*Emil Kowalski/);
+  assert.match(fs.readFileSync(path.join(root, "CREDITS.md"), "utf8"), /github\.com\/emilkowalski\/skills/);
+  for (const s of EMIL_SKILLS) {
+    const raw = fs.readFileSync(path.join(skillsDir, s, "SKILL.md"), "utf8");
+    assert.match(raw, new RegExp(`^---\\r?\\nname: ${s}\\r?\\n`), s);
+    assert.ok(TOPICS.has(s), `${s} is listed`);
+    assert.ok(readGuide(s)?.length > 300 && !readGuide(s).startsWith("---"), `drip_guide ${s}`);
+  }
+});
+
+test("only the drip skill can start by itself", () => {
+  for (const s of [...skills, ...EMIL_SKILLS]) {
+    const head = fs.readFileSync(path.join(skillsDir, s, "SKILL.md"), "utf8").split("---")[1];
+    assert.equal(/disable-model-invocation:\s*true/.test(head), s !== "drip", s);
   }
 });
 
@@ -109,7 +131,7 @@ test("every guide.md is 12 KB or smaller, genres 10 KB", () => {
 });
 
 test("the markdown under skills/ does not creep back", () => {
-  const total = walk(skillsDir).filter((f) => f.endsWith(".md")).reduce((n, f) => n + fs.statSync(f).size, 0);
+  const total = walk(skillsDir).filter((f) => f.endsWith(".md") && !isEmil(f)).reduce((n, f) => n + fs.statSync(f).size, 0);
   assert.ok(total <= BUDGET_SKILLS_BYTES, `skills/ markdown is ${total} bytes; budget ${BUDGET_SKILLS_BYTES}. Cut words before adding any.`);
 });
 

@@ -153,7 +153,7 @@ export async function runCheck({ changed = false, full = false, only, project, s
     }),
   ));
 
-  // 1b. the open Drip task's evidence: fit check / critic on an older version, UI edits no hook saw. Never cached.
+  // 1b. the open Drip task's evidence: fit check / critic on an older version, UI edits since then. Never cached.
   if (want("drip-evidence")) {
     const t0 = Date.now();
     try {
@@ -161,7 +161,7 @@ export async function runCheck({ changed = false, full = false, only, project, s
       const unseen = task ? reconcileWorkspace(root) : [];
       const stale = task ? evidenceStale(task) : [];
       const findings = [
-        ...unseen.map((u) => ({ severity: "error", file: u.file, message: `changed outside Drip's hooks (${u.status}); not covered by a fit check` })),
+        ...unseen.map((u) => ({ severity: "error", file: u.file, message: `${u.status} since the last look; no fit check has seen it` })),
         ...stale.map((m) => ({ severity: "error", message: m })),
       ];
       if (task) checks.push({
@@ -324,7 +324,7 @@ export function recordComponentEvidence(taskId, kind, data = {}, root = projectD
     },
     { init: { tasks: {} } },
   );
-  // Mirror a small summary into the task so the gates (and the hooks, which only read state.json) see it.
+  // Mirror a small summary into the task so drip_status and the gates see it.
   try {
     updateState((st) => {
       if (st.task?.id !== taskId) return;
@@ -341,7 +341,7 @@ export function recordComponentEvidence(taskId, kind, data = {}, root = projectD
  * What the active task did with the project's own components, for the gates:
  *   { searched, searches, planned, audited, auditHigh, auditTotal, auditStale, previews }
  * auditStale: the code changed after the last audit (the index hash moved). Refreshes the index first
- * (incremental, milliseconds when nothing changed); writes nothing else. Safe to call from a hook.
+ * (incremental, milliseconds when nothing changed); writes nothing else.
  */
 export function componentEvidence(task, root = projectDir()) {
   const t = readJson(evidenceFile(root), { tasks: {} }).tasks?.[task?.id] || {};

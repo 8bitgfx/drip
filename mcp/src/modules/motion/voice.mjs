@@ -76,8 +76,7 @@ export function estimateLines(lines, wps = 2.6) {
 
 /**
  * Why paid narration can't be recorded yet, or null when it can. The user must have approved the cut they saw: a
- * rendered video of the current version, checked frame by frame, and their own words (checked against the chat by
- * the claims hook). An approval holds for the version it was given on; a new picture needs a new approval.
+ * rendered video of the current version, checked frame by frame, and their own words, quoted. An approval holds for the version it was given on; a new picture needs a new approval.
  */
 export function cutGate(task, words) {
   const rev = artifactRev(task);

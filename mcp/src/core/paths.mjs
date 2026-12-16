@@ -1,4 +1,4 @@
-// Where things live. No dependencies: hooks import this file directly.
+// Where things live.
 //
 //   plugin root   the drip repo / installed plugin (skills, rules, data)
 //   project dir   the user's project; per-task state lives in <project>/.drip/
@@ -24,15 +24,14 @@ function findPluginRoot() {
 export const pluginRoot = findPluginRoot();
 export const skillsDir = path.join(pluginRoot, "skills");
 // What the server serves or copies lives in content/: rules and examples (drip_guide), data (catalogue, pieces,
-// font pairs, slop rules), kit (templates drip_kit copies) and the Film viewer.
+// font pairs, slop rules), and kit (templates drip_kit copies).
 export const contentDir = path.join(pluginRoot, "content");
 export const rulesDir = path.join(contentDir, "rules");
 export const dataDir = path.join(contentDir, "data");
 export const examplesDir = path.join(contentDir, "examples");
 export const kitDir = path.join(contentDir, "kit");
-export const filmViewerDir = path.join(contentDir, "film-viewer");
 
-/** How long a task stays "live" without being touched (config.taskTtlMs overrides): hooks ignore older ones. */
+/** How long a task stays "live" without being touched (config.taskTtlMs overrides): older ones are left alone. */
 export const DEFAULT_TASK_TTL_MS = 6 * 3600e3;
 
 /** The names of Drip's MCP tools as a host shows them: standalone server (mcp__drip__x) or inside the plugin (mcp__plugin_drip_drip__x). */
@@ -85,7 +84,7 @@ function baseProjectDir(cwd) {
 
 // Workspace redirects: a task can keep its Drip state in another folder than the one the session is open in (a film
 // made for drip-lab from a session opened in some app's repo). drip_start({ project }) records it in
-// ~/.drip/workspaces.json; the server and every hook follow it, so nothing lands in the session's own repo.
+// ~/.drip/workspaces.json; the server and the CLI follow it, so nothing lands in the session's own repo.
 const wsFile = () => path.join(process.env.DRIP_HOME || homeDripDir, "workspaces.json");
 let wsCache = { at: 0, map: {} };
 const norm = (p) => path.resolve(p).replace(/\\/g, "/").toLowerCase();
@@ -103,7 +102,7 @@ function workspaces() {
 
 // A redirect belongs to the session that made it: several sessions share one folder, and another session's drip_end once
 // removed a film's redirect so its renders and state went to that session's repo. With a session id (the server knows
-// it from CLAUDE_CODE_SESSION_ID, hooks from their input) the redirect is kept under it; without one, for the folder.
+// it from CLAUDE_CODE_SESSION_ID, the CLI from its flag) the redirect is kept under it; without one, for the folder.
 let wsSession = process.env.CLAUDE_CODE_SESSION_ID || null;
 export function setWorkspaceSession(sid) {
   wsSession = sid || null;
@@ -169,7 +168,7 @@ export function renewWorkspace(from) {
 }
 
 // ---- per-session record: which folder a session's task lives in (~/.drip/sessions/<session id>.json) ----
-// drip_start writes it, so the hooks of that session work in the folder the server works in, however each finds its own
+// drip_start writes it, so the CLI of that session works in the folder the server works in, however each finds its own
 // project; drip_end and the task TTL remove it.
 const sessionsDir = () => path.join(process.env.DRIP_HOME || homeDripDir, "sessions");
 const sessionFile = (sid) => path.join(sessionsDir(), `${String(sid).replace(/[^\w.-]/g, "_")}.json`);
@@ -180,7 +179,7 @@ export function writeSessionFile(sid, rec) {
     fs.mkdirSync(sessionsDir(), { recursive: true });
     fs.writeFileSync(sessionFile(sid), JSON.stringify({ ...rec, at: Date.now() }));
   } catch {
-    /* read-only home: the hooks fall back to CLAUDE_PROJECT_DIR */
+    /* read-only home: the CLI falls back to CLAUDE_PROJECT_DIR */
   }
 }
 

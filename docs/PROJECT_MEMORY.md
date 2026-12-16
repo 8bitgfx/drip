@@ -56,9 +56,9 @@ All JSON files that several sessions write go through `core/jsonstore.mjs`: lock
 
 ## Evidence bound to the artifact
 
-`artifactRev(task)` = hash of the files the task wrote + DESIGN.md + the chosen direction + the approved style revision. `fitcheck_shot` stores `shotRev`, `fitcheck_done` stores `doneRev`, `critic_prepare` stores the revision on the pending review and `critic_record` copies it. If the revision differs, `needsFitcheck` / `needsCritic` are true again, `fitcheck_done` refuses ("shoot it again"), and `drip_status` lists the stale items.
+`artifactRev(task)` = hash of the files the task wrote + DESIGN.md + the chosen direction + the approved style revision. `fitcheck_shot` stores `shotRev`, `fitcheck_done` stores `doneRev`, `critic_prepare` stores the revision on the pending review and `critic_record` copies it. If the revision differs, `needsFitcheck` / `needsCritic` are true again, `fitcheck_done` asks for another shot, and `drip_status` lists the stale items.
 
-**Workspace diff.** `drip_start` snapshots the hashes of every UI file. The write hooks mark each edit they see. At `drip_status`, `fitcheck_done`, the Stop hook and `drip_end`, files that differ from the snapshot and were never seen are folded into the task as UI writes (`unseen: true`, time = file mtime), so the normal gates apply: a fit check *after* those edits covers them. `drip_end` refuses while the fit check or critic is stale or unseen edits are uncovered, unless the user accepts the open points (`acceptOpen`, their words, kept in the history). Closing a task never deletes boards or memory; it refreshes the project skill.
+**Workspace diff.** `drip_start` snapshots the hashes of every UI file. At `drip_status`, `fitcheck_shot`, `fitcheck_done` and `drip_end`, files that differ from the snapshot are folded into the task as UI writes (`unseen: true`, time = file mtime), so a fit check *after* those edits covers them. `drip_end` says when the last look is older than the edits and closes anyway; in Strict mode it refuses, unless the user accepts the open points (`acceptOpen`, their words, kept in the history). Closing a task never deletes boards or memory; it refreshes the project skill.
 
 ## Sharing (opt-in)
 
@@ -74,7 +74,7 @@ Default: only `config.json`, `slop.json`, `catalogue.json`, `assets.json` are tr
 
 ## For the CLI and other hosts
 
-Call `projectContext({ cwd, task, maxChars })` and `sessionPointer(cwd)` (`mcp/src/core/project.mjs`), `recordFeedback`, `approveDirection`, `writeProjectSkill` (`core/memory.mjs`), `takeSnapshot`, `artifactRev`, `workspaceDiff` (`core/evidence.mjs`), `syncGitignore` (`core/paths.mjs`). Hosts without a write hook still get the workspace diff at `drip_status` / `fitcheck_done` / `drip_end`.
+Call `projectContext({ cwd, task, maxChars })` and `sessionPointer(cwd)` (`mcp/src/core/project.mjs`), `recordFeedback`, `approveDirection`, `writeProjectSkill` (`core/memory.mjs`), `takeSnapshot`, `artifactRev`, `workspaceDiff` (`core/evidence.mjs`), `syncGitignore` (`core/paths.mjs`). The workspace diff runs at `drip_status` / `fitcheck_shot` / `fitcheck_done` / `drip_end`.
 
 ## Tests
 

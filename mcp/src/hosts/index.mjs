@@ -25,9 +25,9 @@ const INFO = [
     label: "T3 Code",
     kind: "via",
     installable: false,
-    summary: "T3 Code is a front end that drives Codex, Claude Code, Cursor, OpenCode and other agents. Install Drip into the agent you run under it (drip install --agent codex, ...). Whether T3 Code passes each agent's MCP, skills and hooks through was not verified.",
+    summary: "T3 Code is a front end that drives Codex, Claude Code, Cursor, OpenCode and other agents. Install Drip into the agent you run under it (drip install --agent codex, ...). Whether T3 Code passes each agent's MCP and skills through was not verified.",
     via: ["codex", "claude-code", "cursor", "opencode"],
-    capabilities: { mcpTools: "unknown", imageResults: "unknown", skills: "unknown", writeHook: "unknown", stopHook: "unknown", sessionStart: "unknown", criticSubagent: "unknown", mcpApps: "unknown" },
+    capabilities: { mcpTools: "unknown", imageResults: "unknown", skills: "unknown", criticSubagent: "unknown", mcpApps: "unknown" },
   },
   {
     id: "claude-web",

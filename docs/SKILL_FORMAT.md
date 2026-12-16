@@ -2,8 +2,10 @@
 
 Agents are lazy: they read the first screen of a skill and act. So every Drip skill is built so that
 (1) the first screen already holds the rules that matter, (2) the deep knowledge is delivered by a TOOL
-CALL (`drip_guide`), which the plugin records, and (3) hooks block UI writes until the required guides
-were actually fetched. Prose never carries enforcement alone.
+CALL (`drip_guide`), only when a step needs it. Nothing is enforced, so the words have to earn the read.
+
+Only `skills/drip` may start by itself. Every other SKILL.md has `disable-model-invocation: true`, so its description costs
+nothing in sessions that don't design. Emil Kowalski's skills (`core/skillpicks.mjs`) keep their own format.
 
 ## Folder
 
@@ -19,13 +21,13 @@ skills/drip-<topic>/
 ```markdown
 ---
 name: drip-<topic>
+disable-model-invocation: true
 description: <one or two sentences that TRIGGER: the situations, words and file types where this applies. Start with "Use when…". Mention it is part of Drip.>
 ---
 
 # <Topic> (Drip)
 
-**Before you do anything: call `drip_guide` with topic `<topic>`.** It returns the full guide and records the read;
-the Drip hooks block writing UI files until it is read. No Drip task yet? Call `drip_start` first.
+The full guide: `drip_guide` with topic `<topic>`.
 
 ## Rules you must not break
 1. … (8-12 rules, each one line, concrete and checkable: numbers, names, "never X, do Y")
@@ -53,7 +55,7 @@ the Drip hooks block writing UI files until it is read. No Drip task yet? Call `
 
 ## Licences (the repo is public)
 
-- MIT sources (Taste Skill, Emil Kowalski's skills, Make Interfaces Feel Better, UI UX Pro Max, unslop-ui, Hallmark, Stageshow) and Apache-2.0 sources (Impeccable, Anthropic frontend-design): adapt freely, keep the substance, rewrite in Drip's voice, credit in **Sources**. Never paste long passages verbatim.
+- MIT sources (Taste Skill, Emil Kowalski's skills, Make Interfaces Feel Better, UI UX Pro Max, unslop-ui, Hallmark, Stageshow) and Apache-2.0 sources (Impeccable, Anthropic frontend-design): adapt freely, keep the substance, rewrite in Drip's voice, credit in **Sources**. Never paste long passages verbatim (Emil's vendored skills are the exception: whole, unedited, with their licence).
 - Vercel web-design-guidelines and the animate / choreograph / animation-performance / mobile-native skills: no clear licence for reuse. Learn from them, **paraphrase only**, no copied text or code. Credit as inspiration.
 
 ## Drip MCP tools that exist (use these names exactly)
@@ -110,7 +112,7 @@ The list is generated: `cd mcp && node scripts/tool-list.mjs` rewrites it from t
 
 **workflow**
 
-- `drip_book`: The Drip Book, required before any UI, logo concept, film or art: it picks the Muse (a person or studio this design follows, hard), the one IDEA (a…
+- `drip_book`: The Drip Book, for a design that has no look yet (a landing page, a brand, a logo, a film, art; skip it inside an app that has a system): it picks…
 - `drip_brief`: Record the user's answers to the intake questions (or your stated assumptions when they said 'decide for me').
 - `drip_end`: Close the active task once the work is done and fit-checked.
 - `drip_guide`: Returns the full text of a design guide (on demand: drip_start already gave you the one you need).
@@ -125,10 +127,6 @@ The list is generated: `cd mcp && node scripts/tool-list.mjs` rewrites it from t
 
 - `drip_execute`: Runs a short JavaScript function body in a sandbox that can only call Drip tools as `await drip.<tool>(args)` (find signatures with drip_search).
 - `drip_search`: Finds Drip tools by what they do and returns their TypeScript-style signatures, ready to use inside drip_execute.
-
-**film**
-
-- `drip_film`: Opens the film of a Drip task, the Drip Reel: the references, the pieces, then the page built section by section, with a chapter for each revision.
 
 **parts**
 
@@ -153,7 +151,7 @@ The list is generated: `cd mcp && node scripts/tool-list.mjs` rewrites it from t
 
 - `fonts_compare`: Candidate fonts side by side in ONE sheet, set with your real headline and body text, plus measured facts from the font files (x-height, cap height,…
 - `fonts_search`: Search all open-source fonts (Fontsource: every Google font and more) by name or category (serif, sans-serif, display, handwriting, monospace),…
-- `icons_get`: Returns SVG markup for icons ('lucide:upload'), optionally saving them as files into the project (`dir`).
+- `icons_get`: Returns SVG markup for icons ('lucide:upload') and logos ('lobe:claude-color'), optionally saving them as files into the project (`dir`).
 - `icons_search`: Search icons by meaning ('upload', 'credit card', 'sparkline').
 - `images_save`: Downloads an image (number from the last images_search, a URL, or a project file) and writes WEB copies: resized, cropped to each slot's ratio around…
 - `images_search`: Search photography and art for heroes and sections, with author, size and colour for each.
@@ -179,7 +177,7 @@ The list is generated: `cd mcp && node scripts/tool-list.mjs` rewrites it from t
 - `motion_piece`: SnapCN (snapcn.dev, MIT) is a library of ~145 ready-made video pieces: text reveals and swaps, captions, logo assembles, phone and laptop frames,…
 - `motion_refs`: References for a film, best first.
 - `motion_sound`: Sound effects for the film, from existing CC0 recordings and presets (sfx.akalan.dev incl.
-- `motion_storyboard`: The plan of the film, recorded before any composition is written (composition files are held until it exists).
+- `motion_storyboard`: The plan of the film, recorded before any composition is written.
 - `motion_study`: Watch a reference film (a video URL from motion_refs; a YouTube, X, Vimeo, Instagram, TikTok or LinkedIn post (public, no account needed: fetched as…
 - `motion_trace`: Stills can't show motion; this measures it.
 - `motion_ui_freeze`: A product film shows the real UI moving, not a screenshot on a tilted plane.

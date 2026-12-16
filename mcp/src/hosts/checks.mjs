@@ -1,20 +1,16 @@
 // Doctor pieces every host shares.
 import fs from "node:fs";
-import { hookFile, serverFile } from "./common.mjs";
+import { serverFile } from "./common.mjs";
 
 export const check = (id, status, detail, fix) => ({ id, status, detail, ...(fix ? { fix } : {}) });
 
-/** Node, the bundle, the hook adapters. */
-export function baseChecks(o, hookNames = []) {
+/** Node and the bundle. */
+export function baseChecks(o) {
   const out = [];
   const major = Number(process.versions.node.split(".")[0]);
   out.push(major >= 22 ? check("node", "ok", `Node ${process.versions.node}`) : check("node", "fail", `Node ${process.versions.node}; Drip needs 22+`, "Install Node 22 or newer."));
   const srv = serverFile({ ...o, template: false });
   out.push(fs.existsSync(srv) ? check("server", "ok", srv) : check("server", "fail", `missing ${srv}`, "Run: cd mcp && npm ci && npm run build"));
-  for (const h of hookNames) {
-    const f = hookFile({ ...o, template: false }, h);
-    out.push(fs.existsSync(f) ? check(`hook-${h}`, "ok", f) : check(`hook-${h}`, "fail", `missing ${f}`));
-  }
   return out;
 }
 

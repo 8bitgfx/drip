@@ -19,7 +19,7 @@ Good icons are nearly invisible. They come from one family, match the text besid
 - Do: Lucide everywhere, Simple Icons only for logos of real integrations.
 - Don't: Lucide in the nav, Material in settings, a Font Awesome star in reviews.
 
-Brand logos: Simple Icons via `icons_search`, real integrations only, one treatment.
+Brand and AI logos: `icons_search({ query: "claude", brand: true })` returns the real marks, in their own colours or one colour. Keep their shape and colour, size them optically, one treatment per row.
 
 ### 2. Size on the grid
 

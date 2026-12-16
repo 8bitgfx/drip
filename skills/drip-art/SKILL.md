@@ -2,6 +2,7 @@
 name: drip-art
 description: Vector and company illustration drawn in code as clean SVG - team scenes, spot art, hero illustrations, empty states, editorial and brand art in a named style family (flat geometric, cut paper, swirl line-art, risograph, Matisse cut-outs, isometric, mid-century, editorial portrait). Use when the user wants an illustration, vector art, a scene, spot art or corporate art, or says their illustrations look generic. Part of Drip.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Vector art (Drip)

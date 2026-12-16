@@ -1,8 +1,8 @@
 {
   "name": "drip",
   "displayName": "Drip",
-  "version": "1.2.0",
-  "description": "Taste for your coding agent. A real designer's process: it asks first, studies references, shows you two directions, builds with real components and checks its work with an independent critic. Works in Claude Code, Codex, Cursor and any MCP agent. Opt-in: it only steps in when you start it.",
+  "version": "2.0.0",
+  "description": "Design taste for your coding agent, on request. Builds inside your app, follows Apple's principles, uses real components, icons and logos, and includes Emil Kowalski's motion and UI skills. No hooks: it never blocks, and only steps in when you ask. Works in Claude Code, Codex, Cursor and any MCP agent.",
   "author": {
     "name": "Drip contributors"
   },
@@ -55,6 +55,7 @@
       "api.are.na",
       "21st.dev",
       "cdn.jsdelivr.net",
+      "data.jsdelivr.com",
       "api.polyhaven.com",
       "cdn.polyhaven.com",
       "dl.polyhaven.org",
@@ -81,7 +82,6 @@
   "skills": [
     "./skills/"
   ],
-  "hooks": "./hooks/hooks.json",
   "mcpServers": {
     "drip": {
       "command": "node",

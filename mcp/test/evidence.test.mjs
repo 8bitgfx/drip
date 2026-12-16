@@ -1,14 +1,10 @@
-// Evidence is bound to what it reviewed; edits Drip never saw are caught; the session-start pointer; carrying studies.
+// Evidence is bound to what it reviewed; edits are found from the files; carrying studies.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const hooks = path.resolve(here, "..", "..", "hooks");
 process.env.DRIP_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "drip-home-"));
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), `drip-${p}-`));
 const use = (dir) => (process.env.CLAUDE_PROJECT_DIR = dir);
@@ -25,11 +21,6 @@ const call = async (name, args = {}) => {
   const r = await tools.get(name).handler(args);
   return { text: r.content.map((c) => c.text || "").join("\n"), error: !!r.isError };
 };
-
-function hook(name, input, dir) {
-  const r = spawnSync(process.execPath, [path.join(hooks, name)], { input: JSON.stringify({ cwd: dir, ...input }), env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: "utf8" });
-  return r.stdout ? JSON.parse(r.stdout) : null;
-}
 
 function builtTask(p, { size = "quick" } = {}) {
   fs.mkdirSync(path.join(p, "src"), { recursive: true });
@@ -60,14 +51,14 @@ test("evidence is bound to the files it reviewed: change them and the fit check,
   assert.equal(evidence.artifactRev(t()), rev0, "stable while nothing changes");
   // a logic edit no hook recorded still changes what was reviewed
   fs.writeFileSync(file, "export const Hero = () => <h1 className='p-4'>two</h1>;");
-  evidence.markSeen(t(), "src/Hero.tsx");
+  state.reconcileWorkspace();
   assert.notEqual(evidence.artifactRev(t()), rev0);
   assert.equal(state.needsFitcheck(t(), cfg), true);
   assert.equal(state.evidenceStale(t()).length, 2);
   assert.match((await call("fitcheck_done", { scores: { hierarchy: 5, layout: 5, type: 5, color: 5, imagery: 5, polish: 5, copy: 5, fidelity: 5 }, verdict: "pass", fixes: [] })).text, /changed after the last fitcheck_shot|UI changed after/);
   // DESIGN.md is part of it too
   fs.writeFileSync(file, "export const Hero = () => <h1 className='p-4'>one</h1>;");
-  evidence.markSeen(t(), "src/Hero.tsx");
+  state.reconcileWorkspace();
   assert.equal(state.needsFitcheck(t(), cfg), false, "back to what was reviewed");
   fs.writeFileSync(path.join(p, "DESIGN.md"), "# design\nnew rule");
   assert.notEqual(evidence.artifactRev(t()), rev0);
@@ -91,25 +82,17 @@ test("evidence is bound to the files it reviewed: change them and the fit check,
   assert.equal(state.loadState().history.at(-1).acceptedOpen, "ship it, I saw it");
 });
 
-test("edits Drip never saw are found at the end; edits its hooks saw are not", async () => {
+test("edits are found from the files themselves and folded into the task", async () => {
   const p = use(tmp("diff"));
   builtTask(p);
   const t = () => state.loadState().task;
   assert.deepEqual(evidence.workspaceDiff(t()).unseen, []);
-  // an edit through the hooks: known
-  fs.writeFileSync(path.join(p, "src", "Hero.tsx"), "export const Hero = () => <h1 className='p-8'>seen</h1>;");
-  hook("post-write.mjs", { tool_name: "Edit", tool_input: { file_path: path.join(p, "src", "Hero.tsx"), new_string: "className='p-8'" } }, p);
-  assert.deepEqual(evidence.workspaceDiff(t()).unseen, [], "the hook told Drip");
-  assert.ok(t().uiWrites.some((w) => w.file.split("\\").join("/") === "src/Hero.tsx"));
-  // a shell edit and a new file: unseen
+  // an edit and a new file
   fs.writeFileSync(path.join(p, "src", "Hero.tsx"), "export const Hero = () => <h1 className='p-16'>sneaky</h1>;");
   fs.writeFileSync(path.join(p, "src", "Footer.tsx"), "export const Footer = () => <footer/>;");
   const diff = evidence.workspaceDiff(t());
   assert.deepEqual(diff.unseen.map((u) => `${u.file}:${u.status}`).sort(), ["src/Footer.tsx:new", "src/Hero.tsx:changed"]);
-  // the Stop hook demands a fit check that covers them
-  const stop = hook("stop.mjs", {}, p);
-  assert.equal(stop?.decision, "block");
-  assert.match(stop.reason, /never saw: .*Footer\.tsx/);
+  state.reconcileWorkspace();
   assert.ok(t().uiWrites.some((w) => w.file.split("\\").join("/") === "src/Footer.tsx" && w.unseen), "folded into the task's UI writes");
   assert.ok(state.needsFitcheck(t(), loadConfig()));
   // drip_status says so; once folded in, the diff is empty
@@ -126,34 +109,6 @@ test("edits Drip never saw are found at the end; edits its hooks saw are not", a
   assert.deepEqual(evidence.workspaceDiff({ id: "nosnap" }).unseen, []);
 });
 
-test("session start: a project with a master board gets a short pointer, any other project hears nothing, an open task is still recovered", async () => {
-  const empty = use(tmp("quiet"));
-  assert.equal(hook("session-start.mjs", {}, empty), null);
-  assert.ok(!fs.existsSync(path.join(empty, ".drip")), "looking created nothing");
-  assert.equal(hook("prompt.mjs", { prompt: "hello" }, empty), null);
-
-  const p = use(tmp("pointer"));
-  store.createBoard("Acme", "brief");
-  let out = hook("session-start.mjs", {}, p);
-  assert.match(out.hookSpecificOutput.additionalContext, /master board "Acme"/);
-  assert.match(out.hookSpecificOutput.additionalContext, /No approved direction yet/);
-  assert.ok(out.hookSpecificOutput.additionalContext.split("\n").length <= 5, "2-4 lines");
-  store.updateBoard("acme", (b) => {
-    b.directions = [{ name: "Paper", summary: "s", adjectives: ["a", "b"], palette: ["#111111", "#ffffff"], type: "x", items: [] }];
-  });
-  memory.approveDirection({ boardId: "acme", direction: "Paper", approved: true });
-  memory.recordFeedback({ text: "sharp", scope: "brand", source: "user-explicit", rule: { topic: "corners", value: "sharp" } });
-  out = hook("session-start.mjs", {}, p);
-  assert.match(out.hookSpecificOutput.additionalContext, /Approved direction "Paper" \(style sr1\); 1 approved rule/);
-  // a live task of this session adds no checklist here (the prompt hook carries it); the pointer stays
-  state.updateState((st) => (st.task = state.newTask({ title: "pricing", size: "full", surface: "landing", guides: [] })));
-  out = hook("session-start.mjs", {}, p);
-  assert.doesNotMatch(out.hookSpecificOutput.additionalContext, /still open|Task: pricing/);
-  assert.match(out.hookSpecificOutput.additionalContext, /master board "Acme"/);
-  // it can be turned off
-  fs.writeFileSync(path.join(p, ".drip", "config.json"), JSON.stringify({ memory: { sessionPointer: false } }));
-  assert.ok(!/master board/.test(hook("session-start.mjs", {}, p)?.hookSpecificOutput?.additionalContext || ""));
-});
 
 test("drip_start loads the memory only for design tasks; drip_status shows the context line; modes are chosen from the words and can be overridden", async () => {
   const p = use(tmp("start"));

@@ -1,35 +1,28 @@
 # The Drip map
 
-AI-made UI looks AI-made because it skips to code with the defaults it has seen most, sets them small, then grades itself kindly. Drip makes you look at proven work first, pick a Muse and write a Book (one idea, one Signature, a refuse list), build from finished pieces at real scale, and measure the result against the Book. What good looks like: `taste.md`. Order of work: `fast.md` (pages, default) or `playbook.md` (full loop). Finish bar: `drip_guide craft`, `drip_guide apple`.
+AI-made UI looks AI-made because it starts from defaults, explains in text what it could show, and bolts a new page next to the app instead of building in it. Drip answers with taste (`taste.md`), a short order of work (`fast.md`) and tools that look and measure. It advises; it never blocks.
 
 ## Modes
 
-| The request | Mode | Loop |
+| The request | Mode | What happens |
 |---|---|---|
-| New page, site, landing, app screen, dashboard; "redesign", "make it less AI" | `design` | fast (`fast.md`) |
-| Big brand work, or the user asks for the full process / directions / a moodboard | `design`, `loop: "full"` | full (`playbook.md`) |
+| A spacing, colour, label, state | `polish` | change it, look once |
+| New screen, page, component, redesign | `design` | read the app, decide, build, look once (`fast.md`) |
+| Big brand work, or the user asks for directions or a moodboard | `design`, `loop: "full"` | the long process (`playbook.md`) |
 | Logo, wordmark, mark, identity | `logo` | `drip_guide logo` |
-| "Find me references for..." | `refs` | stops after the study summary |
-| A spacing, colour, hover state, one section, a label | `polish` | change, lint, check |
+| Illustration, a drawn icon set | `art` | `drip_guide art`, `drip_guide icons/draw-icons` |
+| A video made in code | `motion` | `drip_guide video` |
+| "Find me references for..." | `refs` | a short summary, then stop |
 
-Between polish and design on something seen first (a hero, a landing page), choose design. `/drip:critic` reviews any URL, file or image; `/drip:adapt` builds a niche pack; `/drip:settings` holds status, keys, skip and stop.
+`/drip:critic` reviews any URL, file or image when the user wants a second opinion; `/drip:adapt` builds a niche pack; `/drip:settings` holds keys and switches, including strict mode for teams that want the steps held.
+
+## Motion and UI craft
+Emil Kowalski's skills ship with Drip, unchanged: `drip_guide ask-emil` is the router, `drip_guide rules/ui-cheatsheet` and `drip_guide rules/performance-cheatsheet` are one-screen lookups. Where they and a Drip guide disagree on motion, his numbers win.
 
 ## Project memory
-`.drip/` holds master board, approved direction, rules and a generated project skill; `drip_start` loads it. A fit check or critic verdict goes stale when UI files change; `drip_end` and the Stop hook catch UI edits Drip never saw.
+`.drip/` can hold a project's approved direction, its rules and a generated project skill; `drip_start` loads them when they exist. A fit check goes stale when the files change.
 
-## How lazy agents fail, and Drip's answer
-
-| Shortcut | Drip's answer |
-|---|---|
-| Skips looking | No builder before 4 references and a look at the pieces |
-| Skips the point of view | No UI before the Book; the critic runs the swap test |
-| Hand-rolls every part | Finished pieces from proven libraries |
-| Freestyles sizes | Type roles and the page gate's count |
-| Builds the whole page, then measures | The hero check runs before any section |
-| No pictures; invents facts | Every screen shows something real; no placeholders |
-| Grades its own build kindly | Measured fit check; critic once at the end |
-
-## Ambition by surface
-- **Persuade / Experience** (landing, portfolio): bold within the Book: one rich picture per screen, the Signature on every surface.
-- **Operate** (apps, dashboards): precision, density, states, keyboard paths.
-- **Read** (docs, articles): typography and rhythm first.
+## How much ambition
+- **Tools people work in** (apps, dashboards, settings): calm, fast, obvious. The content is the loudest thing. One picture that carries the screen beats ten numbers.
+- **Pages that persuade** (landing, portfolio): one strong idea, set big, real pictures.
+- **Reading** (docs, articles): typography and rhythm first.

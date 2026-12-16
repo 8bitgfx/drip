@@ -10,7 +10,7 @@ import { fwd } from "../core/util.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** The plugin root = the repo (or installed plugin) that holds skills/, hooks/ and mcp/. */
+/** The plugin root = the repo (or installed plugin) that holds skills/ and mcp/. */
 export function defaultPluginRoot() {
   return path.resolve(here, "..", "..", "..");
 }
@@ -37,7 +37,7 @@ export { fwd };
 /** Join under the plugin root. In template mode (generated packages) the root is a placeholder like ${PLUGIN_ROOT}. */
 export const J = (o, ...parts) => fwd(o.template ? [o.pluginRoot, ...parts].join("/") : path.join(o.pluginRoot, ...parts));
 export const serverFile = (o) => J(o, "mcp", "dist", "drip-mcp.mjs");
-export const hookFile = (o, name) => J(o, "hooks", "hosts", `${name}.mjs`);
+
 
 // ---- recording what an install did, so uninstall removes exactly that ----
 
@@ -102,7 +102,7 @@ function mergeTracked(a, b) {
 
 export const readManifest = (o, id) => readJson(manifestPath(o, id), null);
 
-// ---- JSON config merge (mcp.json, claude_desktop_config.json, hooks.json, opencode.json) ----
+// ---- JSON config merge (mcp.json, claude_desktop_config.json, opencode.json) ----
 
 /** Read a JSON config; a missing file is {}. A file that exists but does not parse throws (never overwrite it). */
 export function readConfig(file) {
@@ -193,10 +193,21 @@ export function copyTree(src, dest, transform, { skip = () => false } = {}) {
   }
 }
 
+/** Only the skills an agent may pick up by itself. The topic guides and Emil Kowalski's skills are read with drip_guide,
+ *  so a host's skill list gains one line, not fifty. */
+const isListed = (dir) => !/^disable-model-invocation:\s*true$/m.test(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8").split(/\r?\n---\r?\n/)[0]);
+
 /** Install Drip's skills into `dir` (one folder per skill, marked so uninstall removes only these). */
 export function installSkills(ch, dir, transform) {
   const src = path.join(ch.o.pluginRoot, "skills");
-  const names = fs.readdirSync(src, { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(src, e.name, "SKILL.md"))).map((e) => e.name);
+  const names = fs.readdirSync(src, { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(src, e.name, "SKILL.md")) && isListed(path.join(src, e.name))).map((e) => e.name);
+  // Earlier versions installed a folder per topic: take out the ones Drip wrote and no longer installs.
+  if (fs.existsSync(dir))
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }))
+      if (e.isDirectory() && !names.includes(e.name) && fs.existsSync(path.join(dir, e.name, SKILL_MARK))) {
+        ch.note(`remove old skill ${e.name}`);
+        if (!ch.o.dryRun) fs.rmSync(path.join(dir, e.name), { recursive: true, force: true });
+      }
   for (const name of names) {
     const dest = path.join(dir, name);
     if (fs.existsSync(dest) && !fs.existsSync(path.join(dest, SKILL_MARK))) {
@@ -261,19 +272,20 @@ export function removeJsonEntry(file, locate, dryRun, isOwned = isDripServer) {
   return true;
 }
 
+/** Remove Drip 1.x's hooks from a host's hooks file (an upgrade, or an uninstall). True when there were any. */
+export function dropOldHooks(o, file, isOurs) {
+  if (!fs.existsSync(file)) return false;
+  const cfg = readConfig(file);
+  if (!stripHooks(cfg, isOurs)) return false;
+  if (!o.dryRun) fs.writeFileSync(file, `${JSON.stringify(cfg, null, 2)}\n`);
+  return true;
+}
+
 export function readText(file) {
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 }
 
-/** Put our hook entries into a host's hooks config: ours replace earlier ones of ours (isOurs), the user's stay. */
-export function mergeHooks(cfg, ours, isOurs, { version } = {}) {
-  if (version) cfg.version = cfg.version || version;
-  cfg.hooks = cfg.hooks || {};
-  for (const [ev, list] of Object.entries(ours.hooks)) cfg.hooks[ev] = [...(cfg.hooks[ev] || []).filter((x) => !isOurs(x)), ...list];
-  return cfg;
-}
-
-/** Take our hook entries back out; true when any were there. An emptied hooks object is dropped. */
+/** Drip 1.x put hooks into the host's config. Take those entries out; true when any were there. The user's own stay. */
 export function stripHooks(cfg, isOurs) {
   let removed = false;
   for (const [ev, list] of Object.entries(cfg.hooks || {})) {

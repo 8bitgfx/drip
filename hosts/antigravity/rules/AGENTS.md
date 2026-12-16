@@ -2,13 +2,12 @@
 trigger: always_on
 ---
 
-# Drip (design process)
+# Drip
 
-Drip is a design-process toolset on this machine: the `drip_*`, `refs_*`, `board_*`, `critic_*`, `fitcheck_*` and related MCP tools plus the `drip` skills. It is opt-in: use it when the user asks for Drip or for a real design process on visual work (a page, screen, site, dashboard, component, logo or redesign). Otherwise do not start it.
+Drip is a design toolbox on this machine (the Drip MCP tools and the `drip` skill). Use it only when the user asks for Drip or for design work in its own right. Ordinary code changes and small UI edits don't need it, and nothing in it blocks you.
 
-- Start with `drip_start` and follow what it returns. Lost? `drip_status` gives the next call.
-- Drip enforces its loop with hooks on this host: UI writes and ending the turn are checked.
-- Independent review: where Drip says "Agent drip:critic", Invoke the `drip-critic` subagent (it is read-only). Give it only what `critic_prepare` returns, then pass its verdict to `critic_record`. Do not review your own work in its place.
+- `drip_start` sizes the job and returns a short plan; `drip_guide <topic>` has the design rules and the motion skills.
+- A review happens only when the user asks: Invoke the `drip-critic` subagent (it is read-only), with what `critic_prepare` returns.
 - If the Drip tools are missing, the Drip MCP server is not connected: tell the user to run `drip doctor` and restart the host.
 - Antigravity prefixes a plugin's MCP tool names (the Drip tools may show up as `drip_drip_start`, ...): use the names your tool list shows.
 - Ask the user the intake questions in chat, material first, then record the answers with `drip_brief`.

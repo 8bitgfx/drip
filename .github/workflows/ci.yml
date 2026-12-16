@@ -42,7 +42,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Lint (server, tests, hooks)
+      - name: Lint (server, tests)
         run: npm run lint
 
       - name: Build the bundle
@@ -52,7 +52,7 @@ jobs:
         if: runner.os == 'Linux' && matrix.node == 22
         run: git diff --exit-code -- dist/drip-mcp.mjs || (echo "::error::mcp/dist/drip-mcp.mjs is stale. Run 'npm run build' in mcp/ and commit it." && exit 1)
 
-      - name: Tests (unit, hooks, skills, browser tools in headless Chrome)
+      - name: Tests (unit, skills, browser tools in headless Chrome)
         run: npm test
 
   plugin:
@@ -69,7 +69,6 @@ jobs:
             const pkg = JSON.parse(fs.readFileSync("mcp/package.json", "utf8"));
             const src = fs.readFileSync("mcp/src/index.mjs", "utf8");
             const v = (src.match(/const VERSION = "([^"]+)"/) || [])[1];
-            JSON.parse(fs.readFileSync("hooks/hooks.json", "utf8"));
             if (fs.existsSync(".claude-plugin/marketplace.json")) JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8"));
             if (plugin.version !== pkg.version || pkg.version !== v) { console.error(`version mismatch: plugin ${plugin.version}, package ${pkg.version}, server ${v}`); process.exit(1); }
             console.log("drip", plugin.version, "ok");

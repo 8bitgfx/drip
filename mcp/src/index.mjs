@@ -11,14 +11,12 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { setIdentity } from "./core/state.mjs";
 import { registerAll } from "./core/registry.mjs";
 import { runCli } from "./core/cli.mjs";
-import { loadConfig } from "./core/config.mjs";
-import { startRecorder } from "./modules/film/index.mjs";
 
-const VERSION = "1.2.0";
+const VERSION = "2.0.0";
 
-const INSTRUCTIONS = `Drip is a design director for UI work: pages, app screens, sites, dashboards, components and logos.
-For design work call drip_start with the request: it returns the task, the first calls and two guides (taste: what good looks like; the loop: in what order). Follow them; drip_status shows the next call when lost; drip_end closes the task.
-While a task is open, hooks hold UI writes until the work has been looked at and dealt, and hold the end of the turn until a fitcheck_shot has seen the latest version. Reference, palette, font, icon and piece tools are fine to use any time. Many more tools are one call away: drip_search finds them, drip_execute runs a script of calls.`;
+const INSTRUCTIONS = `Drip is a design toolbox for UI work: pages, app screens, dashboards, components, logos.
+Use it when the user asks for Drip or runs a /drip command. Ordinary code changes, and small UI edits, don't need it. Nothing here blocks your work.
+drip_start({ task }) returns a short plan sized to the job. Any tool also works on its own, with no task: refs_site, components_find, icons_search, palette_check, fitcheck_shot (screenshots and measurements), drip_guide (design rules and Emil Kowalski's motion and UI skills). More tools: drip_search finds them, drip_execute runs a script of calls.`;
 
 if (process.argv.length > 2) {
   // CLI: a call is done once it has printed; the board / key servers would keep the process alive.
@@ -29,5 +27,4 @@ if (process.argv.length > 2) {
   registerAll(server);
   setIdentity({ server: true }); // one server per Claude session: it owns at most one task
   await server.connect(new StdioServerTransport());
-  startRecorder(() => loadConfig()); // Drip Film: frames of the page while a task builds it
 }

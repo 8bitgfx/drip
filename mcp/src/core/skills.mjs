@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { projectDir } from "./paths.mjs";
+import { EMIL_SKILLS } from "./skillpicks.mjs";
 
 const DESIGN_MD = ["DESIGN.md", "docs/DESIGN.md", "design/DESIGN.md", "docs/design/DESIGN.md", ".drip/DESIGN.md"];
 
@@ -81,6 +82,7 @@ function allSkills(cwd) {
     }
     const name = fm.name || path.basename(path.dirname(f));
     if (seen.has(name) || /drip/i.test(f.replace(/\\/g, "/").split("/plugins/cache/")[1]?.split("/")[0] || "")) continue;
+    if (i >= projectCount && EMIL_SKILLS.includes(name)) continue; // a personal copy of what Drip ships is not the project's own rule
     seen.add(name);
     list.push({ name, description: fm.description, file: f, project: i < projectCount });
   }
@@ -88,7 +90,7 @@ function allSkills(cwd) {
   return list;
 }
 
-const STOP = new Set("the a an and or for of to in on with my our your this that page site app design make new build redesign landing screen ui ux web website".split(" "));
+const STOP = new Set("the a an and or for of to in on with my our your this that page site app design make new build redesign landing screen ui ux web website save show add change set get use using into from bigger smaller bit little".split(" "));
 
 /** Skills relevant to this task: product/brand rules (names from the task) and design-rule skills. */
 export function relevantSkills(task, cwd = projectDir()) {
@@ -97,11 +99,12 @@ export function relevantSkills(task, cwd = projectDir()) {
   const keys = [...new Set(words.filter((w) => !STOP.has(w)))];
   const scored = allSkills(cwd).map((s) => {
     const hay = `${s.name} ${s.description}`.toLowerCase();
-    let score = keys.filter((k) => hay.includes(k)).length * 3;
+    let score = keys.filter((k) => new RegExp(`\\b${k}s?\\b`).test(hay)).length * 3;
     if (/invariant|brand|product rule|design system|style guide|voice/.test(hay)) score += 1;
     if (s.project) score += 1;
     if (s.project && s.name === "project-design") score += 100; // Drip's generated project skill always applies to design work here
     return { ...s, score };
   });
-  return scored.filter((s) => s.score >= 3).sort((a, b) => b.score - a.score).slice(0, 5);
+  // A personal skill has to fit clearly (two words of the task); one shared word is a coincidence.
+  return scored.filter((s) => s.score >= (s.project ? 3 : 6)).sort((a, b) => b.score - a.score).slice(0, 5);
 }

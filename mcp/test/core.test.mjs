@@ -89,15 +89,16 @@ test("hero gate: small h1, small picture and empty bottom block; page checks are
   assert.ok(page.blockers.some((b) => /more than half empty/.test(b)));
 });
 
-test("gates: quick tasks need only guides; skip opens everything", () => {
+test("gates (strict): quick tasks need only guides; skip opens everything", () => {
+  const strict = { ...DEFAULTS, gates: { ...DEFAULTS.gates, enforce: true } };
   const t = newTask({ title: "x", size: "quick", surface: "other", guides: ["polish"] });
-  assert.equal(missingBeforeUi(t, DEFAULTS).length, 1);
+  assert.equal(missingBeforeUi(t, strict).length, 1);
   t.guidesRead = ["polish"];
-  assert.equal(missingBeforeUi(t, DEFAULTS).length, 0);
+  assert.equal(missingBeforeUi(t, strict).length, 0);
   t.lastUiWriteAt = new Date().toISOString();
-  assert.ok(needsFitcheck(t, DEFAULTS));
+  assert.ok(needsFitcheck(t, strict));
   t.skipped = "user said skip";
-  assert.ok(!needsFitcheck(t, DEFAULTS));
+  assert.ok(!needsFitcheck(t, strict));
 });
 
 // ---- 0.14 WS1: sessions, liveness, one writer at a time ----
@@ -211,20 +212,6 @@ test("WS1: ten writers at once lose no write (state.json is read-modify-written 
   assert.equal(new Set(marks).size, 50);
 });
 
-test("WS1: finishAgent removes the agent with that id and nothing when none matches (the old i < 0 ? 0 : i dropped the wrong one)", () => {
-  const dir = wsTmp("agents");
-  const at = new Date().toISOString();
-  const t = wsTask({ ownerSession: SID, agents: [{ id: "a", type: "drip:critic", at }, { id: "b", type: "drip:critic", at }, { id: null, type: "drip:scout", at }] });
-  wsSeed(dir, [t], { [SID]: t.id });
-  st.finishAgent("zzz", dir);
-  assert.equal(st.loadState(dir).task.agents.length, 3);
-  st.finishAgent("b", dir);
-  assert.deepEqual(st.loadState(dir).task.agents.map((a) => a.id), ["a", null]);
-  st.finishAgent(null, dir);
-  assert.equal(st.loadState(dir).task.agents.length, 2, "no id, no type: nothing");
-  st.finishAgent(null, dir, "drip:scout"); // a host that never sent the agent's id: found by type among the id-less
-  assert.deepEqual(st.loadState(dir).task.agents.map((a) => a.id), ["a"]);
-});
 
 test("WS1: listTasks and discardTask: only an expired task, or your own, can be removed", () => {
   const dir = wsTmp("list");
@@ -253,7 +240,7 @@ test("WS1: isUiFile skips files outside the project, and README.md unless the ta
   assert.ok(!st.isUiFile(path.join(dir, "node_modules", "x", "a.css"), dir));
 });
 
-test("WS1: the Stop hook's reconcile looks only in the task's own folders, at files changed since the task began", () => {
+test("WS1: reconcile finds UI files changed or added since the task began", () => {
   const dir = wsTmp("roots");
   fs.mkdirSync(path.join(dir, "site"), { recursive: true });
   fs.mkdirSync(path.join(dir, "other"), { recursive: true });
@@ -263,12 +250,10 @@ test("WS1: the Stop hook's reconcile looks only in the task's own folders, at fi
   wsSeed(dir, [t], { [SID]: t.id });
   ev.takeSnapshot(st.loadState(dir).task, dir);
   assert.deepEqual(JSON.parse(fs.readFileSync(ev.snapshotFile(t.id, dir), "utf8")).roots.sort(), ["other", "site"]);
-  // roots follow the snapshot: a folder with no UI file at drip_start is outside it
   fs.mkdirSync(path.join(dir, "later"), { recursive: true });
   fs.writeFileSync(path.join(dir, "later", "new.css"), "b{}");
   fs.writeFileSync(path.join(dir, "site", "index.html"), "<h1>changed</h1>");
-  assert.deepEqual(st.reconcileWorkspace(dir, { quick: true }).map((u) => u.file), ["site/index.html"]);
-  // the full check (drip_end) sees everything that changed
+  assert.deepEqual(st.reconcileWorkspace(dir).map((u) => u.file).sort(), ["later/new.css", "site/index.html"]);
   const t2 = st.loadState(dir).task;
   assert.ok(t2.uiWrites.some((w) => w.file === "site/index.html"));
   assert.ok(ev.uiFilesIn(dir, undefined, { max: 1, stat: {} }).length <= 1, "a file cap");
@@ -327,14 +312,8 @@ test("WS1: a workspace redirect nobody renewed within the TTL expires", async ()
   }
 });
 
-test("WS1: one regex for the Drip tool prefix, in hooks.json and in code", () => {
+test("WS1: one regex for the Drip tool prefix, bare and plugin names", () => {
   for (const name of ["mcp__plugin_drip_drip__drip_start", "mcp__drip__drip_start", "mcp__plugin_drip_drip__fitcheck_shot"]) assert.ok(DRIP_TOOL_RE.test(name), name);
   assert.ok(!DRIP_TOOL_RE.test("mcp__other__drip_start"));
   assert.equal("mcp__plugin_drip_drip__drip_end".replace(DRIP_TOOL_RE, ""), "drip_end");
-  const hooksJson = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "hooks", "hooks.json"), "utf8"));
-  const matchers = Object.values(hooksJson.hooks).flat().map((g) => g.matcher).filter((m) => /drip/.test(m || ""));
-  assert.equal(matchers.length, 3, "claims, bind, film");
-  for (const m of matchers) assert.ok(m.startsWith("mcp__(plugin_)?drip(_drip)?__"), m);
-  for (const [tool, re] of [["drip_skip", matchers[0]], ["drip_start", matchers[1]], ["fitcheck_shot", matchers[2]]])
-    for (const prefix of ["mcp__plugin_drip_drip__", "mcp__drip__"]) assert.ok(new RegExp(re).test(prefix + tool), `${re} vs ${prefix}${tool}`);
 });

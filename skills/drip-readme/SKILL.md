@@ -2,6 +2,7 @@
 name: drip-readme
 description: README rules for GitHub - first screen, length budget, light and dark images, badges, diagrams, GIFs, social preview and repo description. Use when writing, redesigning or reviewing a README or a repo's public presence ("make the repo look good", "our README is a wall of text").
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # README (Drip)

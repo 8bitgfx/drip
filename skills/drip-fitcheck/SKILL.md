@@ -2,6 +2,7 @@
 name: drip-fitcheck
 description: Review rules for built UI - judging from real screenshots at phone and desktop, self-critique with a lint and eight scores, and the independent drip:critic. Use after building or changing UI, or when asked to critique, review or QA a design.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Fit check (Drip)

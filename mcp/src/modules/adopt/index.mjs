@@ -48,7 +48,7 @@ export function register(server) {
       description:
         "When the user sends a link to a skill, a plugin or a design-rules repo (github.com/owner/repo, owner/repo, a tree/blob link, a raw SKILL.md, or a skills directory page such as skills.sh, ui-skills.com, skills.<site>), INSTALL it with this tool: never just read the README and say it's done. " +
         "It downloads the skill folders (SKILL.md, references, scripts: copied, never run), installs them in this IDE's skills folder (Claude Code .claude/skills, Antigravity/Codex .agents/skills, Gemini .gemini/skills, Cursor .cursor/skills, OpenCode .opencode/skills), keeps the licence, and ports a repo without a SKILL.md into one. A Claude Code plugin with agents, hooks or MCP servers is also enabled in .claude/settings.json. " +
-        "Then USE it: drip_guide adopted/<name> reads it in (and the files it points to: adopted/<name>/<file>), and the task can't finish until you've said how you applied it (fitcheck_done or drip_end: adopted: [{ name, how }]).",
+        "Then USE it: drip_guide adopted/<name> reads it in (and the files it points to: adopted/<name>/<file>), and say at the end how you applied it (drip_end: adopted: [{ name, how }]).",
       inputSchema: {
         url: z.string().describe("What the user sent: a link or owner/repo"),
         skill: z.string().optional().describe("Only this skill from a repo with many"),

@@ -143,13 +143,11 @@ const repoRoot = path.resolve(here, "..", "..");
 const read = (...p) => fs.readFileSync(path.join(repoRoot, ...p), "utf8");
 const size = (...p) => fs.statSync(path.join(repoRoot, ...p)).size;
 
-test("taste.md is short, leads with the Muse and Signature, and never says 'never chase'", () => {
+test("taste.md is short and puts simple, visual and stable first", () => {
   const taste = read("skills", "drip", "taste.md");
   assert.ok(size("skills", "drip", "taste.md") <= 7 * 1024, "taste.md must stay at or under 7 KB");
   assert.ok(!/never chase/i.test(taste));
-  assert.match(taste, /Stick to the Muse and the references, hard/);
-  assert.match(taste, /swap test/i);
-  assert.match(taste, /effects/); // the pointer to drip_guide effects
+  for (const s of [/simple/i, /visual|picture/i, /jump|stable/i, /logo/i, /picker/i, /drip_guide apple/]) assert.match(taste, s);
   assert.ok(size("skills", "drip", "effects.md") <= 4 * 1024, "effects.md must stay at or under 4 KB");
 });
 

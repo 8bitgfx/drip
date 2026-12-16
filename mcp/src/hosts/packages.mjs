@@ -1,10 +1,9 @@
-// Self-contained packages: the runtime tree Drip needs (server bundle, hook adapters, skills, data) plus a host manifest.
+// Self-contained packages: the runtime tree Drip needs (server bundle, skills, data) plus a host manifest.
 // Used by `drip install --agent chatgpt` and by `npm run build:hosts -- --pack|--mcpb`.
 import fs from "node:fs";
 import path from "node:path";
 import { adaptText } from "./adapt.mjs";
 import { copyTree } from "./common.mjs";
-import { hooksJson as codexHooksJson } from "./codex.mjs";
 import { readJson } from "../core/jsonstore.mjs";
 import { pluginVersion as pluginVersionOf } from "../core/paths.mjs";
 
@@ -16,17 +15,16 @@ export function pluginDescription(root) {
   return readJson(path.join(root, ".claude-plugin", "plugin.json"), {}).description || "Drip: design process and tools for coding agents.";
 }
 
-/** Copy what the server, the hooks and the guides read at run time. Skills are adapted for `host`. */
+/** Copy what the server and the guides read at run time. Skills are adapted for `host`. */
 export function copyRuntime(root, dest, host) {
   const need = (p) => path.join(root, p);
   if (!fs.existsSync(need("mcp/dist/drip-mcp.mjs"))) throw new Error("mcp/dist/drip-mcp.mjs is missing. Run: cd mcp && npm ci && npm run build");
   fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(path.join(dest, "mcp", "dist"), { recursive: true });
   fs.copyFileSync(need("mcp/dist/drip-mcp.mjs"), path.join(dest, "mcp", "dist", "drip-mcp.mjs"));
-  // The hooks import mcp/src/core/* and the lint module directly (no bundle, no node_modules).
+  // The CLI loads the host installers from mcp/src.
   copyTree(need("mcp/src"), path.join(dest, "mcp", "src"), null, { skip: (n) => SKIP.has(n) });
   fs.copyFileSync(need("mcp/package.json"), path.join(dest, "mcp", "package.json"));
-  copyTree(need("hooks"), path.join(dest, "hooks"), null, { skip: (n) => SKIP.has(n) || n === "hooks.json" });
   for (const dir of ["content", "agents"]) if (fs.existsSync(need(dir))) copyTree(need(dir), path.join(dest, dir), null, { skip: (n) => SKIP.has(n) });
   copyTree(need("skills"), path.join(dest, "skills"), (rel, t) => adaptText(t, host), { skip: (n) => SKIP.has(n) });
   // The marker the server walks up to find the plugin root.
@@ -37,9 +35,8 @@ export function copyRuntime(root, dest, host) {
 
 const KEYWORDS = ["design", "ui", "ux", "frontend", "moodboard", "design-system"];
 
-/** ChatGPT desktop (and Codex) plugin manifest: root plugin.json, mcp.json, hooks/hooks.json. */
+/** ChatGPT desktop (and Codex) plugin manifest: root plugin.json and mcp.json. */
 export function openaiPluginFiles(o, root) {
-  const placeholder = { ...o, template: true, pluginRoot: "${PLUGIN_ROOT}" };
   return {
     "plugin.json": {
       $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
@@ -49,10 +46,9 @@ export function openaiPluginFiles(o, root) {
       author: { name: "Drip contributors" },
       license: "MIT",
       keywords: KEYWORDS,
-      extensions: { "com.openai": { hooks: "hooks/hooks.json", requires_local_executor: true, interface: { displayName: "Drip", shortDescription: "A real designer's process: references, moodboards, design systems, fit checks." } } },
+      extensions: { "com.openai": { requires_local_executor: true, interface: { displayName: "Drip", shortDescription: "Design taste, references, components and motion craft, on request." } } },
     },
     "mcp.json": { mcpServers: { drip: { type: "stdio", command: o.node, args: ["${PLUGIN_ROOT}/mcp/dist/drip-mcp.mjs"], env: { DRIP_HOST: "chatgpt" } } } },
-    "hooks/hooks.json": codexHooksJson(placeholder, { plugin: true }),
   };
 }
 

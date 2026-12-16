@@ -14,7 +14,6 @@ process.env.CLAUDE_PROJECT_DIR = project;
 const { dealPieces, formatPieces, loadPieces, registryPatterns, pieceUrl, saveKits, ownedKits } = await import("../src/modules/parts/pieces.mjs");
 const { scaffoldReact, isReactPage } = await import("../src/modules/parts/react.mjs");
 const swarm = await import("../src/modules/swarm/index.mjs");
-const { directorTooBig } = await import("../../hooks/lib.mjs");
 const state = await import("../src/core/state.mjs");
 const { loadConfig } = await import("../src/core/config.mjs");
 
@@ -70,29 +69,6 @@ test("app screens get app pieces; every piece has a page to look at", async () =
   assert.equal(previewUrl({ lib: "shadcn", name: "dashboard-01" }), "https://ui.shadcn.com/view/new-york-v4/dashboard-01");
 });
 
-test("the film: agents from hook events, matched to their ids; frames know who was working", async () => {
-  const film = await import("../src/core/film.mjs");
-  const task = { id: "t_film", title: "Relay", startedAt: new Date(Date.now() - 60000).toISOString() };
-  film.filmEvent(task, film.startEvent({ subagent_type: "drip:builder", description: "Build features", prompt: "DRIP BUILDER · section: features\nTHE PIECE: https://magicui.design/r/bento-grid.json. It is installed" }));
-  film.filmEvent(task, film.startEvent({ subagent_type: "drip:helper", description: "Save photos", prompt: "Download the hero photo" }));
-  film.filmEvent(task, { kind: "write", agent: "ag-77", type: "drip:builder", tool: "Write", file: "src/sections/Features.tsx", summary: "wrote Features.tsx (84 lines)" });
-  film.filmEvent(task, { kind: "write", agent: "main", tool: "Edit", file: "src/sections/Hero.tsx", summary: "edited Hero.tsx (3 lines)" });
-  film.addFrame(task, Buffer.from([0xff, 0xd8, 0xff, 0xd9]), { caption: "features in" });
-  film.filmEvent(task, { kind: "end", agent: "ag-77", type: "drip:builder" });
-  const f = film.buildFilm(task);
-  const b = f.agents.find((a) => a.type === "builder");
-  assert.equal(b.id, "ag-77", "the start is matched to the builder's agent_id");
-  assert.equal(b.model, "sonnet");
-  assert.match(b.piece, /bento-grid/);
-  assert.match(b.job, /section features on magicui\.design bento-grid/);
-  assert.equal(b.status, "done");
-  assert.equal(f.agents.find((a) => a.type === "helper").model, "haiku");
-  assert.equal(f.agents[0].type, "director");
-  assert.ok(f.events.some((e) => e.agent === "ag-77" && e.file === "src/sections/Features.tsx"));
-  assert.equal(f.frames.length, 1);
-  assert.ok(f.frames[0].agents.includes("ag-77") && f.frames[0].agents.includes("main"));
-  assert.ok(fs.existsSync(path.join(film.filmDir(task.id), "film.json")));
-});
 
 test("each agent has only its own tools", () => {
   const agents = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1")), "..", "..", "agents");
@@ -233,31 +209,7 @@ test("build_prepare groups sections over one or two builders, never more", () =>
   for (const s of g[1]) assert.match(p, new RegExp(`=== SECTION: ${s.section} ===`));
 });
 
-test("after six small edits since the page check, the director sends one fix list", () => {
-  const cfg = loadConfig(project);
-  const task = { ...state.newTask({ title: "landing", size: "full", surface: "landing", guides: [] }), loop: "fast", built: ["hero"], directorEdits: 6 };
-  const small = { old_string: "a", new_string: "b" };
-  assert.match(directorTooBig({ agent_id: undefined }, small, task, cfg) || "", /ONE list.*SendMessage/s);
-  assert.equal(directorTooBig({}, { edits: [small, small] }, task, cfg), null, "one MultiEdit with the whole list is fine");
-  assert.equal(directorTooBig({}, small, { ...task, directorEdits: 5 }, cfg), null);
-  assert.equal(directorTooBig({}, small, { ...task, built: [] }, cfg), null, "before any builder, the cap doesn't apply");
-});
 
-test("the director writes small fixes; a big write in the fast loop goes to a builder", () => {
-  const cfg = loadConfig(project);
-  const task = state.newTask({ title: "landing", size: "full", surface: "landing", guides: [] });
-  task.loop = "fast";
-  const big = { content: Array.from({ length: 80 }, (_, i) => `<div class="row-${i}">x</div>`).join("\n") };
-  const small = { old_string: "a", new_string: "<h1 class=\"x\">Notes that write themselves</h1>" };
-  assert.match(directorTooBig({ agent_id: undefined }, big, task, cfg) || "", /You are the director.*build_prepare/s);
-  assert.equal(directorTooBig({}, small, task, cfg), null, "small fixes are the director's");
-  assert.equal(directorTooBig({ agent_id: "a1", agent_type: "drip:builder" }, big, task, cfg), null, "builders write");
-  assert.equal(directorTooBig({}, big, { ...task, swarm: false }, cfg), null, "roles off");
-  assert.equal(directorTooBig({}, big, { ...task, loop: undefined }, cfg), null, "the full loop is unchanged");
-  const running = { ...task, agents: [{ type: "drip:builder", at: new Date().toISOString() }] };
-  assert.equal(directorTooBig({}, big, running, cfg), null, "an older host that doesn't say who writes: a running builder gets the benefit of the doubt");
-  assert.match(directorTooBig({ agent_id: null }, big, running, cfg) || "", /director/, "a host that says it is the main agent is held to it");
-});
 
 test("every section follows a studied reference; the builder gets it, the user gets the map", () => {
   const task = { refs: { viewed: ["site:linear.app", "site:b.com", "site:c.com", "site:d.com"], studied: [{ key: "site:linear.app", source: "https://linear.app", role: "style", take: "the product window rising out of light", fits: "the same kind of product for the same buyers", layout: "centred headline over a 1100px window bleeding off the bottom", image: "C:/refs/linear-1.jpg" }, { key: "site:b.com" }, { key: "site:c.com" }] }, toolUse: { pieces_preview: 1 } };

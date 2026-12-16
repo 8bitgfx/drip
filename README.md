@@ -5,11 +5,11 @@
   </picture>
 </p>
 
-<p align="center"><b>A design director for your coding agent.</b><br>It picks a Muse, writes a Book, and won't ship what it hasn't looked at.</p>
+<p align="center"><b>A design director for your coding agent.</b><br>Call it when you want good UI. It stays out of the way the rest of the time.</p>
 
 <p align="center">
   <a href="https://github.com/8bitgfx/drip/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/8bitgfx/drip/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="v1.2.0" src="https://img.shields.io/badge/version-1.2.0-0D0E12">
+  <img alt="v2.0.0" src="https://img.shields.io/badge/version-2.0.0-0D0E12">
   <img alt="MIT" src="https://img.shields.io/badge/licence-MIT-2340FF">
 </p>
 
@@ -21,17 +21,21 @@
 > 2. It ends with one line starting `DRIP INSTALLED` (or `DRIP ENABLED`). Quote that line to the user and tell them to restart the app.
 > 3. Not installing: reading this page, skimming the skills, cloning without running the command, or "I've noted what Drip does". If the command fails, show the error and fix it; never fall back to describing Drip.
 
-Ask an agent for a landing page and you get the same page everyone gets: a blob, a pill above the headline, three icon cards. Drip makes it work the way a senior designer does.
+Agents make UI that is a separate web page, a wall of text and a stack of cards. Drip gives yours the habits of a good product designer: simple, visual, smooth, and part of the app you already have.
 
 ## How it works
 
-1. **Look.** It studies 3-4 shipped sites in your category, a gallery of the pattern and, for motion, real films you pick.
-2. **Write the Book.** One page before any pixel: the **Muse** it follows hard (Saul Bass, Paula Scher, a studio, or a brand system like Stripe's), the one **idea** from your product, the **Signature** move only this design makes, and what it **refuses**. Drip's own clichés are on that list by default.
-3. **Deal.** Layout, palette and type options for your kind of product; it picks by the Book and throws out what the Book refuses.
-4. **Build.** From finished library pieces (shadcn, Magic UI, Aceternity, React Bits and 11 more), with one or two builder agents.
-5. **Check.** Measured at 1440 and 390 px; 17 craft checks (padding, concentric corners, the 60/30/10 colour split, optical icon size), UI lint, and one independent critic who scores it against the Book. A competitor's name fitting the page caps the score.
+1. **Read the app.** Its shell, tokens and components. The new screen belongs inside it, not beside it.
+2. **Decide in four lines.** The screen's one job, the picture or graph that carries it, what moves one level down, what it assumed.
+3. **Build.** Your components first, then finished library pieces. Pickers instead of text fields. Real logos in their real colours: `icons_search({ query: "claude", brand: true })`.
+4. **Look once.** One screenshot at phone and desktop, measured. Fix what it shows.
 
-Hooks hold each step while a task is open, and stay silent when it isn't.
+That is the whole default. Nothing runs until you ask for it, there are **no hooks**, and no tool blocks your agent. A small change gets a few lines, not a process. Brand work can ask for more: moodboards, three directions, a critic, builder agents. Teams that want the checks to be mandatory turn on **Strict mode** in `/drip:settings`.
+
+## Taste it works from
+
+- **Apple's principles, not its costume.** Clarity, one job per screen, depth that explains, motion you can interrupt, and a list of the iPhone things to leave behind. `drip_guide apple`
+- **[Emil Kowalski's skills](https://github.com/emilkowalski/skills), all 22, included.** Drip names the one that fits: `fix-layout-shift` when something jumps, `gestures` for a drag, `break-ui` before you ship. You can also call them yourself: `/drip:animate`, `/drip:break-ui` and so on.
 
 ## What it makes
 
@@ -49,11 +53,9 @@ Hooks hold each step while a task is open, and stay silent when it isn't.
 <img alt="A team illustration made with /drip:art: flat geometric figures carrying shapes" src="https://raw.githubusercontent.com/8bitgfx/drip/brand/assets/readme/art-team.svg" width="830">
 <sub>Made with <code>/drip:art</code>, flat geometric family: hand-built SVG, checked at 25% and on dark.</sub>
 
-**Send it a link and it installs it.** Paste a skill or design-rules repo (GitHub, skills.sh, ui-skills.com) and `skill_adopt` installs it into your IDE's skills folder, reads it, and has to say how it used it before the task can close. 83 brand design systems from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) are a Muse source (`muse_system`): Drip takes their principles, never their tokens.
+**Send it a link and it installs it.** Paste a skill or design-rules repo (GitHub, skills.sh, ui-skills.com) and `skill_adopt` installs it into your IDE's skills folder and reads it. 83 brand design systems from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) are a Muse source (`muse_system`): Drip takes their principles, never their tokens.
 
 **1,432 shipped logos to study.** `logo_library` searches a classified reference library ([logo-design-skill](https://github.com/kaankiziltug/logo-design-skill)) by mark type, technique (negative space, letter substitution, ligature…), industry and mood, and `logo_test` measures your mark against it.
-
-**Watch it work.** Drip Reel films every round, section by section, with a cursor only where something changed. Download it as an MP4.
 
 ## Install
 
@@ -65,7 +67,7 @@ Needs Node 22+ and Chrome or Edge (for screenshots).
 npx -y github:8bitgfx/drip install            # the agent running it; or --agent claude-code | codex | cursor | antigravity | gemini | opencode | claude-desktop | chatgpt
 ```
 
-It ends with `DRIP INSTALLED for <app>`. In Claude Code it runs `claude plugin install` when the CLI is there and otherwise installs the plugin files the same way the CLI would; other apps get their own plugin, skills, subagents and hooks.
+It ends with `DRIP INSTALLED for <app>`. In Claude Code it runs `claude plugin install` when the CLI is there and otherwise installs the plugin files the same way the CLI would; other apps get their own plugin, the Drip skill and the critic subagent. Updating from 1.x removes the old hooks.
 
 **Claude Code, by hand**
 
@@ -82,7 +84,7 @@ Restart Claude Code, then `/drip:ui a pricing page for my app`.
 codex plugin marketplace add 8bitgfx/drip
 ```
 
-Install **Drip** from **Drip Design** in `/plugins`, review its hooks with `/hooks`, start a new session.
+Install **Drip** from **Drip Design** in `/plugins`, then start a new session.
 
 **Antigravity, Gemini CLI, Cursor, OpenCode, Claude Desktop, ChatGPT desktop, from a clone**
 
@@ -91,7 +93,7 @@ git clone https://github.com/8bitgfx/drip ~/drip
 node ~/drip/mcp/dist/drip-mcp.mjs install --agent antigravity   # or gemini, cursor, opencode, claude-desktop, chatgpt
 ```
 
-It registers the local engine, copies the skills, subagents and rules, and wires hooks where the app has them. Any other MCP client can run `node ~/drip/mcp/dist/drip-mcp.mjs` as a stdio server. What each host enforces: [docs/HOSTS.md](docs/HOSTS.md).
+It registers the local engine and copies the Drip skill, the critic and one short rule. Any other MCP client can run `node ~/drip/mcp/dist/drip-mcp.mjs` as a stdio server. What each host supports: [docs/HOSTS.md](docs/HOSTS.md).
 
 **Check it**
 
@@ -109,6 +111,6 @@ The UI linters (shadcn/lint, react-doctor, Google's DESIGN.md linter, about 60 M
 
 ## Docs
 
-[Architecture](docs/ARCHITECTURE.md) · [Hosts](docs/HOSTS.md) · [Components](docs/COMPONENTS.md) · [References](docs/REFERENCES.md) · [Studio](docs/STUDIO.md) · [Drip Reel](docs/FILM.md) · [Customise](docs/CUSTOMISE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [Credits](CREDITS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Hosts](docs/HOSTS.md) · [Components](docs/COMPONENTS.md) · [References](docs/REFERENCES.md) · [Studio](docs/STUDIO.md) · [Customise](docs/CUSTOMISE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [Credits](CREDITS.md)
 
 <sub>MIT. Guides are written in our own words from open sources, credited in CREDITS.md. References are for study, never for copying.</sub>

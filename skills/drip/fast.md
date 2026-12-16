@@ -1,65 +1,41 @@
-# Drip fast loop
+# Drip: the order of work
 
-The order of work for a page. What good looks like: `taste.md`; finish bar: `drip_guide craft`, `drip_guide apple`.
+Size the work to the request. Skip any step that isn't buying something; nothing here is checked.
 
-## Roles
-- **You direct** (Opus is best): look, decide, choose pieces, write specs, judge shots, fix small things (under 40 lines) yourself. A bigger write is refused with a pointer to a builder.
-- **drip:builder** (Sonnet) writes the code: one or two per page (`build_prepare` groups the sections). Fixes go back to the builder that wrote the section via SendMessage; never relaunch one.
-- **drip:helper** (Haiku) only for a long mechanical job; installs and downloads are tools (`pieces_install`, `images_save`).
-- **drip:critic** (Sonnet) runs once, on the finished page, before `drip_end`, against the Book.
+| The request | Do |
+|---|---|
+| A tweak (spacing, colour, copy, one state) | Change it in the app's style. Look once if it shows. Done. |
+| A component or a screen in an existing app | Steps 1, 3, 4, 5 |
+| A new page or product with no look yet | All five |
+| Big brand work, or the user asks for directions | `drip_start({ loop: "full" })` |
 
-Cost is calls times context: batch calls (Code Mode), keep pictures few and small, send ONE fix list after the page check.
+1. **Read the app.** Its shell, tokens, components, icons, and the nearest screen that already does something similar. Find where this belongs in it. `components_local_find` searches the project's components.
+2. **Look**, only when the app has no system to follow: one `refs_site` on 2-3 shipped products that do this well, or one `refs_gallery`. Take one layout and one detail. One look is enough.
+3. **Decide in four lines**, and tell the user: the screen's one job, what carries it visually, what moves one level down, what you assumed. Ask only what you can't look up and what would change the build (often nothing). Need two or three real options? `drip_guide prototype`.
+4. **Build it yourself**, in the app's stack, real states and real data from the start. Layout first and stable, then the picture or graph that carries the screen, then states, then motion last. Logos from `icons_search({ brand: true })`, dropdowns and dialogs from a library.
+5. **Look once.** `fitcheck_shot({ url })` shows phone and desktop and measures them. Fix what it shows in one edit; shoot again only if something was broken. Show the user.
 
-## The words
-- **piece:** a finished component from a proven library: `components_find({ need })`, `pieces_preview` (one sheet), `pieces_install`. Plain-HTML pieces: `parts_list` / `parts_preview` / `parts_get`.
-- **the Book:** `drip_book` writes `BOOK.md`: the Muse, the one idea, the Signature, what the design refuses.
-- **the deal:** `layout_deal` offers a hero layout, palette, type and a pool of pieces per section: options, not orders. Reject any option on the refuse list. React + Tailwind for software, gaming and tech, one static page otherwise (`stack` overrides; `surface: "app"` deals app pieces).
-- **the turn:** the whole page is built in one turn; the hero gets its own check first. Stop after the hero only if the user asks.
+## The right skill at the right moment
+Read one when you reach that step, not before. All by Emil Kowalski, all `drip_guide <name>`:
 
-## The hero
-1. **Look, then stick to it.** `refs_site` on 3-4 shipped sites people compare this with (plus the client's current site with `before: true` for a redesign) and `refs_gallery`. **Study** the 3 best in ONE `refs_study` call: layout, type, colour, density, the move to steal, take and leave, `motion`. `build_prepare` refuses until three are studied.
-2. **Book.** Pick the Muse (`muses.json` or a studied designer), then `drip_book({ muse, idea, signature, refuse, ... })`; answer its swap-test question.
-3. **Deal.** `layout_deal({ kind, trade, has, book, out: "<new folder>" })`.
-4. **Ask once** ("The questions"), then `drip_brief` with the answers.
-5. **Choose by eye.** Search every section's need in ONE `drip_execute`, then ONE `pieces_preview` of the best candidates for hero and nav.
-6. **Build.** `pieces_install` once, then ONE `build_prepare({ sections: [{ section: "hero", spec, piece, from }, { section: "nav", ... }] })` and launch its builders. `from` says what the hero takes from which reference.
-7. **Check once.** `drip_serve`, then `fitcheck_shot({ url, hero: true })`. Fix anything BROKEN; numbers get one edit, not a round. Then on to the sections.
+| When | Skill |
+|---|---|
+| One thing needs to move | `animate` |
+| Several things move together, or one view becomes another | `choreograph` |
+| The user drags, swipes or flings it | `gestures` |
+| It opens and closes | `interrupt-ui` |
+| Something jumps | `fix-layout-shift` |
+| It stutters | `animation-performance` |
+| Before calling a screen done | `break-ui` |
+| It runs on a phone | `mobile-native` |
+| It feels busy or slow | `remove-animations` |
+| Choosing a library | `pick-ui-library` |
+| How Apple thinks about this | `apple-design` |
 
-## The sections
-8. One-line spec per section: idea, piece, picture, motion; no two neighbours alike. **Each section shows a different real picture**: `images_search`, make them (`art_generate`, `gen_image`, `mockup_render`), or ask for the user's work. `pieces_install` once, ONE `build_prepare` with every section (one or two builders, launched in ONE message).
-9. Every section names the reference it follows in `from`.
-10. `page_stitch` once when they finish. `fitcheck_shot({ url })` once; fix what matters as ONE list (a 1-2% number is no round), then one numbers-only shot. Show the page with its reference map (`build_prepare` printed it), run the critic once (`critic_prepare`), fix its blockers, then `drip_end`.
+## Costs
+- Pictures stay in your context: few and small. Three or more similar calls go in one `drip_execute` script (`await drip.<tool>(args)`, return only what you need).
+- Subagents are for a long page only (`swarm: true`, then one `build_prepare` with every section). A normal screen is faster alone.
+- The critic (`critic_prepare`) runs when the user asks for a second opinion.
+- `drip_end` is housekeeping: it closes the task and never holds the work up.
 
-## A new round
-A big change to the finished page ("make it 10x better", "redo it") is a new round: look again at sites clearly better at what's asked, search and preview pieces per upgrade, build through builders. "Better" means bigger real pictures, stronger composition and finished pieces, never hand-made imitations.
-
-## The questions
-You pick the references, the Muse, the direction and the deal, and say what you picked in one line; the user can redirect. Never make them choose looks, references or directions.
-Ask only facts you can't look up that change the build (one `AskUserQuestion` round, at most 2, your recommendation first), often none:
-- **Material:** what real screens or photos they can give. **What stays** (redesign): what they love and hate. **Scope:** which sections, when vague.
-
-## Code Mode
-For three or more similar calls, write one `drip_execute` script: `await drip.<tool>(args)`, loops, returns only what you need; `drip_search({ query })` gives argument names. Each call returns `{ text, data?, images }` and throws on errors.
-
-```js
-const needs = { hero: "fan of image cards", pricing: "pricing with monthly/yearly toggle" };
-const out = {};
-for (const [s, need] of Object.entries(needs)) {
-  const r = await drip.components_find({ need, limit: 4 });
-  out[s] = r.text.split("\n").filter((l) => l.startsWith("- [")).slice(0, 3);
-}
-return out;
-```
-
-Use it for component search, pictures, references and re-checks (`fitcheck_shot({ url, numbersOnly: true, section })`); not for anything you must see (`pieces_preview`, a full `fitcheck_shot`).
-
-## Rules the tools enforce
-- No UI before a look, a Book and a deal. No builder before 4 references and a pieces preview. Every section names its piece; homemade only as `custom: product-ui | data | brand-art | tiny | searched <what>` ("Pieces before homemade" in `taste.md`).
-- A turn can't end with UI changed after the last `fitcheck_shot`. Every named piece is installed and imported.
-- Past 150 own lines since the builders last ran, the rest goes to a builder. UI and `.drip/` files are never written from the shell.
-- The critic sees the finished page once, with `BOOK.md`; give it facts, not defence. Fix blockers; a second round only if the user asks.
-- Skip, ship or one more round only on the user's own words.
-- No placeholders. Facts only the world can state (logos, quotes, counts, press) are left out; what the product decides (prices, plans, sample data) you write and list as assumptions.
-
-## Talk and memory
-Short: one line of assumptions at the start, the finished page at the end. Record reactions with `feedback_record`.
+"Make it much better" means look again at something clearly better, then change the idea, the layout or the main picture. Not more effects.

@@ -2,6 +2,7 @@
 name: drip-patterns
 description: Workflow for building a component, section, page or motion like a reference (a 21st.dev demo, a site's menu, a Dribbble shot, a screenshot, an existing component) by measuring it and writing your own version. Use when asked to match, recreate or learn from how something looks and behaves.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Patterns (Drip)

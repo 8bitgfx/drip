@@ -1,14 +1,13 @@
 // Host-neutral project context: what a design task inherits from the project and what it still has to do itself.
-// The MCP tools (project_context, drip_start, drip_status), the session-start hook, the CLI and other hosts all call
+// The MCP tools (project_context, drip_start, drip_status), the CLI and other hosts all call
 // these functions, so every harness sees the same memory. Nothing here needs a chat history or a model's memory.
 //
 //   projectContext(opts)            compact summary of the master board, approved direction, rules, sub-boards, DESIGN.md
 //   buildTaskMemory(opts)           what drip_start stores on the task (mode, revisions, inherited / still needed)
 //   carryStudies(task, board, cfg)  validated studies of a board counted toward this task's reference gate
 //   adoptApproved(task, opts)       the approved direction counted as this task's direction, if its review is on record
-//   sessionPointer(cwd)             the 2-4 line pointer the session-start hook prints (empty when nothing to say)
+//   sessionPointer(cwd)             a 2-4 line pointer to the project's memory (empty when nothing to say)
 //
-// No dependencies beyond node: hooks import this file.
 import fs from "node:fs";
 import path from "node:path";
 import { loadConfig } from "./config.mjs";
@@ -152,7 +151,7 @@ export function adoptApproved({ task, acceptUnreviewed = false, cwd } = {}) {
   return { ok: true, ptr: ap, unreviewed: !reviewed };
 }
 
-/** The pointer the session-start hook prints: 2-4 lines, only for a project that has a master board. */
+/** A pointer to the project's memory: 2-4 lines, only for a project that has a master board. */
 export function sessionPointer(cwd) {
   const config = loadConfig(cwd);
   if (config.memory?.sessionPointer === false || !hasMemory(cwd)) return "";

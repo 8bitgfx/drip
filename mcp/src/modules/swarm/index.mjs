@@ -17,10 +17,10 @@ export function hostHasSubagents(env = process.env) {
   return h === "" || h === "claude-code";
 }
 
-/** Swarm mode is on by config (swarm: true) or because this task was started with mode "swarm". */
+/** Builders are on by config (swarm: true) or because this task was started with mode "swarm". */
 export function swarmOn(config, task) {
   if (task?.swarm === false) return false;
-  return task?.swarm === true || config?.swarm !== false;
+  return task?.swarm === true || config?.swarm === true;
 }
 
 function briefBlock(task) {
@@ -65,8 +65,8 @@ export function sectionFiles(section, stack) {
   return [`sections/${id}.html`, `styles/sections/${id}.css`];
 }
 
-/** What the director must have done before builders start (fast loop): looked at real work, looked at the pieces, and
- *  said what each big section takes from which reference. Rules live in the tool, not only in the guide. */
+/** What would make the builders' briefs better: real work looked at, pieces previewed, a reference per section.
+ *  Advice in build_prepare's reply; strict mode (gates.enforce) turns it into a refusal. */
 export function buildGaps(task, list) {
   const gaps = [];
   const seen = new Set([...(task.refs?.viewed || []), ...(task.refs?.studied || []).map((s) => s.key)].filter((k) => !task.before?.url || !String(task.before.url).replace(/^https?:\/\/(www\.)?/, "").startsWith(String(k).replace(/^site:(www\.)?/, "").split("/")[0])));
@@ -248,8 +248,8 @@ export function swarmInstructions(task, { env = process.env } = {}) {
   const lines = ["SWARM MODE: you are the director. You decide; cheap agents read, build and measure."];
   if (!hostHasSubagents(env)) {
     lines.push(
-      `This host (${env.DRIP_HOST}) does not launch Drip's named subagents, so work the single-agent loop: the same gates, the same tools, you do the scouting, building and checking yourself. ` +
-        "scout_prepare, build_prepare and checker_prepare still return the exact briefs, so you can follow them in order. See docs/HOSTS.md.",
+      `This host (${env.DRIP_HOST}) does not launch Drip's named subagents, so you build and check it yourself with the same tools. ` +
+        "build_prepare still returns the briefs, so you can follow them in order. See docs/HOSTS.md.",
     );
     return lines.join("\n");
   }
@@ -300,12 +300,11 @@ export function register(server, ctx) {
       const list = sections?.length ? sections : section && spec ? [{ section, spec, files, piece }] : [];
       if (!list.length) return text("Pass sections: [{ section, spec, piece }, ...].", true);
       const fast = task?.loop === "fast";
-      if (fast && !task.skipped) {
-        const gaps = buildGaps(task, list);
-        if (gaps.length) return text(`Not yet: fast is no excuse to skip looking.\n${gaps.map((g) => `- ${g}`).join("\n")}\nThen build_prepare again.`, true);
-      }
+      const gaps = fast && !task.skipped ? buildGaps(task, list) : [];
+      const strict = ctx.config().gates.enforce;
+      if (strict && gaps.length) return text(`Not yet (strict mode):\n${gaps.map((g) => `- ${g}`).join("\n")}\nThen build_prepare again.`, true);
       const bare = list.filter((s) => !s.piece);
-      if (fast && bare.length)
+      if (strict && fast && bare.length)
         return text(
           `Every section names its piece: ${bare.map((s) => s.section).join(", ")} has none. Pick one from PIECES ON OFFER (layout_deal), components_find({ kind }) or parts_list, or write piece: "custom: <why no piece fits>". Proven pieces are already tuned; use them.`,
           true,
@@ -316,8 +315,6 @@ export function register(server, ctx) {
       updateState((st) => {
         if (!st.task) return;
         st.task.built = [...new Set([...(st.task.built || []), ...list.map((s) => slug(s.section))])];
-        st.task.directorLines = 0; // the builders take over: the director's running total starts again
-        st.task.directorEdits = 0;
         // What each section is meant to do: the critic sees stills, so it gets the pieces and specs in words.
         st.task.sections ||= {};
         for (const s of list) st.task.sections[slug(s.section)] = { piece: s.piece || "", spec: String(s.spec || "").slice(0, 300), from: s.from ? String(s.from).slice(0, 200) : undefined };
@@ -341,7 +338,8 @@ export function register(server, ctx) {
         : `\n\nWhen it finishes: fitcheck_shot once. Small fixes you make yourself; anything bigger goes back to the builder (SendMessage to it).`;
       // The user sees which section follows which reference and why: show this map with the page.
       const map = `\n\nREFERENCE MAP (show the user with the page, in a short table: section, reference, what it takes, why it fits):\n${referenceMap(task, list)}`;
-      return text(head + body + tail + map);
+      const advice = gaps.length ? `\n\nWOULD MAKE IT BETTER (optional):\n${gaps.slice(0, 4).map((g) => `- ${g}`).join("\n")}` : "";
+      return text(head + body + tail + map + advice);
     }),
   );
 

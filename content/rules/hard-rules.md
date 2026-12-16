@@ -1,14 +1,14 @@
-# Hard rules
+# Quality rules
 
-These apply to every Drip task, full or quick. Breaking one is a failed fit check.
+What finished work holds to, in any loop.
 
 ## Process
-1. **`drip_start` before any UI work.** The guides it returns are already included; a deeper topic a step needs comes from `drip_guide <topic>`.
-2. **References before new UI.** 4+ studied, most of them shipped examples of the same surface (`refs_site`, or `refs_view` for shots), each with measured values. Study, never copy one-to-one.
-3. **A Book, then a chosen direction, before building new UI.** `drip_book` first (Muse, idea, Signature, refuse list); then a board with 2 directions that differ in idea.
-4. **Tokens before components; DESIGN.md at the end.** Tokens come from the Book before components use them. DESIGN.md is written at the hand-off unless the user asks earlier. Extend an existing system; replace it only in a redesign, and say so.
-5. **Fit check on real screenshots** (phone 390px and desktop 1440px) before you finish. Score honestly; fix anything under 4.
-6. **`drip_skip` only when the user explicitly says to skip**, quoting them.
+1. **Read the app first** and extend its system. Replace it only in a redesign, and say so.
+2. **Look at real work before inventing**, when there is no system to follow: two or three shipped examples of the same surface.
+3. **Decide before you build**: the screen's one job and what carries it.
+4. **Tokens before components**, taken from the app or the direction. DESIGN.md only when the user wants one.
+5. **Look at the result** once at phone and desktop width, and fix what is wrong.
+6. **Match the effort to the request.** A tweak is a tweak.
 
 ## Visual discipline
 7. **Colour by surface.** App UI: neutrals carry ~90%, one accent for actions and selection. Landing pages, portfolios and showcases: commit at page scale (the Book's palette story: one colour on 30-60% of the surface, or a drenched ground); the accent still marks the action. A second accent needs a reason in DESIGN.md.

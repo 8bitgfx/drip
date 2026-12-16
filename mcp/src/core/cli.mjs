@@ -492,7 +492,7 @@ Schema: drip tools schema ${cmd}`);
       case "settings": {
         const url = await openSettingsPage({ cwd: projectDir(), ttlMs: 0, runDoctor: async () => formatDoctor(await runDoctor({})) });
         if (!flags["no-open"]) openInBrowser(url);
-        // --ttl <minutes>: stop by itself (the /drip:settings hook starts it in the background, so nobody presses Ctrl+C).
+        // --ttl <minutes>: stop by itself (for a caller that starts it in the background).
         const ttl = Number(flags.ttl) > 0 ? Number(flags.ttl) * 60000 : 0;
         await writeOut(`Drip settings: ${url}\n${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while this command does. Press Ctrl+C to stop."}`);
         if (ttl) await new Promise((r) => setTimeout(r, ttl));

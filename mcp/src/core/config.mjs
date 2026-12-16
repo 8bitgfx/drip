@@ -1,6 +1,6 @@
 // Settings, merged in this order (later wins):
 //   built-in defaults  <  ~/.drip/config.json  <  <project>/.drip/config.json
-// No dependencies: hooks import this file directly. See docs/CUSTOMISE.md.
+// See docs/CUSTOMISE.md.
 import path from "node:path";
 import { readJson } from "./jsonstore.mjs";
 import { homeDripDir, projectDripDir } from "./paths.mjs";
@@ -37,14 +37,11 @@ export const DEFAULTS = {
   // Turn whole tool groups on or off.
   modules: { refs: true, board: true, components: true, assets: true, gen: true, fitcheck: true, critic: true, logo: true, packs: true, project: true },
 
-  // What the hooks enforce.
-  //   mode "task"   (default) Drip only acts while a Drip task is active (/drip:ui or drip_start).
-  //                 Without a task the hooks stay silent: no blocking, no nudges, no lint.
-  //   mode "always" every UI write needs a Drip task (strict; for teams that want it on every change).
-  //   enforce:false advisory only: the tools and guides work, nothing is blocked.
+  // Drip advises by default: the guides and tools say what good work looks like and nothing is ever blocked.
+  //   enforce:true   strict mode, opt-in: Drip's own tools hold a task to the steps below and drip_end won't close it
+  //                  until the page was checked. It never touches the host's own tools: Drip installs no hooks.
   gates: {
-    mode: "task",
-    enforce: true,
+    enforce: false,
     requireBrief: true,      // full loop: the user's answers recorded with drip_brief
     minRefsStudied: 4,       // full loop: references studied with refs_study before UI is written
     minDesigners: 3,         // ...from at least this many different designers
@@ -57,8 +54,8 @@ export const DEFAULTS = {
     requireDirection: true,  // a direction must be chosen before UI is written, full loop
     requireCritic: true,     // full loop: one drip:critic reality check on the final build (directions are ranked by the director)
     maxCriticRounds: 1,      // the critic is slow: one round at the final version, then hand off with what's left
-    fastCritic: true,        // every loop: the critic runs exactly once before drip_end (maxCriticRounds stays 1); false = optional
-    requireFitcheck: true,   // Claude can't end its turn after UI changes without a fit check
+    fastCritic: false,       // true: the critic reviews every page once before drip_end. false: only when the user asks
+    requireFitcheck: true,   // strict: the task can't close with UI changed after the last check
   },
 
   // Which files count as UI. Matched against the file path.
@@ -66,16 +63,14 @@ export const DEFAULTS = {
   // Paths that are never gated (tests, stories, generated files).
   ignoreFiles: "(node_modules|\\.drip|dist|build|\\.next|__tests__|\\.test\\.|\\.spec\\.|\\.stories\\.)",
 
-  // Words in a prompt that mean "this is design work" (the prompt hook reminds Claude to start Drip).
-  designWords: "\\b(design|redesign|landing|hero|page|screen|component|ui|ux|layout|dashboard|navbar|header|footer|pricing|onboarding|modal|card|form|theme|style|restyle|look|polish|pretty|beautiful|ugly|mid)\\b",
-
   refs: { delayMs: 800, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" },
 
   board: { port: 4567 },
 
-  // Swarm Mode: the main agent directs; cheap subagents build the sections (drip_start swarm: true per task).
-  swarm: true,
-  // fast: look, deal, build, check once, critic once. full: the old process (intake, roles, comps, plan) for big brand work.
+  // Builders: cheap subagents write the sections of a big page while the main agent directs. Off: the main agent builds
+  // alone, which is faster for anything but a long page (drip_start({ swarm: true }) turns it on for one task).
+  swarm: false,
+  // fast: read the app, decide, build, look once. full: the old process (intake, roles, comps, plan) for big brand work.
   loop: "fast",
   // core: the fast loop's tools are listed, every other tool through drip_search / drip_execute. all: list every tool.
   tools: "core",
@@ -127,5 +122,7 @@ export function merge(base, over) {
 export function loadConfig(cwd) {
   const global = readJson(path.join(homeDripDir, "config.json"), {});
   const project = readJson(path.join(projectDripDir(cwd), "config.json"), {});
-  return merge(merge(DEFAULTS, global), project);
+  const config = merge(merge(DEFAULTS, global), project);
+  if (process.env.DRIP_STRICT === "1") config.gates = { ...config.gates, enforce: true }; // strict mode for a CI run or one session
+  return config;
 }

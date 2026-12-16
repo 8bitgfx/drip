@@ -34,23 +34,20 @@ export function renderTemplates() {
   const o = tpl();
 
   out["codex/config.toml"] = `# Add to ~/.codex/config.toml (drip install --agent codex does this and fills in <DRIP_ROOT>).\n${codex.tomlBlock(o)}\n`;
-  json("codex/hooks.json", codex.hooksJson(o));
-  out["codex/AGENTS.md"] = hostRules("codex", "full");
+  out["codex/AGENTS.md"] = hostRules("codex");
   out["codex/agents/drip-critic.toml"] = criticToml(root);
 
   json("cursor/mcp.json", { mcpServers: { drip: cursor.mcpEntry(o) } });
-  json("cursor/hooks.json", cursor.hooksJson(o));
-  out["cursor/rules/drip.mdc"] = cursor.ruleFile(hostRules("cursor", "full"));
+  out["cursor/rules/drip.mdc"] = cursor.ruleFile(hostRules("cursor"));
   out["cursor/agents/drip-critic.md"] = criticMarkdown("cursor", root);
 
   json("opencode/opencode.json", { mcp: { drip: opencode.serverEntry(o) } });
-  out["opencode/plugins/drip.js"] = opencode.pluginSource(o);
   out["opencode/agents/drip-critic.md"] = criticMarkdown("opencode", root);
-  out["opencode/AGENTS.md"] = hostRules("opencode", "partial");
+  out["opencode/AGENTS.md"] = hostRules("opencode");
 
   json("claude-desktop/claude_desktop_config.json", { mcpServers: { drip: claudeDesktop.mcpEntry(o) } });
   json("claude-desktop/manifest.json", mcpbManifest(root));
-  out["claude-desktop/AGENTS.md"] = hostRules("claude-desktop", "none");
+  out["claude-desktop/AGENTS.md"] = hostRules("claude-desktop");
 
   const plugin = openaiPluginFiles(tpl({ pluginRoot: "${PLUGIN_ROOT}" }), root);
   for (const [rel, data] of Object.entries(plugin)) json(`chatgpt/${rel}`, data);
@@ -64,13 +61,8 @@ export function renderTemplates() {
   return out;
 }
 
-/** The root plugin.json (Codex marketplace install) points at hooks/codex-plugin.json: generated too, so it never drifts. */
-const PLUGIN_HOOKS = path.join(root, "hooks", "codex-plugin.json");
-const pluginHooks = () => `${JSON.stringify(codex.hooksJson(tpl({ pluginRoot: "${PLUGIN_ROOT}" }), { plugin: true }), null, 2)}\n`;
-
 
 function writeTemplates() {
-  fs.writeFileSync(PLUGIN_HOOKS, pluginHooks());
   const files = renderTemplates();
   const dir = path.join(root, "hosts");
   fs.rmSync(dir, { recursive: true, force: true });
@@ -85,7 +77,6 @@ function writeTemplates() {
 function checkTemplates() {
   const files = renderTemplates();
   const stale = [];
-  if (!fs.existsSync(PLUGIN_HOOKS) || fs.readFileSync(PLUGIN_HOOKS, "utf8").replace(/\r\n/g, "\n") !== pluginHooks()) stale.push("../hooks/codex-plugin.json");
   for (const [rel, content] of Object.entries(files)) {
     const f = path.join(root, "hosts", rel);
     if (!fs.existsSync(f) || fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n") !== content) stale.push(rel);

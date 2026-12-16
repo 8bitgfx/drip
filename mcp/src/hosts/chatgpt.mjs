@@ -1,4 +1,4 @@
-// ChatGPT desktop / Work: a desktop-only plugin (local stdio MCP + skills + Codex-format hooks).
+// ChatGPT desktop / Work: a desktop-only plugin (local stdio MCP + skills).
 // install builds the self-contained plugin folder in ~/.drip/hosts/chatgpt-plugin and adds a local marketplace entry in
 // ~/.agents/plugins/marketplace.json; you then install it from the ChatGPT desktop app (Plugins). Built from
 // https://developers.openai.com/plugins/deploy/desktop-only and /build/plugins; not verified in the real app.
@@ -13,8 +13,8 @@ export const meta = {
   id: "chatgpt",
   label: "ChatGPT Desktop / Work",
   kind: "native",
-  summary: "ChatGPT desktop-only plugin with the local Drip server, skills and hooks. Needs local execution; web ChatGPT is not supported.",
-  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "supported", writeHook: "supported", stopHook: "supported", sessionStart: "supported", criticSubagent: "unknown", mcpApps: "unknown" },
+  summary: "ChatGPT desktop-only plugin with the local Drip server and skills. Needs local execution; web ChatGPT is not supported.",
+  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "supported", criticSubagent: "unknown", mcpApps: "unknown" },
 };
 
 const dirs = (o) => ({ plugin: path.join(o.home, ".drip", "hosts", "chatgpt-plugin"), market: path.join(o.home, ".agents", "plugins", "marketplace.json") });
@@ -50,7 +50,6 @@ export async function install(o) {
     actions: ch.actions,
     warnings: [
       "Open the ChatGPT desktop app, go to Plugins and install Drip from the local marketplace (a plugin with a local MCP server is desktop-only and can only be mentioned in threads that run locally).",
-      "Plugin hooks work only for manually installed desktop plugins and need your trust in the app before they run.",
       "The plugin's marketplace entry and manifest follow the published docs; they were not run in the real app.",
     ],
     restart: "Install the plugin in the ChatGPT desktop app, then start a new local thread.",
@@ -74,7 +73,7 @@ export async function uninstall(o) {
 
 export async function doctor(o) {
   const d = dirs(o);
-  const checks = baseChecks(o, ["codex"]);
+  const checks = baseChecks(o);
   checks.push(fs.existsSync(path.join(d.plugin, "plugin.json")) ? check("plugin", "ok", d.plugin) : check("plugin", "warn", "plugin folder not built", "Run: drip install --agent chatgpt"));
   try {
     const m = readConfig(d.market);

@@ -4,15 +4,26 @@ Good app UI disappears into the task. Someone fluent in the category trusts it o
 
 ## The procedure
 
-1. **Name the task and the user.** Job, frequency (daily or monthly), device, data volume (10 rows or 10,000). Frequency decides density. No Drip task yet: `drip_start`.
+1. **Name the task and the user.** Job, frequency (daily or monthly), device, data volume (10 rows or 10,000). Frequency decides density.
 2. **Read the project.** Tokens, components, shell, icon set, table and form library. Extend; never restyle a working system without saying so.
-3. **References.** `refs_search` and `refs_tag` for the category and screen ("audit log", "invoice list"); `refs_view` 6 to 10 shots. Note navigation, density, filters, states.
+3. **References**, only for a kind of screen the app doesn't have yet: one `refs_gallery` or `refs_site` call. Note navigation, density, states.
 4. **Map the screen.** Regions, and for each the first data, states, actions, who may use them.
 5. **Pick components.** `components_find` (data table, command palette, combobox, date range, sheet, dialog, toast), `components_get`, restyle to tokens.
 6. **System.** Neutral ramp plus a second neutral for chrome, one accent, state colours, chart series: `palette_generate`, `palette_check`. Fixed rem type scale. `drip_guide system` if tokens are missing.
 7. **Build the full state, then every other:** loading, empty, error, partial, no-permission, overlong content. Wire URL state (`app/states`).
 8. **Keyboard pass.** Tab through everything; the command palette reaches frequent actions.
-9. **Fit check.** `fitcheck_shot` at 1440, 1280, 1024 and 390 per state; `fitcheck_lint`; `fitcheck_done`.
+9. **Look once.** `fitcheck_shot` on the main state at desktop and phone width; other states with `steps`.
+
+## Simple, visual, hard to get wrong
+
+- **Draw the state.** Agents at work are a map of who is doing what, with each one's real logo; progress is a ring or a bar; a run is a timeline; usage is a small chart; a file is its thumbnail. Logs and raw text sit behind "Details".
+- **One picture carries the screen.** Around it: a title, one action, at most a few facts. If three panels compete, two belong on another level.
+- **Real marks.** Products, models and services show their own logo and colour (`icons_search({ brand: true })`), small, on a neutral ground. Check them in dark mode: a black mark needs its light version.
+- **Choose, don't type.** A folder opens the system's folder dialog (Electron and Tauri have one; on the web `showDirectoryPicker()` where supported, else recent folders plus a field that completes). Same for files, dates, models and people. Fill in the likely answer.
+- **Plain words.** Say what it does for the person: "Let agents edit files", not "Enable write capability". One line of help at most.
+- **Settings:** grouped by intent, defaults that work, changes live at once, a visible way back to the default. Search past about twenty.
+- **Built in.** It opens inside the app's window and shell, keeps its navigation and theme, and remembers where people were.
+- **Alive, not busy.** Things enter from where they came, numbers count in place, a working agent has one quiet sign of life. Nothing loops for decoration.
 
 ## The craft
 
@@ -88,7 +99,7 @@ Role never has it: hide the control and nav item. Available after a state change
 
 ### Motion
 
-State only, 120-250ms `ease-out`; no staggered page loads or bouncing KPIs (`drip_guide interaction/motion`).
+State, continuity and feedback, 120-250ms `ease-out` or a no-bounce spring; panels grow from their trigger, lists make room smoothly, views cross-fade in a container of steady size. No staggered page loads, no motion on keyboard actions. Depth: `drip_guide animate`, `drip_guide choreograph`, `drip_guide fix-layout-shift`.
 
 ## Slop for this craft
 
@@ -103,10 +114,12 @@ General slop: `rules/slop-tells`. App-specific:
 
 ## Done when
 
+- [ ] A first-time user knows what to do; nobody types what they could pick.
+- [ ] Nothing moves when data, fonts or errors arrive.
 - [ ] A category-fluent user knows where everything is; no invented controls.
 - [ ] Every data region shows loading, empty, error and full states, screenshotted.
 - [ ] Numbers right-aligned and tabular; nothing truncates without a way to see the full value.
-- [ ] At 390 the shell collapses, taps are 44px; `palette_check` passes light and dark; `fitcheck_lint` clean, `fitcheck_done` run.
+- [ ] At 390 the shell collapses, taps are 44px; `palette_check` passes light and dark.
 
 ## Reference guides
 

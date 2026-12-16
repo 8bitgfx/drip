@@ -2,6 +2,7 @@
 name: drip-system
 description: Design system rules - DESIGN.md, design tokens, CSS variables, Tailwind v4 @theme, theming and dark mode wiring, and radius, shadow, z-index and motion tokens. Use when creating, extending or documenting a system, or turning a chosen direction into tokens.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Design system (Drip)

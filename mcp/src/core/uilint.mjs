@@ -6,7 +6,7 @@
 // External linters are optional and never installed during a check. They are found in <project>/node_modules or
 // ~/.drip/tools/node_modules; a missing one is a one-line note. `drip doctor --fix` offers to install them (installUiTools).
 //   shadcn       @shadcn/lint (MIT): an ESLint plugin, run through ESLint's Node API with an inline config.
-//   react-doctor react-doctor (MIT): its CLI, text output parsed tolerantly. React projects only; never in hooks.
+//   react-doctor react-doctor (MIT): its CLI, text output parsed tolerantly. React projects only.
 //   design.md    @google/design.md (Apache-2.0): lint() on the project's DESIGN.md.
 //   drip         token drift: raw hex, radii, font families, font sizes and spacing that are not tokens.
 // Tests inject `adapters` ({ id: { detect, run } }), so nothing here touches the network.
@@ -274,7 +274,7 @@ export function craftFindings(task) {
 
 export const ADAPTERS = { shadcn, "react-doctor": reactDoctor, "design.md": designMd };
 
-/** Which linters are present (for the doctor and for hooks that must stay fast): [{ id, label, present, version, skip, install }]. */
+/** Which linters are present (for the doctor; fast): [{ id, label, present, version, skip, install }]. */
 export function uiToolStatus(root = projectDir(), adapters = ADAPTERS) {
   return Object.entries(UI_TOOLS).map(([id, t]) => {
     const d = (adapters[id] || ADAPTERS[id]).detect(root);

@@ -8,13 +8,14 @@ Project wins over personal, personal wins over the defaults (`mcp/src/core/confi
 ```json
 {
   "gates": {
-    "mode": "task",
-    "enforce": true,
+    "enforce": false,
+    "fastCritic": false,
     "minRefsStudied": 4,
     "minBoardItems": 8,
     "requireDirection": true,
     "requireFitcheck": true
   },
+  "swarm": false,
   "loop": "fast",
   "tools": "core",
   "modules": { "refs": true, "board": true, "components": true, "assets": true, "gen": true, "fitcheck": true, "parts": true, "swarm": true, "codemode": true },
@@ -28,16 +29,17 @@ Project wins over personal, personal wins over the defaults (`mcp/src/core/confi
 }
 ```
 
-- `gates.mode`: `"task"` (default) means Drip only acts while a Drip task is open (`/drip:ui` … `drip_end`); with no task the hooks are silent. `"always"` means every UI write needs a Drip task, and design prompts get a reminder (strict, for teams).
-- `gates.enforce: false` makes Drip advisory: no blocking, the guides and tools still work.
-- `loop`: "fast" (default: look, deal pieces, builders, check once per pass, the critic only at the final version) or "full" (the old process with intake, references by role, three comps you rank yourself, a plan and one critic at the final version).
+- `gates.enforce`: `false` (default) means Drip advises and never refuses. `true` is Strict mode: Drip's own tools insist on references, a plan and a page check before a task closes. It still adds no hooks. `DRIP_STRICT=1` turns it on for one run, for example in CI.
+- `gates.fastCritic`: `true` reviews every page with the critic. Default: only when you ask.
+- `swarm`: `true` lets one or two builder agents write long pages. Default: your agent builds alone, which is faster.
+- `loop`: "fast" (default: read the app, decide, build, look once) or "full" (moodboard, three directions, a design system, the critic).
 - `tools`: "core" (default: the fast loop's tools are listed; every other tool is reached through drip_search and drip_execute) or "all".
-- `minRefsStudied` and the role minimums apply to the full loop only.
+- `minRefsStudied` and the role minimums apply to the full loop only, as targets unless Strict mode is on.
 - `modules` turns tool groups off (fewer tools in Claude's context).
 
 ## Your own slop rules: `.drip/slop.json`
 
-Same shape as `content/data/slop.json`. They run in `fitcheck_lint` and after every UI edit.
+Same shape as `content/data/slop.json`. They run in `fitcheck_lint` and `fitcheck_shot`.
 
 ```json
 { "rules": [
@@ -66,7 +68,7 @@ Or ask Claude: "add a Drip image provider for <service>" and point it at the tem
 
 Guides are Markdown in `skills/drip-<topic>/guide.md` and `skills/drip-<topic>/reference/*.md`; shared rules in `content/rules/`.
 Format rules: [SKILL_FORMAT.md](SKILL_FORMAT.md). A new reference file becomes `drip_guide <topic>/<file>` automatically.
-To make a guide required for a kind of task, edit `requiredGuides()` in `mcp/src/modules/workflow/index.mjs`.
+To add a guide to the start of a kind of task, edit `requiredGuides()` in `mcp/src/modules/workflow/index.mjs`.
 
 ## Changing the server
 
@@ -76,6 +78,6 @@ To make a guide required for a kind of task, edit `requiredGuides()` in `mcp/src
 cd mcp
 npm install
 npm run build      # bundles to mcp/dist/drip-mcp.mjs (committed, so users need no npm install)
-npm test           # hook tests
+npm test           # unit and browser tests
 npm run smoke      # end-to-end against the real services
 ```

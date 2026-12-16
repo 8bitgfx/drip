@@ -53,23 +53,23 @@ test("swarmInstructions: full crew on Claude Code, single-agent fallback elsewhe
   assert.match(cc, /SendMessage to the builder/);
   assert.ok(cc.split("\n").length <= 10);
   const codex = swarmInstructions(null, { env: { DRIP_HOST: "codex" } });
-  assert.match(codex, /single-agent loop/);
+  assert.match(codex, /build and check it yourself/);
   assert.match(codex, /codex/);
   assert.ok(!/IN PARALLEL/.test(codex));
   assert.ok(hostHasSubagents({}) && hostHasSubagents({ DRIP_HOST: "claude-code" }) && !hostHasSubagents({ DRIP_HOST: "cursor" }));
 });
 
-test("swarm is on by default, off by config or task", () => {
-  assert.equal(swarmOn({}, null), true);
+test("builders are off by default, on by config or task", () => {
+  assert.equal(swarmOn({}, null), false);
   assert.equal(swarmOn({ swarm: false }, null), false);
-  assert.equal(swarmOn({}, { swarm: false }), false);
+  assert.equal(swarmOn({ swarm: true }, { swarm: false }), false);
   assert.equal(swarmOn({ swarm: true }, null), true);
   assert.equal(swarmOn({ swarm: false }, { swarm: true }), true);
 });
 
-test("the swarm topic is the fast guide (Roles)", async () => {
+test("the swarm topic is the fast guide", async () => {
   const { readGuide } = await import("../src/core/guides.mjs");
-  assert.match(readGuide("swarm"), /## Roles/);
+  assert.match(readGuide("swarm"), /build_prepare/);
 });
 
 test("setupNotes: names what is missing, once per machine", () => {
