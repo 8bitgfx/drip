@@ -37,7 +37,7 @@ test("drip_guide craft and apple resolve, as aliases and as rules/*", () => {
 
 test("the guides stay inside their byte budgets", () => {
   assert.ok(size("craft.md") <= 9 * 1024, `craft.md ${size("craft.md")}`);
-  assert.ok(size("apple.md") <= 7 * 1024, `apple.md ${size("apple.md")}`);
+  assert.ok(size("apple.md") <= 8 * 1024, `apple.md ${size("apple.md")}`);
   assert.ok(size("craft-digest.md") <= 1200, `craft-digest.md ${size("craft-digest.md")}`);
 });
 
@@ -57,7 +57,7 @@ test("the proportion rule and the Apple principles are all there", () => {
   const craft = readGuide("craft");
   for (const s of ["60/30/10", "70/20/10", "80/15/5", "craft/accent-overuse", "craft/no-dominant"]) assert.ok(craft.includes(s), s);
   const apple = readGuide("apple");
-  for (const s of ["Clarity", "Deference", "Depth", "inner = outer - padding", "44", "finish bar, not the look"]) assert.ok(apple.includes(s), s);
+  for (const s of ["Clarity", "Deference", "Depth", "inner = outer - padding", "44", "not the look to reproduce", "Inspired, not copied"]) assert.ok(apple.includes(s), s);
   assert.match(readGuide("color/proportion"), /dominant \d+% · secondary \d+% · accent \d+%/);
 });
 
@@ -98,7 +98,7 @@ test("the fluid-interfaces reference resolves, is credited and licensed, and the
   assert.match(fs.readFileSync(path.join(root, "CREDITS.md"), "utf8"), /emilkowalski\/skills\/tree\/main\/skills\/apple-design/);
   assert.ok(fs.readFileSync(path.join(root, "skills", "drip-interaction", "SKILL.md"), "utf8").includes("interaction/fluid-interfaces"));
   assert.ok(fs.readFileSync(path.join(root, "skills", "drip-interaction", "guide.md"), "utf8").includes("interaction/fluid-interfaces"));
-  assert.ok(readGuide("apple").includes("drip_guide interaction/fluid-interfaces"));
-  assert.ok(fs.readFileSync(path.join(rules, "craft-digest.md"), "utf8").includes("springs: damping 1.0, response 0.3-0.5 s; interruptible; transform/opacity only"));
-  assert.ok(size("apple.md") <= 7 * 1024 && size("craft-digest.md") <= 1200);
+  for (const s of ["apple-design", "gestures", "interrupt-ui"]) assert.ok(readGuide("apple").includes(`drip_guide ${s}`) && readGuide(s), s);
+  assert.ok(fs.readFileSync(path.join(rules, "craft-digest.md"), "utf8").includes("damping 1.0, response 0.3-0.4 s"));
+  assert.ok(size("apple.md") <= 8 * 1024 && size("craft-digest.md") <= 1200);
 });

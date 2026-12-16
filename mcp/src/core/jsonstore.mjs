@@ -1,5 +1,5 @@
 // Safe JSON files for state that several sessions, hosts and the CLI write at once
-// (boards, the project index, decisions). No dependencies: hooks may import this file.
+// (boards, the project index, decisions).
 //
 //   readJson(file, fallback)            never throws
 //   writeJsonAtomic(file, data)         temp file + rename (Windows: retried, then direct write)
@@ -46,8 +46,8 @@ export function writeJsonAtomic(file, data) {
 }
 
 /**
- * withLock for hooks: a short wait (2 s), three tries with jitter, then give up. Returns { ok, value }; never throws for a
- * busy lock (a hook must not crash the session), only for an error inside fn.
+ * withLock for bookkeeping: a short wait (2 s), three tries with jitter, then give up. Returns { ok, value }; never throws for a
+ * busy lock (it must not fail a tool call), only for an error inside fn.
  */
 export function tryLock(file, fn, { tries = 3, timeoutMs = 2000 } = {}) {
   for (let i = 0; i < tries; i++) {

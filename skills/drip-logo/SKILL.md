@@ -2,6 +2,7 @@
 name: drip-logo
 description: Logo rules - logos, wordmarks, lettermarks, monograms, app icons, favicons and brand marks, including redesigning or fixing one, and the one-image brand board that presents it. Covers concepts, SVG construction, wordmark customisation, stress tests, flat colour, lockups, the brand board and deliverables. Use when the user wants a logo or says theirs looks cheap.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Logos and wordmarks (Drip)

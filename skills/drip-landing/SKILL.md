@@ -2,6 +2,7 @@
 name: drip-landing
 description: Landing page rules - marketing sites, homepages, launch, waitlist and pricing pages (hero, features, proof, pricing, FAQ, CTA, footer). Use when building, redesigning or reviewing a page that makes a stranger understand an offer and act, or when a site looks generic, templated or AI-made.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Landing pages (Drip)

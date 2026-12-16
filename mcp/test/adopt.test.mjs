@@ -15,7 +15,6 @@ process.env.DRIP_PROJECT_DIR = proj;
 const { adopt, adoptedOwed, parseSource, sourceFromPage, readAdopted, HOST_SKILL_DIRS } = await import("../src/core/adopt.mjs");
 const { designMdDigest, findBrand, designMdIndex } = await import("../src/modules/adopt/index.mjs");
 const { uiToolsNote, missingUiTools } = await import("../src/core/uilint.mjs");
-const { adoptNote } = await import("../../hooks/adopt-note.mjs");
 
 /** A fake GitHub: a tree and raw files. */
 function fakeGitHub(files) {
@@ -93,13 +92,6 @@ test("installed is not used: the task owes each adopted skill a read and a note 
   assert.deepEqual(adoptedOwed({}), []);
 });
 
-test("the prompt hook adds one line for a skill or design link, and stays quiet for a bug link", () => {
-  if (!adoptNote) return;
-  assert.match(adoptNote("https://skills.sh/acme/draw-icons", false), /skill_adopt/);
-  assert.match(adoptNote("https://github.com/VoltAgent/awesome-design-md great for muse-ing", false), /skill_adopt/);
-  assert.equal(adoptNote("fix https://github.com/acme/app/issues/3 now", false), "");
-  assert.match(adoptNote("look at https://github.com/acme/app", true), /skill_adopt/, "inside a task every repo link counts");
-});
 
 test("muse_system: the brand index and a digest that keeps the philosophy and the tokens", () => {
   const idx = designMdIndex();

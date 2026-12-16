@@ -93,7 +93,7 @@ Result per check: `name`, `status` (`pass` / `warn` / `fail` / `skipped`), `dura
 - `componentEvidence(task, root?)` returns `{ searched, searches, planned, audited, auditHigh, auditTotal, auditStale, previews, indexedAt }` for `task.id`. It refreshes the index first (milliseconds when nothing changed) and writes nothing else. `auditStale` is true when the code changed after the last audit.
 - `recordComponentEvidence(taskId, kind, data)` is called by the tools (`search`, `plan`, `audit`, `preview`) into `.drip/index/evidence.json`.
 
-Where to call `componentEvidence`: `drip_start` (a line: "components: N indexed, M searched this task"), `missingBeforeUi` (require `searched >= 1` before UI writes on a component-first task; block only that, since a verified search is a verifiable fact), `fitcheck_done` (reject a pass while `auditHigh > 0` or `auditStale`, under the configured policy; recorded exceptions stay possible), `drip_end` / the Stop hook (list `auditStale`). Nothing in `state.mjs` or `workflow.mjs` was touched.
+Where to call `componentEvidence`: `drip_start` (a line: "components: N indexed, M searched this task"), `missingBeforeUi` (require `searched >= 1` before UI writes on a component-first task; block only that, since a verified search is a verifiable fact), `fitcheck_done` (reject a pass while `auditHigh > 0` or `auditStale`, under the configured policy; recorded exceptions stay possible), `drip_end` (list `auditStale`). Nothing in `state.mjs` or `workflow.mjs` was touched.
 
 ## Limits
 

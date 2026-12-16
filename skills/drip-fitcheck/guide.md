@@ -27,7 +27,7 @@ A good fit check is two reviews of a page from real screenshots at the sizes peo
 9. **Prepare.** `critic_prepare({ kind: "build", targets: ["http://localhost:3000"] })` screenshots the page and returns the prompt. Outside a build loop (`/drip:critic`, a URL, a file, an image) use `kind: "any"`.
 10. **Launch** `Agent({ subagent_type: "drip:critic", description: "Critic review", prompt: <the returned prompt> })`. Unchanged; nothing added about effort or intent.
 11. **Record.** `critic_record({ kind: "build", verdict, scores, worst, fixes, summary })`, its numbers and words copied.
-12. **Respond by severity** (below), then re-shoot. The Stop hook blocks the end of your turn on full loops until the latest build has had its critic round.
+12. **Respond by severity** (below), then re-shoot.
 13. **Record yours.** `fitcheck_done` with your 8 scores, verdict and fixes (`acceptedByUser: true` only if the user said to ship with the gaps).
 14. **Hand off** (below), then `drip_end`.
 

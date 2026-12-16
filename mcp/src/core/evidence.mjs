@@ -3,11 +3,11 @@
 //   artifactRev(task)      what exactly is being reviewed right now? A short hash of the UI files this task wrote,
 //                          DESIGN.md, the chosen direction and the approved style revision. Fit-check shots, audit
 //                          blockers and critic verdicts store it; when it differs later they are stale.
-//   workspaceDiff(task)    which UI files changed without Drip seeing it (a shell edit, a host without write hooks)?
-//                          drip_start takes a snapshot of the UI files' hashes, the write hooks keep it current for
-//                          every edit they see, so what differs at the end was never seen.
+//   workspaceDiff(task)    which UI files changed since the last look?
+//                          drip_start takes a snapshot of the UI files' hashes, and refreshes
+//                          it at every look, so what differs was edited since.
 //
-// No dependencies beyond node and core/paths|config|skills: hooks import this through core/state.mjs.
+// No dependencies beyond node and core/paths|config|skills: core/state.mjs imports it.
 import fs from "node:fs";
 import path from "node:path";
 import { loadConfig } from "./config.mjs";
@@ -120,7 +120,7 @@ export function takeSnapshot(task, cwd) {
   const root = projectDir(cwd);
   const files = {};
   for (const rel of uiFilesIn(root, loadConfig(cwd), { readme: task.surface === "readme" })) files[rel] = hashFile(path.resolve(root, rel));
-  // The folders this task works in: what the Stop hook looks at (not every folder of a big repo).
+  // The folders this task works in: kept so a limited scan can skip the rest of a big repo.
   const roots = [...new Set([...Object.keys(files).map(topOf), ...(task.page?.dir ? [topOf(fwd(path.relative(root, path.resolve(root, task.page.dir))))] : [])])].filter((r) => r !== "..");
   const snap = { task: task.id, at: new Date().toISOString(), roots, files };
   writeAtomic(snapshotFile(task.id, cwd), snap);
@@ -135,26 +135,14 @@ export function takeSnapshot(task, cwd) {
   return snap;
 }
 
-/** A hook saw this edit: the file is known, whatever its content is now. */
-export function markSeen(task, rel, cwd) {
-  if (!task) return;
-  const snap = readSnapshot(task.id, cwd);
-  if (!snap) return;
-  const root = projectDir(cwd);
-  const abs = path.resolve(root, rel);
-  snap.files[fwd(rel)] = hashFile(abs);
-  if (snap.files[rel] === null) delete snap.files[rel];
-  writeAtomic(snapshotFile(task.id, cwd), snap);
-}
-
-/** UI files that differ from the snapshot and were never reported by a hook. Empty when there is no snapshot. */
+/** UI files that differ from the snapshot Empty when there is no snapshot. */
 export function workspaceDiff(task, cwd, opts = {}) {
   if (!task) return { unseen: [], snapshotAt: null };
   const snap = readSnapshot(task.id, cwd);
   if (!snap) return { unseen: [], snapshotAt: null };
   const root = projectDir(cwd);
   const now = {};
-  // With limits (the Stop hook) only the snapshot's own folders are looked at, within a file and time budget.
+  // With limits only the snapshot's own folders are looked at, within a file and time budget.
   const stat = {};
   const limited = opts.max || opts.budgetMs;
   const roots = limited ? snap.roots || [...new Set(Object.keys(snap.files).map(topOf))] : undefined;

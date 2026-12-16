@@ -2,6 +2,7 @@
 name: drip-mobile
 description: Mobile rules - mobile web, responsive layouts at 390px and below, PWAs, bottom sheets, tab bars, carousels, gestures and native apps (iOS, Android, React Native, Expo, Flutter). Use when something works in Chrome but feels wrong on a phone (sticky hover, tap flash, input zoom, 100vh, notch).
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Mobile (Drip)

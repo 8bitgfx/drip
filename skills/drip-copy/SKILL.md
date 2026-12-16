@@ -2,6 +2,7 @@
 name: drip-copy
 description: Copy rules for any UI text - headlines, buttons, labels, forms, errors, empty states, toasts, pricing, FAQ and microcopy. Use when writing text, or when a page reads as AI-written or generic (eyebrow labels, "unlock" and "seamless", fake stats, numbered sections, captions that explain the UI).
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Copy (Drip)

@@ -12,7 +12,6 @@ import fs from "node:fs";
 import { capture, captureStates, formatAudit, judgeAudit, STEP } from "../../core/cdp.mjs";
 import { craftIssues, splitLine } from "../../core/craftaudit.mjs";
 import { autoInstallUiTools, runUiLint } from "../../core/uilint.mjs";
-import { adoptedOwed } from "../../core/adopt.mjs";
 import { designDoc } from "../../core/skills.mjs";
 import { designDrift } from "./drift.mjs";
 import { toUrl } from "../../core/serve.mjs";
@@ -71,12 +70,6 @@ export function register(server, ctx) {
       if (!args.url && !many) return text("Pass url, or urls for several pages or states at once.", true);
       try {
         restitchIfStale(loadState().task); // a section file changed since page_stitch: put it in before shooting
-        if (!loadState().task?.filmUrl && (args.url || many?.[0])) {
-          const u = await toUrl(args.url || many[0]); // the film takes its frames from the page being checked
-          updateState((st) => {
-            if (st.task && !st.task.filmUrl) st.task.filmUrl = u;
-          });
-        }
       } catch {
         /* the shot still runs */
       }
@@ -103,25 +96,27 @@ export function register(server, ctx) {
     }
   }
 
-  /** What the fast loop says about the critic after a clean page check. */
+  /** Only what is already on record: the critic is never suggested unasked unless the user switched it on. */
   function criticLine(task, config) {
     const rec = (task?.critic?.records || []).filter((r) => r.kind === "build").at(-1);
-    if (rec && rec.verdict !== "pass") return ` The critic said ${String(rec.verdict).toUpperCase()}: fix what it listed, then the user chooses (ship with the open points, or one more round), not your own pass.`;
-    if (rec) return "";
-    return config.gates.fastCritic
-      ? " Before you show the user: the critic, once (critic_prepare kind build -> drip:critic -> critic_record); drip_end refuses without it."
-      : " The critic is optional here: offer it in your hand-off for a second opinion (critic_prepare kind build), don't run it unasked.";
+    if (rec && rec.verdict !== "pass") return ` The critic said ${String(rec.verdict).toUpperCase()}: fix what it listed and tell the user what is still open.`;
+    if (rec || !config.gates.fastCritic) return "";
+    return " The user has the critic switched on: run it once before you show the page (critic_prepare kind build -> drip:critic -> critic_record).";
   }
+
+  /** A small job: no task at all, the fast loop, or a tweak. One look, plain words, no process talk. */
+  const isSimple = (task) => !task || task.loop === "fast" || task.size === "quick";
 
   async function shootOne({ url: target, sizes, maxSlices, hero, app, steps, numbersOnly, section, images }) {
       // Every image stays in the director's context and is re-read on every later call. Fast loop: the first look at the
       // page is one small sheet per size; after that, shots are numbers only (the slices are on disk if a look is needed).
       const t0 = loadState().task;
-      const fastTask = t0?.loop === "fast";
+      const fastTask = isSimple(t0);
       const seen = !!t0?.fitcheck?.seenAt;
       const mode = images || (fastTask ? (hero || !seen ? "small" : "none") : hero ? "all" : "sheet");
       const recordable = mode !== "none" || (fastTask && seen); // a numbers-only re-shoot counts once the page was looked at
       const config = ctx.config();
+      reconcileWorkspace(); // the edits made since the last look belong to what is shot now
       const url = await toUrl(target);
       const persuade = app === undefined ? isPersuade(loadState().task) : !app;
       const list = sizes || config.fitcheck.sizes;
@@ -191,7 +186,6 @@ export function register(server, ctx) {
         if (st.task) {
           st.task.fitcheck.url = url;
           if (wantCraft && crafts.some(Boolean)) st.task.fitcheck.craft = { at: new Date().toISOString(), split: craftSplit, findings: craftAll.filter((f) => !f.dup).slice(0, 60).map(({ rule, severity, message, fix, size }) => ({ rule, severity, message, fix, size })) };
-          if (!hero && !section) st.task.directorEdits = 0; // a page check starts the next fix list
           // images: "none" sends no pictures back: nobody looked, so it can't be the check of this version.
           if (!hero && !numbersOnly && !section && mode !== "none") st.task.fitcheck.seenAt = new Date().toISOString();
           if (numbersOnly || section || !recordable) {
@@ -199,7 +193,7 @@ export function register(server, ctx) {
             st.task.fitcheck.numbersAt = new Date().toISOString();
             return;
           }
-          const fast = st.task.loop === "fast";
+          const fast = isSimple(st.task);
           const broken = blockers.filter(isHard).length > 0; // fast loop: small numbers never block, a broken layout always does
           if (hero && (!blockers.length || (fast && !broken))) st.task.fitcheck.heroPassedAt = new Date().toISOString(); // only fitcheck_shot hero: true passes the hero gate
           if (hero && fast && !broken) {
@@ -240,14 +234,14 @@ export function register(server, ctx) {
             : `HERO GATE PASSED. Now look: could this be any brand's hero? If not, build the sections in plan order (playbook P24-P32), then fitcheck_shot the whole page.\n\n${judge}`
           : `${blockers.length ? `MEASURED BLOCKERS (fix before fitcheck_done can pass):\n${list2}` : "No measured blockers: the page check is recorded for this version (no fitcheck_done needed). Look at the sheet, fix what looks wrong, then the critic."}\n\n${judge}`;
       }
-      if (loadState().task?.loop === "fast" && !numbersOnly && !section) {
+      if (isSimple(loadState().task) && !numbersOnly && !section) {
         const hard = blockers.filter(isHard);
         const soft = blockers.filter((b) => !isHard(b));
         const brokenText = hard.length ? `BROKEN (the user must never see this; fix it, then shoot again):\n${hard.map((b) => `- ${b}`).join("\n")}\n\n` : "";
         const softText = soft.length ? `Worth fixing in the same edit (numbers, not breakage; no extra round for these):\n${soft.map((b) => `- ${b}`).join("\n")}\n\n` : "";
         head = hero
-          ? `${brokenText}${softText}${hard.length ? "The hero check is NOT recorded until nothing is broken." : `${soft.length ? "" : "Hero clean. "}Look at it: is it a polished, proven pattern with the product on show, and real pictures (not one repeated)? ${loadState().task?.whole === false ? "Then show the user the hero and stop: they asked to see it first." : "Then go straight on to the sections (one build_prepare with every section; its one or two builders in one message): the user sees the finished page, not a question."}`}`
-          : `${brokenText}${softText}${hard.length ? "The page check is NOT recorded until nothing is broken." : "The page check is recorded for this version."} ${mode === "none" ? `Numbers only: you looked at this page earlier in the task, so no pictures this time (the slices are in ${dir}; images: "small" if you really need a look).` : "Look at the sheet once."} Fixes go as ONE list: small ones in one edit of yours, the rest in one SendMessage to the builder that wrote the section. Then one more shot, and show the user.${criticLine(loadState().task, ctx.config())}`;
+          ? `${brokenText}${softText}${hard.length ? "Fix what is broken, then shoot the hero again." : `Look at it: does the first screen show the real thing, big? ${loadState().task?.whole === false ? "Then show the user the hero and stop: they asked to see it first." : "Then carry on with the rest of the page."}`}`
+          : `${brokenText}${softText}${hard.length ? "" : "Nothing is broken. "}${mode === "none" ? `Numbers only: you saw this page earlier, so no pictures this time (they are in ${dir}; images: "small" for another look).` : "Look at the sheet once: is the main thing obvious, is there text a picture could replace, does anything look squeezed?"} ${blockers.length ? "Fix it in one edit, shoot once more if something was broken, then show the user." : "Good to show."}${criticLine(loadState().task, ctx.config())}`;
       }
       // Pieces worth a second look (unchanged from the library, demo effects or colours): notes for a decision, never blockers.
       const review = !hero && !numbersOnly && !section ? pieceReview(loadState().task) : [];
@@ -337,7 +331,7 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
       title: "Record the fit check verdict",
       description:
         "Record your honest scores (1-5) after looking at fitcheck_shot images. A verdict of 'pass' needs every score >= 4 and no open slop tells; otherwise list the fixes and do them, then shoot again. " +
-        "Ending your turn after UI changes is blocked until a passing fit check is recorded (or the user accepts the listed gaps).",
+        "Optional: the full loop and strict mode use it. On a normal page a clean fitcheck_shot is already the check.",
       inputSchema: {
         scores: z.object(Object.fromEntries(CRITERIA.map((c) => [c, z.number().int().min(1).max(5)]))),
         verdict: z.enum(["pass", "fail"]),
@@ -349,7 +343,7 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
     },
     safe(async ({ scores, verdict, fixes, acceptedByUser, exceptions, adopted }) => {
       const low = Object.entries(scores).filter(([, v]) => v < 4);
-      reconcileWorkspace(); // UI edits no hook saw (shell, other tools) count as changes after the shot
+      reconcileWorkspace(); // edits after the shot count
       const { task: t0 } = loadState();
       if (t0 && !t0.fitcheck?.lastShotAt) return text("Shoot the page first: fitcheck_shot({ url }). A fit check needs the measured, full-page capture.", true);
       // Write times only matter when the content differs: a script that rewrote the same bytes after the shot changed nothing.
@@ -358,8 +352,6 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
       const exc = [...(t0?.fitcheck?.exceptions || []).filter((e) => !(exceptions || []).some((n) => n.rule === e.rule)), ...(exceptions || [])];
       const excused = (b) => exc.some((e) => String(b).includes(`: ${e.rule}:`));
       const blockers = (t0?.fitcheck?.blockers || []).filter((b) => !excused(b));
-      const owed = verdict === "pass" ? adoptedOwed(t0, adopted) : [];
-      if (owed.length) return text(`Can't pass yet: ${owed.map((a) => (a.readAt ? `say how ${a.name} was applied` : `${a.name} was installed but never read: drip_guide adopted/${a.name}, then apply it`)).join("; ")}. Then fitcheck_done({ ..., adopted: [{ name, how }] }).`, true);
       if (adopted?.length)
         updateState((st) => {
           for (const g of adopted) {
@@ -367,7 +359,7 @@ Adjectives: ${dir.adjectives.join(", ")} · Palette: ${dir.palette.join(" ")} ·
             if (a) a.how = g.how;
           }
         });
-      // UI lint errors (shadcn/lint, react-doctor, design.md, token drift) from the files this task wrote: external linters run here, not in the hooks.
+      // UI lint errors (shadcn/lint, react-doctor, design.md, token drift) from the files this task wrote: external linters run here.
       if (verdict === "pass" && !acceptedByUser) {
         const files = [...new Set((t0?.uiWrites || []).map((w) => path.relative(projectDir(), path.resolve(projectDir(), w.file))))].filter((f) => f && !f.startsWith(".."));
         if (files.length) {

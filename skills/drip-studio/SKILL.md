@@ -2,6 +2,7 @@
 name: drip-studio
 description: Original artwork and visual production - generated patterns and motifs, shader or gradient backdrops, device mockups with the user's real screenshot, 3D scenes, Blender stills and recorded animation frames. Use when a page or brand needs original artwork instead of stock (art_generate, shader_hero, scene_render, mockup_render).
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Studio (Drip)

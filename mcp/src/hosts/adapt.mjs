@@ -21,7 +21,7 @@ export function adaptText(text, host) {
   const t = HOST_TERMS[host];
   if (!t) return text;
   let s = text.replace(/mcp__plugin_drip_drip__/g, "");
-  // Plain-text hook messages: "Load its tools with ToolSearch select:a,b." / "Tools not loaded: ToolSearch select:a,b."
+  // Plain-text messages: "Load its tools with ToolSearch select:a,b." / "Tools not loaded: ToolSearch select:a,b."
   s = s.replace(/(?:Load its tools with |Tools not loaded: |If the drip_\* tools are not loaded, )?ToolSearch select:[^\s`]+?(?=[\s.`]|$)\.?/g, "").replace(/ {2,}/g, " ");
   // The "load the deferred tools" step exists only in Claude Code.
   s = s.replace(/\*\*0\. Load the tools\*\*[^\n]*/g, `**0. Tools.** The drip_* tools come from the Drip MCP server (drip_start, drip_brief, drip_status, drip_guide first). ${SERVER_NOTE}`);
@@ -116,22 +116,15 @@ export function criticToml(pluginRoot) {
   return `name = "drip-critic"\ndescription = ${JSON.stringify(CRITIC_DESCRIPTION)}\ndeveloper_instructions = '''\n${body}\n'''\n`;
 }
 
-const GATES = {
-  full: "Drip enforces its loop with hooks on this host: UI writes and ending the turn are checked.",
-  partial: "Drip's hooks on this host cover UI writes but not ending the turn: before you finish, call drip_status, run fitcheck_done and drip_end yourself.",
-  none: "This host has no write or stop hooks, so nothing forces the loop. Follow it anyway: call drip_status before writing UI and before finishing, run fitcheck_shot, the critic and fitcheck_done, then drip_end.",
-};
-
 /** The always-on rule text (AGENTS.md block, Cursor rule, OpenCode instructions). */
-export function hostRules(host, enforcement = "full") {
+export function hostRules(host) {
   const t = HOST_TERMS[host];
-  return `# Drip (design process)
+  return `# Drip
 
-Drip is a design-process toolset on this machine: the \`drip_*\`, \`refs_*\`, \`board_*\`, \`critic_*\`, \`fitcheck_*\` and related MCP tools plus the \`drip\` skills. It is opt-in: use it when the user asks for Drip or for a real design process on visual work (a page, screen, site, dashboard, component, logo or redesign). Otherwise do not start it.
+Drip is a design toolbox on this machine (the Drip MCP tools and the \`drip\` skill). Use it only when the user asks for Drip or for design work in its own right. Ordinary code changes and small UI edits don't need it, and nothing in it blocks you.
 
-- Start with \`drip_start\` and follow what it returns. Lost? \`drip_status\` gives the next call.
-- ${GATES[enforcement]}
-- Independent review: where Drip says "Agent drip:critic", ${t.callCritic}. Give it only what \`critic_prepare\` returns, then pass its verdict to \`critic_record\`. Do not review your own work in its place.
+- \`drip_start\` sizes the job and returns a short plan; \`drip_guide <topic>\` has the design rules and the motion skills.
+- A review happens only when the user asks: ${t.callCritic}, with what \`critic_prepare\` returns.
 - ${SERVER_NOTE}${t.note ? `\n- ${t.note}` : ""}
 - Ask the user the intake questions in chat, material first, then record the answers with \`drip_brief\`.
 - Many calls in a row? Code Mode: \`drip_search\` finds tool signatures, \`drip_execute\` runs one sandboxed script that calls them.

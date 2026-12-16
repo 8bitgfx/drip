@@ -226,7 +226,7 @@ test("fitcheck_shot carries the craft numbers; fitcheck_done refuses a craft err
     assert.match(clean.t, /Colour split \(60\/30\/10\): desktop 1440px: dominant [\d.]+% · secondary [\d.]+% · accent [\d.]+%/, "the split is in numbersOnly output");
     assert.doesNotMatch(clean.t, /craft\//);
     const bad = await call("fitcheck_shot", { url: "padding-mismatch.html", app: true, images: "small" });
-    assert.match(bad.t, /MEASURED BLOCKERS[\s\S]*craft\/padding-mismatch/);
+    assert.match(bad.t, /craft\/padding-mismatch/);
     const refused = await call("fitcheck_done", { scores, verdict: "pass", fixes: [] });
     assert.equal(refused.r.isError, true);
     assert.match(refused.t, /craft\/padding-mismatch/);

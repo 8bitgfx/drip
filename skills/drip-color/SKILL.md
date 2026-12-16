@@ -2,6 +2,7 @@
 name: drip-color
 description: Colour rules - palettes, harmonies, 60/30/10 proportion, brand and accent colour, tinted neutrals, OKLCH ramps, contrast, dark mode, state colours, gradients, grain and palettes taken from a reference image. Use when choosing or fixing colour, or when a UI looks generic, flat, too colourful or AI-made. Part of Drip.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Colour (Drip)

@@ -6,25 +6,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { builderMarkdown, commandSkills, criticMarkdown, hostRules } from "./adapt.mjs";
 import { baseChecks, check, requireBuilt, summarize } from "./checks.mjs";
-import { Changes, SKILL_MARK, hookFile, readManifest, serverFile, undoManifest } from "./common.mjs";
+import { Changes, SKILL_MARK, readManifest, serverFile, undoManifest } from "./common.mjs";
 import { copyRuntime, pluginDescription, pluginVersion, writeJsonFile } from "./packages.mjs";
 
 export const meta = {
   id: "antigravity",
   label: "Antigravity",
   kind: "native",
-  summary: "Antigravity (agy): a plugin with the local Drip server, skills, hooks (write gate, stop gate), critic and builder subagents, an always-on rule.",
-  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "supported", writeHook: "supported", stopHook: "supported", sessionStart: "supported", criticSubagent: "supported", mcpApps: "unknown" },
+  summary: "Antigravity (agy): a plugin with the local Drip server, skills, critic and builder subagents, an always-on rule.",
+  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "supported", criticSubagent: "supported", mcpApps: "unknown" },
 };
 
 /** Keys plugin.json may hold (the schema has additionalProperties: false). */
 export const MANIFEST_KEYS = ["$schema", "name", "displayName", "description", "version", "logo", "suggestedPrompts", "skills", "author", "homepage", "repository", "license", "keywords", "extensions"];
 
 export const REPOSITORY = "https://github.com/8bitgfx/drip";
-
-// Antigravity's own file tools, as far as known (unverified); the adapter also matches by pattern.
-export const WRITE_TOOLS = "write_to_file|replace_file_content|multi_replace_file_content";
-export const MCP_START = "drip_start|drip_drip_start";
 
 const dirs = (o) => ({
   staging: path.join(o.home, ".drip", "hosts", "antigravity-plugin"),
@@ -48,22 +44,6 @@ export function mcpConfig(o) {
   return { mcpServers: { drip: { command: o.node, args: [serverFile(o)], env: { DRIP_HOST: "antigravity" } } } };
 }
 
-/** Antigravity hooks.json: { "<hookName>": { "<Event>": [{ matcher?, hooks: [{ command, timeout }] }] } }. */
-export function hooksJson(o) {
-  const h = (ev) => ({ command: `${o.node} "${hookFile(o, "antigravity")}" ${ev}`, timeout: 10 });
-  return {
-    drip: {
-      SessionStart: [{ hooks: [h("session-start")] }],
-      PreToolUse: [{ matcher: WRITE_TOOLS, hooks: [h("pre-write")] }],
-      PostToolUse: [
-        { matcher: WRITE_TOOLS, hooks: [h("post-write")] },
-        { matcher: MCP_START, hooks: [h("post-write")] },
-      ],
-      Stop: [{ hooks: [h("stop")] }],
-    },
-  };
-}
-
 export const ruleFile = (text) => `---\ntrigger: always_on\n---\n\n${text}`;
 
 /** Everything in the plugin that is text, as { relPath: content }. `o` is a template (placeholder root) or the real install. */
@@ -72,15 +52,14 @@ export function pluginFiles(o, root) {
   const json = (rel, data) => (out[rel] = `${JSON.stringify(data, null, 2)}\n`);
   json("plugin.json", pluginJson(root));
   json("mcp_config.json", mcpConfig(o));
-  json("hooks.json", hooksJson(o));
   out["agents/critic.md"] = criticMarkdown("antigravity", root);
   out["agents/builder.md"] = builderMarkdown("antigravity", root);
-  out["rules/AGENTS.md"] = ruleFile(hostRules("antigravity", "full"));
+  out["rules/AGENTS.md"] = ruleFile(hostRules("antigravity"));
   Object.assign(out, commandSkills("antigravity", root));
   return out;
 }
 
-/** Build the whole plugin folder at `dest`: the runtime (server, hook adapters, adapted skills, data) plus the files above. */
+/** Build the whole plugin folder at `dest`: the runtime (server, adapted skills, data) plus the files above. */
 export function buildPlugin(o, dest) {
   copyRuntime(o.pluginRoot, dest, "antigravity");
   fs.rmSync(path.join(dest, "agents"), { recursive: true, force: true }); // Claude-format agents would be loaded as Antigravity agents
@@ -150,7 +129,7 @@ export async function install(o) {
   ch.track({ kind: "dir", path: dest });
   ch.save({ viaAgy, agy: agy || null });
   if (!agy) warnings.push(`agy was not found on PATH, so the plugin was copied to ${dest}. Antigravity loads plugins from there; if it does not, install agy and run \`agy plugin install ${dest}\`.`);
-  warnings.push("The plugin's file layout, the hook payloads and the write tool names follow the published docs and were not run in Antigravity. The first hook payload is saved to ~/.drip/hosts/antigravity-payload.json (values shortened) so a real run can confirm them.");
+  warnings.push("The plugin's file layout follows the published docs and was not run in Antigravity.");
   warnings.push("Antigravity prefixes a plugin's MCP tool names; the skills tell the agent to use the names its tool list shows.");
   return { ok: true, host: meta.id, dryRun: o.dryRun, plugin: dest, viaAgy, actions: ch.actions, warnings, restart: "Restart Antigravity (or start a new session) to load the plugin." };
 }
@@ -164,7 +143,7 @@ export async function uninstall(o) {
 
 export async function doctor(o) {
   const d = dirs(o);
-  const checks = baseChecks(o, ["antigravity"]);
+  const checks = baseChecks(o);
   const where = [d.target, d.staging].find((p) => fs.existsSync(path.join(p, "plugin.json")));
   checks.push(onPath(o, "agy") ? check("agy", "ok", "agy is on PATH") : check("agy", "info", "agy is not on PATH (Antigravity CLI not installed here)"));
   if (!where) {

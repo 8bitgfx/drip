@@ -2,6 +2,7 @@
 name: drip-app
 description: Rules for app UI people work in - dashboards, admin panels, settings, data tables, forms, navigation, charts and KPI tiles, and empty, loading, error and permission states. Use when building, redesigning or reviewing such screens.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # App UI (Drip)

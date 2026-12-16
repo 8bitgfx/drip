@@ -1,8 +1,8 @@
 // Claude Desktop / Cowork. Two ways in, both local:
 //  1. install: add Drip to claude_desktop_config.json (chat and Cowork get the MCP tools).
 //  2. `npm run build:hosts -- --mcpb`: a drip.mcpb Desktop Extension (double-click / Settings > Extensions) with the server bundled.
-// Claude Desktop chat has no hooks or subagents, so the write/stop/critic gates are unsupported there. Cowork can load the Claude Code
-// plugin (skills, commands, local MCP, sub-agents, hooks), which is the existing .claude-plugin: see docs/HOSTS.md.
+// Claude Desktop chat has no subagents, so there is no independent critic there. Cowork can load the Claude Code
+// plugin (skills, commands, local MCP, sub-agents), which is the existing .claude-plugin: see docs/HOSTS.md.
 // Never edits the real config unless called with the real home: tests pass a temp home.
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ export const meta = {
   label: "Claude Desktop / Cowork",
   kind: "native",
   summary: "Claude Desktop chat and Cowork: local MCP via claude_desktop_config.json or a .mcpb extension. Gates need the Cowork plugin; plain chat has none.",
-  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "partial", writeHook: "unsupported", stopHook: "unsupported", sessionStart: "unsupported", criticSubagent: "partial", mcpApps: "unknown" },
+  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "partial", criticSubagent: "partial", mcpApps: "unknown" },
 };
 
 /** Where claude_desktop_config.json is. On Windows the Store (MSIX) build reads a redirected copy under Packages. */
@@ -64,7 +64,7 @@ export async function install(o) {
   }
   ch.save();
   if (!o.project) warnings.push('Claude Desktop does not tell a server which project you are in. Set "env": { "DRIP_PROJECT_DIR": "<your project folder>" } on the drip entry (or install with a project folder), otherwise Drip works in the folder Claude Desktop starts it in.');
-  warnings.push("Claude Desktop chat has no hooks or subagents: the write gate, stop gate and independent critic are unsupported in plain chat. In Cowork, install the Drip plugin (the .claude-plugin in this repo) to get skills, sub-agents and hooks.");
+  warnings.push("Claude Desktop chat has no subagents, so the independent critic is not available in plain chat. In Cowork, install the Drip plugin (the .claude-plugin) to get it.");
   warnings.push('Claude Desktop starts the server with "node" from PATH. If Node is not on the PATH of GUI apps, edit the entry to the full path of node.');
   return { ok: true, host: meta.id, dryRun: o.dryRun, configFile: file, actions: ch.actions, warnings, restart: "Quit Claude Desktop completely (tray icon too) and start it again." };
 }
@@ -78,7 +78,7 @@ export async function uninstall(o) {
 }
 
 export async function doctor(o) {
-  const checks = baseChecks(o, []);
+  const checks = baseChecks(o);
   const cands = configCandidates(o);
   const found = cands.filter((f) => fs.existsSync(f));
   checks.push(found.length ? check("host", "ok", `config: ${found.join(", ")}`) : check("host", "info", `no claude_desktop_config.json yet (looked in ${cands.join(", ")})`));
@@ -93,6 +93,6 @@ export async function doctor(o) {
     }
   }
   if (found.length > 1) checks.push(check("msix", "info", "Both a Store (MSIX) and a classic config exist; the Store app reads the one under Packages\\Claude_*"));
-  checks.push(check("gates", "info", "Plain Claude Desktop chat: no hooks, no subagents (write, stop and critic gates unsupported). Cowork plugin: skills, sub-agents, hooks (hook firing on Windows reported unreliable)."));
+  checks.push(check("critic", "info", "Plain Claude Desktop chat has no subagents, so no independent critic. The Cowork plugin has it."));
   return summarize(meta.id, checks);
 }

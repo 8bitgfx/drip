@@ -1,16 +1,20 @@
 ---
 name: drip
-description: Use when the user asks for Drip (/drip:ui, /drip:logo) or for real design work on visual UI ("design this properly", "make it beautiful", "make it not look AI-made", "redesign this page", "make me a logo"): a landing page, app screen, site, dashboard, component or logo, in any stack. Drip is the design director: it looks at proven work, follows a Muse and writes a Book, deals options for layout, palette and type, builds from finished library pieces with one or two builders, and checks the result.
+description: Use only when the user asks for Drip by name or runs a /drip command. A design toolbox for UI, logos, illustration and motion. Not for ordinary code changes or small UI edits.
 user-invocable: false
 ---
 
 # Drip
 
-1. **Load the tools in one call.** ToolSearch `select:mcp__plugin_drip_drip__drip_start,mcp__plugin_drip_drip__drip_status,mcp__plugin_drip_drip__drip_guide`. `drip_start` names the rest for the loop it picks. Nothing loads: tell the user to reconnect `plugin:drip:drip` in `/mcp`, and stop.
-2. **`drip_start({ task })`** with the request in the user's words. It returns the task, the first calls, and two guides: `taste.md` (what good looks like) and the loop (`fast.md` for pages; the full playbook for brand work or when asked; a logo gets the logo guide). Read both; they are the instructions. Before any UI you write the Book (`drip_book`): the Muse you follow, the one idea, the Signature, what the design refuses.
-3. **Follow the first calls.** Lost at any point: `drip_status` shows what is done and the exact next call.
-4. **Finish with `drip_end`.**
+1. `drip_start({ task })` with the request in the user's words. It sizes the job and returns a short plan with the taste rules. (Not in your tools? ToolSearch `select:mcp__plugin_drip_drip__drip_start,mcp__plugin_drip_drip__drip_guide,mcp__plugin_drip_drip__fitcheck_shot`. If nothing loads, design with the rules below and tell the user the Drip server isn't connected.)
+2. Follow the plan as far as it helps. Nothing is enforced. For a tweak, just make the change.
+3. Read deeper only when a step needs it: `drip_guide type | color | layout | app | landing | components | icons | copy | a11y | mobile | craft | apple`, and Emil Kowalski's skills: `drip_guide animate | choreograph | gestures | fix-layout-shift | interrupt-ui | break-ui | mobile-native | apple-design | pick-ui-library | prototype` (`ask-emil` says which fits).
 
-**A link the user sends** (a skill, plugin or design-rules repo: GitHub, skills.sh, ui-skills.com…) is installed, not skimmed: `skill_adopt({ url })` puts it in this IDE's skills folder, `drip_guide adopted/<name>` reads it in, and you apply it to the request. The task can't finish until you say how it was used. Brand DESIGN.md systems (Stripe, Linear, Ferrari… 83 of them) are a Muse source: `muse_system`.
+The short version:
+- Build inside the app the feature belongs to, in its own system.
+- One job per screen; show state and data as pictures, not paragraphs.
+- Real logos and brand colours for real products. Pickers, not typed paths.
+- Nothing jumps; everything answers on press; motion can be interrupted.
+- Apple's principles, never an iPhone costume.
 
-Other hosts (Codex and others): `docs/HOSTS.md`. Topic guides on demand: `drip_guide type | color | layout | motion | imagery | icons | copy | landing | app | mobile | a11y | logo | craft | apple | effects`.
+A link the user sends to a skill or design-rules repo: `skill_adopt({ url })` installs it, `drip_guide adopted/<name>` reads it.

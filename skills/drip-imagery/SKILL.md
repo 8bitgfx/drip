@@ -2,6 +2,7 @@
 name: drip-imagery
 description: Picture rules - hero images, photos, illustrations, renders, textures, image prompts, alt text, licences and performance. Use when a page or screen needs pictures, or shows empty image boxes, gradient placeholders, stock-looking art or drawn SVG scenes.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Imagery (Drip)

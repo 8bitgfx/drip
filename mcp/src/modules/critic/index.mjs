@@ -1,7 +1,6 @@
 // The Critic: an independent, harsh reviewer (the drip:critic subagent, Sonnet, no conversation history).
 // critic_prepare renders what is to be judged into image files and writes the exact prompt;
-// Claude launches the subagent with it; critic_record stores the verdict. A PostToolUse hook on the
-// Agent tool records that the subagent really ran, so a verdict can't be invented.
+// Claude launches the subagent with it; critic_record stores the verdict.
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -11,7 +10,7 @@ import { renderSvg, renderUrl, rendersDir, stamp } from "../../core/render.mjs";
 import { capture, captureStates, formatAudit, judgeAudit, STEP } from "../../core/cdp.mjs";
 import { progress, safe, text } from "../../core/result.mjs";
 import { launchLine, writeBrief } from "../../core/briefs.mjs";
-import { agentsRunning, criticRounds, isPersuade, loadState, updateState } from "../../core/state.mjs";
+import { criticRounds, isPersuade, loadState, updateState } from "../../core/state.mjs";
 import { artifactRev } from "../../core/evidence.mjs";
 import { offDirectionFixes, recordFeedback } from "../../core/memory.mjs";
 import { projectContext } from "../../core/project.mjs";
@@ -199,10 +198,6 @@ export function register(server, ctx) {
       context = cleaned.context;
       const contextNote = cleaned.dropped.length ? `Context trimmed (${cleaned.dropped.join(", ")}): the critic gets facts only, never a case for the work.` : "";
       const { task } = loadState();
-      // The critic judges the finished page once: a review while a builder is still writing a section is a wasted round.
-      const building = kind === "build" ? agentsRunning(task).filter((a) => /builder/i.test(a.type)) : [];
-      if (building.length)
-        return text(`${building.length} builder${building.length > 1 ? "s are" : " is"} still writing sections. Wait for ${building.length > 1 ? "them" : "it"} to finish, then page_stitch and one fitcheck_shot; the critic judges the finished page, once.`, true);
       const prevRounds = (task?.critic?.records || []).filter((r) => r.kind === kind);
       // The user said "decide for me": that standing answer covers one more round without a question.
       const decided = task?.intake?.max === 0;
@@ -456,7 +451,7 @@ export function register(server, ctx) {
     {
       title: "Record the critic's verdict",
       description:
-        "Store the drip:critic subagent's verdict (copy its numbers and words; don't soften them). Only works after the subagent actually ran. " +
+        "Store the drip:critic subagent's verdict (copy its numbers and words; don't soften them). Record only what a review really said, never your own opinion as the critic's. " +
         "verdict: pass (ship it / show it), revise (fix the listed problems), reject (start over / replace). For directions, include perDirection so the board shows the critic's ranking. " +
         'Example: critic_record({ kind: "build", verdict: "revise", scores: { concept: 6, typography: 4 }, worst: "the hero has nothing to look at: a headline on a flat ground", fixes: ["put the real product UI as layered cards beside the headline", "cut the three equal cards"], summary: "competent template, not a portfolio anyone remembers" })',
       inputSchema: {
@@ -474,11 +469,6 @@ export function register(server, ctx) {
     },
     safe(async (rec) => {
       const { task } = loadState();
-      if (task && !task.skipped) {
-        const pending = task.critic?.pending;
-        const ran = (task.critic?.runs || []).some((r) => !pending || r >= pending.at);
-        if (!ran) return text('No drip:critic run found after critic_prepare. Launch it: Agent({ subagent_type: "drip:critic", prompt: <prompt from critic_prepare> }). Then record its verdict.', true);
-      }
       // The Book's swap test: a design that works with a competitor's name on it is capped at 6, and refuse-list hits block a pass.
       const swapFailed = rec.swapTest === "fail" || /\bswap test\b[^.\n]{0,24}\bfail/i.test([rec.worst, rec.summary, ...(rec.fixes || [])].join(" "));
       if (swapFailed) {

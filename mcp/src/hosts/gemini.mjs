@@ -13,8 +13,8 @@ export const meta = {
   id: "gemini",
   label: "Gemini CLI",
   kind: "native",
-  summary: "Gemini CLI (legacy, replaced by Antigravity for consumer tiers): an extension with the local Drip server, /drip:* commands, skills, hooks and a critic subagent (preview).",
-  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "supported", writeHook: "supported", stopHook: "supported", sessionStart: "supported", criticSubagent: "partial", mcpApps: "unknown" },
+  summary: "Gemini CLI (legacy, replaced by Antigravity for consumer tiers): an extension with the local Drip server, /drip:* commands, skills and a critic subagent (preview).",
+  capabilities: { mcpTools: "supported", imageResults: "unknown", skills: "supported", criticSubagent: "partial", mcpApps: "unknown" },
 };
 
 const dirs = (o) => ({ ext: path.join(o.home, ".drip", "hosts", "gemini-extension") });
@@ -30,28 +30,11 @@ export function extensionJson(root, context = "GEMINI.md") {
   };
 }
 
-/** hooks/hooks.json: { hooks: { <Event>: [{ matcher?, hooks: [{ type, command, timeout (ms) }] }] } }. Exit 2 blocks, stderr is the reason. */
-export function hooksJson() {
-  const h = (ev) => ({ type: "command", command: `node "\${extensionPath}/hooks/hosts/gemini.mjs" ${ev}`, timeout: 10000 });
-  return {
-    hooks: {
-      SessionStart: [{ hooks: [h("session-start")] }],
-      BeforeTool: [{ matcher: "write_file|replace", hooks: [h("pre-write")] }],
-      AfterTool: [
-        { matcher: "write_file|replace", hooks: [h("post-write")] },
-        { matcher: "drip_start", hooks: [h("post-write")] },
-      ],
-      AfterAgent: [{ hooks: [h("stop")] }],
-    },
-  };
-}
-
 /** The text files of the extension (everything but the runtime), as { relPath: content }. */
 export function extensionFiles(root) {
   const out = {};
   out["gemini-extension.json"] = `${JSON.stringify(extensionJson(root), null, 2)}\n`;
-  out["GEMINI.md"] = hostRules("gemini", "full");
-  out["hooks/hooks.json"] = `${JSON.stringify(hooksJson(), null, 2)}\n`;
+  out["GEMINI.md"] = hostRules("gemini");
   out["agents/critic.md"] = criticMarkdown("gemini", root);
   Object.assign(out, geminiCommands(root), commandSkills("gemini", root));
   return out;
@@ -91,7 +74,7 @@ export async function install(o) {
   ch.save({ linked });
   if (!gemini) warnings.push(`gemini was not found on PATH. When it is installed, run: gemini extensions link ${d.ext}`);
   warnings.push("Gemini CLI was superseded by the Antigravity CLI on 2026-06-18 for consumer tiers; use `drip install --agent antigravity` there. This extension is for Gemini CLI installs that remain (enterprise).");
-  warnings.push("The extension layout, hook payloads and exit-code behaviour follow the published docs and were not run in Gemini CLI. Subagents are a preview feature there.");
+  warnings.push("The extension layout follows the published docs and were not run in Gemini CLI. Subagents are a preview feature there.");
   return { ok: true, host: meta.id, dryRun: o.dryRun, extension: d.ext, linked, actions: ch.actions, warnings, restart: "Start a new Gemini CLI session; /drip:ui and the other commands load from the extension." };
 }
 
@@ -104,7 +87,7 @@ export async function uninstall(o) {
 
 export async function doctor(o) {
   const d = dirs(o);
-  const checks = baseChecks(o, ["gemini"]);
+  const checks = baseChecks(o);
   checks.push(onPath(o, "gemini") ? check("gemini", "ok", "gemini is on PATH") : check("gemini", "info", "gemini is not on PATH (Gemini CLI not installed here)"));
   if (!fs.existsSync(path.join(d.ext, "gemini-extension.json"))) {
     checks.push(check("extension", "warn", "Drip extension folder not built", "Run: drip install --agent gemini"));
@@ -115,8 +98,6 @@ export async function doctor(o) {
     const m = JSON.parse(fs.readFileSync(path.join(d.ext, "gemini-extension.json"), "utf8"));
     const rel = String(m.mcpServers?.drip?.args?.[0] || "").replace("${extensionPath}${/}", "").split("${/}").join("/");
     checks.push(rel && fs.existsSync(path.join(d.ext, rel)) ? check("mcp", "ok", "gemini-extension.json points at the Drip server") : check("mcp", "fail", `gemini-extension.json points at a missing file: ${rel}`, "Run: drip install --agent gemini"));
-    JSON.parse(fs.readFileSync(path.join(d.ext, "hooks", "hooks.json"), "utf8"));
-    checks.push(check("hooks", "ok", "hooks/hooks.json parses"));
   } catch (e) {
     checks.push(check("extension-files", "fail", e.message));
   }

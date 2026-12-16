@@ -2,6 +2,7 @@
 name: drip-direction
 description: The direction step of Drip's full loop - choosing a look and committing to it as a thesis, with genres and their breaks_if tokens, the Tasteful AI anti-genre and alternatives that really differ. Use when a style is open, a design looks generic, or after a moodboard choice, before tokens or UI.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Direction (Drip)

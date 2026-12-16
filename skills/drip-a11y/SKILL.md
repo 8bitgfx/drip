@@ -2,6 +2,7 @@
 name: drip-a11y
 description: Accessibility rules for interactive UI - contrast, focus rings, keyboard use, screen readers, ARIA, form labels and errors, reduced motion, touch targets, alt text and WCAG 2.2 AA. Use when building or reviewing a UI, or when code removes outlines, uses clickable divs, placeholder-only inputs or colour-only status.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Accessibility (Drip)

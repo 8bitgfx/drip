@@ -2,6 +2,7 @@
 name: drip-polish
 description: Final details pass on UI before it ships - shadows and borders, nested radius, optical alignment, tabular numbers, text wrapping, image outlines, focus rings, and empty, loading, error and long-content states. Use when something feels off, looks cheap or isn't crisp.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Polish (Drip)

@@ -1,5 +1,4 @@
 // Static slop / polish checks. Rules are data: content/data/slop.json (+ <project>/.drip/slop.json).
-// No dependencies: the PostToolUse hook imports this file directly.
 import fs from "node:fs";
 import path from "node:path";
 import { packDir } from "../../core/packs.mjs";

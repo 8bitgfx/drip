@@ -2,6 +2,7 @@
 name: drip-productshots
 description: Faux product UI as illustration - hero product shots, feature-card and bento pictures, browser, app and phone frames, notifications, terminals, chat threads and animated demos with a cursor. Use when mocking up a product UI, even if nobody says faux UI.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Product shots (Drip)

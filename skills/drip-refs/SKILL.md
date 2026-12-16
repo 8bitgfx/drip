@@ -2,6 +2,7 @@
 name: drip-refs
 description: How to gather and study design references - queries from several angles, fanning out through tags and designers, viewing originals full size and studying with measured values. Use when looking for references or inspiration for a page, screen, component, logo or brand, and before writing new UI.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # References (Drip)

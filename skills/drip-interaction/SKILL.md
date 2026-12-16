@@ -2,6 +2,7 @@
 name: drip-interaction
 description: Interaction rules - hover, press, focus-visible, disabled, loading and selected states, tooltips, popovers, menus, dialogs, drag, feedback, optimistic updates, undo, forms and validation, plus motion: whether something should move, curve, duration, springs, stagger, reduced motion, frame budget. Use when building or reviewing how UI responds to people or animates, or when it feels unresponsive, janky or slow.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Interaction (Drip)

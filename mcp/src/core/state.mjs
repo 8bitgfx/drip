@@ -1,6 +1,5 @@
 // Per-project task state in <project>/.drip/state.json, and the gates computed from it.
-// The MCP writes it as Claude works; the hooks read it to decide what to allow.
-// No dependencies: hooks import this file directly.
+// The server writes it as the agent works. No dependencies beyond node and core/.
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_TASK_TTL_MS, deleteSessionFile, ensureProjectDrip, pluginVersion, projectDir, projectDripDir, renewWorkspace, sessionDir, setWorkspaceSession, writeSessionFile } from "./paths.mjs";
@@ -14,7 +13,7 @@ import { tryLock, writeJsonAtomic } from "./jsonstore.mjs";
 const EMPTY = () => ({ version: 2, tasks: {}, sessions: {}, history: [] });
 
 // Who is asking. The MCP server (one per session) remembers its task in memory and knows its session
-// from CLAUDE_CODE_SESSION_ID; hooks pass the session_id Claude Code gives them (setIdentity).
+// from CLAUDE_CODE_SESSION_ID; the CLI passes a session id (setIdentity).
 const me = { session: process.env.CLAUDE_CODE_SESSION_ID || null, server: false, taskId: null };
 export function setIdentity({ session, server } = {}) {
   if (session) me.session = session;
@@ -38,18 +37,18 @@ export function actor(cwd) {
 // ---- liveness: a task is alive while somebody touches it ----
 // touchedAt (ms) is refreshed by every state write of the owning session and by the server's heartbeat while it lives. It
 // replaces asking the OS whether a pid still runs (Windows hands pids out again). Three clocks:
-//   live      touched within config.taskTtlMs (6 h): hooks act on it
+//   live      touched within config.taskTtlMs (6 h): Drip acts on it
 //   active    touched within 12 min (two missed heartbeats): its session is still around
 //   pruned    untouched for 7 days: dropped on the next write
 export const HEARTBEAT_MS = 5 * 60e3;
 export const TASK_ACTIVE_MS = 12 * 60e3;
 export const PRUNE_MS = 7 * 864e5;
-const SERVER_VERSION = pluginVersion(); // what this process was started from (hooks compare it with the files on disk)
+const SERVER_VERSION = pluginVersion(); // what this process was started from 
 
 const stampOf = (v) => (typeof v === "number" ? v : Date.parse(v) || 0);
 const touchedOf = (t) => stampOf(t?.touchedAt) || stampOf(t?.startedAt);
 
-/** Is the task fresh enough for the hooks to act on? (`config` optional: config.taskTtlMs, default 6 h.) */
+/** Is the task fresh enough to act on? (`config` optional: config.taskTtlMs, default 6 h.) */
 export function liveTask(t, config, now = Date.now()) {
   return !!t && now - touchedOf(t) < (config?.taskTtlMs ?? DEFAULT_TASK_TTL_MS);
 }
@@ -86,7 +85,7 @@ function ownedByOther(t, raw) {
 /**
  * The id of this session's task, or null. A task is this session's only when it started or bound it (the sessions map, or
  * ownerSession). Nothing is adopted: a task with no owner, or another session's leftover, never gates or records anything
- * here (a leftover once took over a new session and its Stop hook demanded checks for work it never did). Continuing an
+ * here (a leftover once took over a new session and demanded checks for work it never did). Continuing an
  * old task is explicit: drip_status({ resume: true }). No session id at all (the CLI): only the task `--task` or DRIP_TASK names.
  */
 function resolveId(raw) {
@@ -111,7 +110,7 @@ function claim(raw, task, cwd) {
   if (!owner) return;
   task.ownerSession = owner;
   raw.sessions[owner] = task.id;
-  // Where this session's task lives: its hooks work in that folder whatever their own project variable says.
+  // Where this session's task lives.
   if (me.server) writeSessionFile(owner, { project: projectDir(cwd), taskId: task.id });
 }
 
@@ -157,7 +156,7 @@ export function listTasks(cwd) {
 // ---- writing: every change is a read-modify-write under a lock ----
 
 /** Run fn(raw) holding state.json's lock and write the result. A busy lock is retried (3 tries, jittered), then the write is
- *  skipped: a hook must never crash or hang the session. Returns false when it was skipped. */
+ *  skipped: bookkeeping must never crash or hang the session. Returns false when it was skipped. */
 function mutate(cwd, fn) {
   ensureProjectDrip(cwd);
   const r = tryLock(statePath(cwd), () => {
@@ -202,7 +201,7 @@ export function resumeOrphan(taskId, cwd) {
   return task;
 }
 
-/** Hooks: remember that `session` works on task `taskId` (after drip_start answered it). */
+/** Remember that `session` works on task `taskId` (after drip_start answered it). */
 export function bindSession(session, taskId, cwd) {
   mutate(cwd, (raw) => {
     if (!session || !raw.tasks[taskId]) return;
@@ -263,22 +262,6 @@ function startHeartbeat() {
     }
   }, HEARTBEAT_MS);
   beat.unref?.();
-}
-
-/** Hooks vs server: the server writes the version it started as; when it differs from the files the hooks run from, say so once per session. */
-export function versionMismatch(session, cwd) {
-  const hooks = pluginVersion();
-  const seen = readRaw(cwd);
-  if (!hooks || !session || !seen.serverVersion || seen.serverVersion === hooks || seen.versionWarned?.[session]) return null; // nothing to say: no write
-  let res = null;
-  mutate(cwd, (raw) => {
-    if (!hooks || !raw.serverVersion || raw.serverVersion === hooks || !session) return;
-    raw.versionWarned = raw.versionWarned || {};
-    if (raw.versionWarned[session]) return;
-    raw.versionWarned[session] = hooks;
-    res = { hooks, server: raw.serverVersion };
-  });
-  return res;
 }
 
 export function loadState(cwd) {
@@ -388,73 +371,18 @@ export function reworkNames(rec) {
   return low.join(", ");
 }
 
-const AGENT_TTL_MS = 10 * 60000;
-
-/** Subagents (the critic, a builder...) launched and not yet finished, newest launch in the last ten minutes. */
-export function agentsRunning(task, now = Date.now()) {
-  return (task?.agents || []).filter((a) => now - Date.parse(a.at) < AGENT_TTL_MS);
-}
-
-/**
- * A hook saw a subagent of `type` start. `id` is the agent's own id (SubagentStart), `tid` the tool call that launched it
- * (PreToolUse of the Agent tool): the launch is recorded first, the id claims it when the agent itself reports in.
- */
-export function agentStarted(type, cwd, { id = null, tid = null } = {}) {
-  updateState((st) => {
-    if (!st.task) return;
-    const list = agentsRunning(st.task);
-    const open = id ? list.find((a) => !a.id && a.type === String(type || "agent")) : null;
-    if (open) open.id = id;
-    else if (!(id && list.some((a) => a.id === id))) list.push({ id, tid, type: String(type || "agent"), at: new Date().toISOString() });
-    st.task.agents = list.slice(-12);
-  }, cwd);
-}
-
-/**
- * A subagent finished (SubagentStop). It goes by its id. Only an agent whose id never reached us (a host without a start
- * event) is found by its type; when nothing matches, nothing is removed (the old "i < 0 ? 0 : i" dropped the wrong one).
- */
-export function finishAgent(id, cwd, type) {
-  updateState((st) => {
-    const list = st.task?.agents;
-    if (!list?.length) return;
-    let i = id ? list.findIndex((a) => a.id === id || a.tid === id) : -1;
-    if (i < 0 && type) i = list.findIndex((a) => !a.id && a.type === type);
-    if (i < 0) return;
-    st.task.agents = list.filter((_, k) => k !== i);
-  }, cwd);
-}
-
 /** The latest critic verdict of a kind ("directions", "build", "logo", "pack", "any"). */
 export function lastCritique(task, kind) {
   return [...(task?.critic?.records || [])].reverse().find((r) => r.kind === kind) || null;
 }
 
-/** Everything still missing before UI may be written. Empty list = allowed. */
-/** Words that ask for a big change to a page that already exists ("make it 10x better", "it's ugly", "redo it"). */
-export const REWORK_WORDS =
-  /\b(\d+x|way|much|lot|far|10 ?times)\s+(more|better|nicer|cooler|prettier)\b|\bmore (beautiful|stunning|premium|polished|exciting|alive|cool|interesting|creative|modern)\b|\b(redo|redesign|rework|rethink|start over|from scratch|overhaul|level it up|take it further)\b|\b(ugly|boring|bland|generic|basic|slop|meh|lifeless|dull)\b|\b(wow|blow (me|my mind) away|stunning|eye[- ]candy)\b|\bmake it (pop|cool|beautiful|amazing|better|nicer|sick|insane)\b/i;
-
-/** A new round on a page that's already built: it needs a fresh look and pieces before UI changes (task.rework). */
-export function reworkMissing(task) {
-  const at = task?.rework?.at;
-  if (!at || task.skipped) return [];
-  const last = task.toolLast || {};
-  const after = (re) => Object.entries(last).some(([k, t]) => re.test(k) && t >= at);
-  const missing = [];
-  if (!after(/^refs_/))
-    missing.push({ need: "a look for this round", how: `the user asked for a big change ("${String(task.rework.prompt || "").slice(0, 80)}"). Look at shipped work that already does what's asked, in ONE message: refs_site on 2-3 sites that are clearly better at it, and refs_gallery for the pattern; name what you take from each` });
-  if (!after(/^(components_find|pieces_preview|parts_preview|parts_list)$/))
-    missing.push({ need: "pieces for this round", how: "one drip_execute with a components_find per upgrade (the hero effect, the cards, the backdrop...), then ONE pieces_preview; build every upgrade on a piece through build_prepare and drip:builder agents, never hand-written effects" });
-  return missing;
-}
-
-/** The Book gate (pure: hooks import this file). drip_book sets task.book = { path, muse, signature, at }. */
+/** The Book step. drip_book sets task.book = { path, muse, signature, at }. */
 export function bookMissing(task) {
   if (task?.book) return [];
   return [{ need: "book", how: "drip_book({ muse, idea, signature, refuse, ... }): who this design follows and what it refuses, before any UI" }];
 }
 
+/** The steps still open before UI. Strict mode (gates.enforce) holds tools on them; otherwise drip_status lists them as advice. */
 export function missingBeforeUi(task, config) {
   if (!task) return [{ need: "task", how: "call drip_start with what you are designing" }];
   if (task.skipped || !config.gates.enforce) return [];
@@ -480,7 +408,6 @@ export function missingBeforeUi(task, config) {
     missing.push(...bookMissing(task));
     if (!task.deal && !task.board?.chosen && !task.board?.adopted && !task.memory?.styleRevision)
       missing.push({ need: "deal", how: 'layout_deal({ kind, trade }) for the hero layout, palette, type and sections (or board_choose / an approved direction)' });
-    missing.push(...reworkMissing(task));
     return missing;
   }
   if (task.size === "full" && g.requireBrief && !task.brief)
@@ -560,7 +487,6 @@ export function missingBeforeUi(task, config) {
       missing.push({ need: "section plan", how: "board_plan: one line per section (hero and footer included) with its idea, its form, the move it takes from a studied reference, its picture source, and two or three eye-candy moments" });
     // The critic is a reality check on the final build, not on the directions: the director ranks those itself.
   }
-  missing.push(...reworkMissing(task));
   return missing;
 }
 
@@ -609,7 +535,7 @@ export function evidenceStale(task) {
   return stale;
 }
 
-/** True when UI changed after the last fit check (so Claude must not end its turn yet). */
+/** Strict mode: UI changed after the last fit check, so the task can't close yet. */
 export function needsFitcheck(task, config) {
   if (!task || task.skipped || !config.gates.enforce || !config.gates.requireFitcheck) return false;
   if (!task.lastUiWriteAt) return false;
@@ -635,7 +561,7 @@ export function isUiFile(file, cwd, task) {
   return new RegExp(config.uiFiles, "i").test(f) && !new RegExp(config.ignoreFiles, "i").test(f);
 }
 
-/** Human-readable checklist used by drip_status and the hooks. */
+/** Human-readable checklist used by drip_status. */
 export function checklist(task, config) {
   if (!task) return "No Drip task is active. Call drip_start first.";
   const tick = (ok) => (ok ? "[x]" : "[ ]");
@@ -681,7 +607,6 @@ export function checklist(task, config) {
       ...(rec || g.fastCritic
         ? [`${tick(!!rec && rec.verdict === "pass")} critic once on the finished page${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})${rec.verdict !== "pass" ? " · the user decides: ship with the open points, or one more round" : ""}` : " (before drip_end)"}`]
         : ["[-] critic: optional, when the user asks for a second opinion"]),
-      ...(task.endedUnchecked?.length ? [`[!] ${task.endedUnchecked.length} turn(s) ended unchecked, last: ${task.endedUnchecked.at(-1).why}. Tell the user, then finish the check.`] : []),
     ].join("\n");
   }
   const lines = [`Task: ${task.title}  (${task.mode || "design"}, ${task.size} loop, ${task.surface})${task.packs?.length ? `  packs: ${task.packs.join(", ")}` : ""}${task.skipped ? `  SKIPPED: ${task.skipped}` : ""}`];
@@ -725,7 +650,7 @@ export function currentStyleRevision(task, cwd) {
   }
 }
 
-/** One line for drip_status and the hooks: what this task inherited from the project and what it still needs. */
+/** One line for drip_status: what this task inherited from the project and what it still needs. */
 export function memoryLine(task) {
   const m = task?.memory;
   if (!m) return "";
@@ -738,15 +663,14 @@ export function memoryLine(task) {
 }
 
 /**
- * Fold UI edits Drip never saw (shell edits, hosts without write hooks) into the task as UI writes, so the existing
+ * Fold UI edits Drip never saw (every edit the agent makes with its own tools) into the task as UI writes, so the existing
  * gates (fit check after the last change, critic on the current build) apply to them. Returns the list folded in.
  */
-export function reconcileWorkspace(cwd, { quick = false } = {}) {
+export function reconcileWorkspace(cwd) {
   const { task } = loadState(cwd);
   if (!task || task.skipped) return [];
-  // quick (the Stop hook): only the folders the task snapshotted at drip_start, 800 files, 300 ms.
-  const { unseen } = workspaceDiff(task, cwd, quick ? { max: 800, budgetMs: 300 } : {});
-  const posix = (f) => f.replace(/\\/g, "/"); // hooks record native separators on Windows
+  const { unseen } = workspaceDiff(task, cwd);
+  const posix = (f) => f.replace(/\\/g, "/"); // older records hold native separators on Windows
   // Another session's edits are not this task's: skip files another open task wrote, files that last changed before this task
   // began, and once this task has written UI of its own, files outside its own folders (several sessions share one folder).
   const raw = readRaw(cwd);

@@ -2,6 +2,7 @@
 name: drip-moodboard
 description: The moodboard step of Drip's full loop - choice criteria, 2-3 named directions that differ in idea, style tiles at equal fidelity, the critic's ranking and locking the user's choice. Use when building a board or presenting visual directions ("show me some directions").
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Moodboard (Drip)

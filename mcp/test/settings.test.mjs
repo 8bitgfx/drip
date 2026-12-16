@@ -25,12 +25,15 @@ test("the settings page shows every part and never a key value", async () => {
 });
 
 test("posts change the machine-wide config, keys, kits and the task", async () => {
-  assert.equal(loadConfig(project).gates.fastCritic, true);
-  await settings.applySettings("/switch", new URLSearchParams({ id: "critic", on: "0" }), { cwd: project });
-  assert.equal(loadConfig(project).gates.fastCritic, false);
-  await settings.applySettings("/switch", new URLSearchParams({ id: "builders", on: "0" }), { cwd: project });
-  assert.equal(loadConfig(project).swarm, false);
-  assert.equal(loadConfig(project).gates.enforce, true, "other settings are kept");
+  delete process.env.DRIP_STRICT; // the real defaults
+  for (const [id, read] of [["critic", (c) => c.gates.fastCritic], ["builders", (c) => c.swarm], ["checks", (c) => c.gates.enforce]]) {
+    assert.equal(read(loadConfig(project)), false, `${id} is off until asked for`);
+    await settings.applySettings("/switch", new URLSearchParams({ id, on: "1" }), { cwd: project });
+    assert.equal(read(loadConfig(project)), true, id);
+  }
+  await settings.applySettings("/switch", new URLSearchParams({ id: "checks", on: "0" }), { cwd: project });
+  assert.equal(loadConfig(project).gates.enforce, false);
+  assert.equal(loadConfig(project).gates.fastCritic, true, "other settings are kept");
 
   const keysFile = path.join(home, "keys.json");
   assert.equal(JSON.parse(fs.readFileSync(keysFile, "utf8")).openai, "sk-secret-123");

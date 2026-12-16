@@ -21,17 +21,17 @@ export const KEYS = [
   ["pexels", "Photo search"],
   ["pixabay", "Photo search"],
   ["openverse", "Photo search (openly licensed)"],
-  ["elevenlabs", "Narration for films (ElevenLabs text to speech)"],
-  ["jamendo", "Instrumental music search for films (Jamendo client id, free at devportal.jamendo.com)"],
+  ["elevenlabs", "Narration for videos (ElevenLabs text to speech)"],
+  ["jamendo", "Instrumental music search for videos (Jamendo client id, free at devportal.jamendo.com)"],
 ];
 export const KITS = ["Aceternity Pro", "Magic UI Pro", "bencho Pro", "Breeze UI", "Tailark", "efferd Pro", "Skiper UI", "shadcnblocks"];
 
 /** The switches the page offers: [id, label, help, read(config), patch(on)]. */
 export const SWITCHES = [
-  ["checks", "Checks", "Drip holds UI writes until the work has been looked at, and checks the page before you see it. Off: advice only, nothing is blocked.", (c) => c.gates.enforce !== false, (on) => ({ gates: { enforce: on } })],
-  ["critic", "Critic on every page", "An independent Sonnet review, once, before a page is handed over. Off: offered at the end, run when you ask.", (c) => !!c.gates.fastCritic, (on) => ({ gates: { fastCritic: on } })],
-  ["builders", "Builders", "The session directs and one or two Sonnet builders write the code. Off: the session builds alone.", (c) => c.swarm !== false, (on) => ({ swarm: on })],
-  ["full", "Full process by default", "Moodboard, three directions and a design system before building. Off: the fast loop (a page in about ten minutes).", (c) => c.loop === "full", (on) => ({ loop: on ? "full" : "fast" })],
+  ["checks", "Strict mode", "Drip's tools insist on references, a plan and a page check before a task can close. Off: Drip advises and never blocks.", (c) => c.gates.enforce === true, (on) => ({ gates: { enforce: on } })],
+  ["critic", "Review every page", "An independent review (Sonnet) before a page is handed over. Off: only when you ask.", (c) => !!c.gates.fastCritic, (on) => ({ gates: { fastCritic: on } })],
+  ["builders", "Builders", "One or two Sonnet helpers write long pages while the session directs. Off: the session builds alone, which is faster.", (c) => c.swarm === true, (on) => ({ swarm: on })],
+  ["full", "Full process by default", "Moodboard, three directions and a design system before building. Off: read the app, decide, build, look once.", (c) => c.loop === "full", (on) => ({ loop: on ? "full" : "fast" })],
 ];
 
 

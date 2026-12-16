@@ -2,6 +2,7 @@
 name: drip-icons
 description: Icon rules - choosing, sizing and placing icons from libraries such as Lucide, Phosphor, Tabler or Heroicons, drawing a custom icon set in code (the draw-icons method, ten styles), icon buttons, toolbars, nav icons and integration logos. Use when adding, drawing or fixing icons, or when a screen uses emoji as icons, mixes icon sets or puts an icon on every heading.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Icons (Drip)

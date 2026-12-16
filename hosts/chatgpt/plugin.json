@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "drip",
-  "version": "1.2.0",
-  "description": "Taste for your coding agent. A real designer's process: it asks first, studies references, shows you two directions, builds with real components and checks its work with an independent critic. Works in Claude Code, Codex, Cursor and any MCP agent. Opt-in: it only steps in when you start it.",
+  "version": "2.0.0",
+  "description": "Design taste for your coding agent, on request. Builds inside your app, follows Apple's principles, uses real components, icons and logos, and includes Emil Kowalski's motion and UI skills. No hooks: it never blocks, and only steps in when you ask. Works in Claude Code, Codex, Cursor and any MCP agent.",
   "author": {
     "name": "Drip contributors"
   },
@@ -17,11 +17,10 @@
   ],
   "extensions": {
     "com.openai": {
-      "hooks": "hooks/hooks.json",
       "requires_local_executor": true,
       "interface": {
         "displayName": "Drip",
-        "shortDescription": "A real designer's process: references, moodboards, design systems, fit checks."
+        "shortDescription": "Design taste, references, components and motion craft, on request."
       }
     }
   }

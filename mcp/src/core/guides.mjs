@@ -3,11 +3,14 @@
 //   skills/drip-<topic>/reference/<x>.md    -> topic "<topic>/<x>"      (e.g. "color/dark-mode")
 //   skills/drip/guide.md                    -> topic "loop"
 //   rules/<x>.md                            -> topic "rules/<x>"        (e.g. "rules/slop-tells")
-// Claude reads them through drip_guide, which records the read, so the hooks know it happened.
+//   skills/<name>/SKILL.md                  -> topic "<name>"           (Emil Kowalski's skills, e.g. "animate")
+//   skills/<name>/<FILE>.md                 -> topic "<name>/<file>"    (e.g. "animate/recipes")
+// The agent reads them through drip_guide; only the skill named drip is ever offered to it by the host.
 import fs from "node:fs";
 import path from "node:path";
 import { readPackFile } from "./packs.mjs";
 import { examplesDir, rulesDir, skillsDir } from "./paths.mjs";
+import { EMIL_SKILLS } from "./skillpicks.mjs";
 
 // Topics renamed in 0.14: the old name still resolves (to the new file, or to the old one until the rename lands).
 export const TOPIC_ALIASES = { "logo/house-style": "logo/flat-mark", "video/house-style": "video/launch-film", motion: "interaction" };
@@ -34,9 +37,21 @@ function topicFileOf(t) {
   if (t.startsWith("rules/")) return path.join(rulesDir, `${t.slice(6)}.md`);
   if (t.startsWith("examples/")) return path.join(examplesDir, `${t.slice(9)}.md`);
   const [skill, ...rest] = t.split("/");
+  if (EMIL_SKILLS.includes(skill)) return path.join(skillsDir, skill, rest.length ? emilFile(skill, rest.join("/")) : "SKILL.md");
   const dir = path.join(skillsDir, `drip-${skill}`);
   return rest.length ? path.join(dir, "reference", `${rest.join("/")}.md`) : path.join(dir, "guide.md");
 }
+
+/** "recipes" -> "RECIPES.md": the extra files of a vendored skill, whatever case they are asked for in. */
+function emilFile(skill, name) {
+  const dir = path.join(skillsDir, skill);
+  const want = `${name}.md`.toLowerCase();
+  return (fs.existsSync(dir) ? fs.readdirSync(dir) : []).find((f) => f.toLowerCase() === want) || `${name}.md`;
+}
+const emilExtras = (skill) => {
+  const dir = path.join(skillsDir, skill);
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "SKILL.md").map((f) => `${skill}/${f.slice(0, -3).toLowerCase()}`) : [];
+};
 
 export function normalizeTopic(topic) {
   if (/^pack:/.test(topic.trim())) return topic.trim();
@@ -56,7 +71,8 @@ export function readGuide(topic) {
   }
   const file = topicFile(topic);
   if (!fs.existsSync(file)) return null;
-  return stripSources(fs.readFileSync(file, "utf8"));
+  const raw = fs.readFileSync(file, "utf8");
+  return stripSources(path.basename(file) === "SKILL.md" ? raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "") : raw);
 }
 
 /** Drops "## Sources" / "## Credits" sections (attribution lives in CREDITS.md) and source HTML comments. */
@@ -80,6 +96,11 @@ export function listGuides() {
   if (fs.existsSync(path.join(skillsDir, "drip", "effects.md"))) add("effects", path.join(skillsDir, "drip", "effects.md"));
   if (fs.existsSync(skillsDir))
     for (const d of fs.readdirSync(skillsDir)) {
+      if (EMIL_SKILLS.includes(d)) {
+        add(d, path.join(skillsDir, d, "SKILL.md"));
+        for (const x of emilExtras(d)) add(x, topicFileOf(x));
+        continue;
+      }
       const topic = d === "drip" ? "loop" : d.replace(/^drip-/, "");
       const guide = path.join(skillsDir, d, "guide.md");
       if (fs.existsSync(guide)) add(topic, guide);
@@ -95,6 +116,7 @@ export function listGuides() {
 export function subTopics(topic) {
   const t = normalizeTopic(topic);
   if (t.includes("/")) return [];
+  if (EMIL_SKILLS.includes(t)) return emilExtras(t);
   const dir = path.join(skillsDir, t === "loop" ? "drip" : `drip-${t}`, "reference");
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => `${t}/${f.slice(0, -3)}`);

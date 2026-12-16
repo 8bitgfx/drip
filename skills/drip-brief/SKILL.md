@@ -2,6 +2,7 @@
 name: drip-brief
 description: The brief step of Drip's full loop - frames audience, job, mode, feel, ambition, material and constraints for a new page, screen, flow, component, logo or redesign, and records them with drip_brief. Use when a full-loop task starts or a request is vague.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Brief (Drip)

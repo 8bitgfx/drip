@@ -2,6 +2,7 @@
 name: drip-video
 description: Motion-design films and videos made in code (HTML, GSAP, CSS, canvas, three.js) and rendered frame by frame. Use for a launch film, brand film, explainer, promo, ad, logo animation, kinetic type, a seamless loop, a showreel or a product demo video. Part of Drip.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Motion films (Drip)

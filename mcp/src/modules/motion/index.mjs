@@ -273,7 +273,7 @@ export function register(server, ctx) {
       title: "Watch a film and measure it",
       description:
         "Watch a reference film (a video URL from motion_refs; a YouTube, X, Vimeo, Instagram, TikTok or LinkedIn post (public, no account needed: fetched as a 720p MP4); a local .mp4/.webm; a web page with a <video>) or your own render: it seeks through the video and returns a timestamped contact sheet plus what it measured: duration, hard cuts and the average shot length, still stretches, and a rhythm line of how much changes per moment. " +
-        "CLOSE-UP: from and to (seconds) watch one stretch densely (~36 frames, up to 30 s): the full study names the busiest stretches; a transition only shows its build there. Measured is measured; easing curves, layers and intent are your reading of the frames: say which is which. Studying a MOVES reference (how things enter, transform, connect) is required before motion_storyboard. " +
+        "CLOSE-UP: from and to (seconds) watch one stretch densely (~36 frames, up to 30 s): the full study names the busiest stretches; a transition only shows its build there. Measured is measured; easing curves, layers and intent are your reading of the frames: say which is which. Studying a MOVES reference (how things enter, transform, connect) comes before motion_storyboard. " +
         'Example: motion_study({ source: "https://x.com/<brand>/status/<id>", role: "moves" }) for a brand launch film found with WebSearch · motion_study({ source: "film/out/launch.mp4" }) to check your render',
       inputSchema: {
         source: z.string().describe("Video URL; YouTube/X/Vimeo/Instagram/TikTok/LinkedIn post URL; local video file; or page URL with a video"),
@@ -385,7 +385,7 @@ export function register(server, ctx) {
     {
       title: "Record the film's storyboard",
       description:
-        "The plan of the film, recorded before any composition is written (composition files are held until it exists). Checked: at least one studied reference with what you take from it, no AI-slop copy (errors); gaps, a late hook, no rest, all cuts/fades, too many words per beat, no motif (warnings). " +
+        "The plan of the film, recorded before any composition is written. Checked: at least one studied reference with what you take from it, no AI-slop copy (errors); gaps, a late hook, no rest, all cuts/fades, too many words per beat, no motif (warnings). " +
         "Write actions as concrete verbs with a cause (\"the cursor drags the card; the grid closes the gap behind it\"), never adjectives (\"dynamic, engaging\"). Re-record it after the user changes the plan; the critic judges against it. " +
         'Example: motion_storyboard({ concept: "47 scattered tabs fold themselves into one calm window", hook: "a wall of tabs shudders and snaps into a single line", motif: "the tab shape", format: { width: 1920, height: 1080, fps: 30, duration: 20 }, look: "warm off-white ground, ink black, one coral accent; Inter Display tight", moves: "tabs are paper: light, slight overshoot, settle fast; camera pulls back to reveal scale", beats: [{ at: 0, len: 2.5, action: "tabs pile in from every edge and shudder", text: "You have 47 tabs open.", energy: 4 }, ...], references: [{ source: "<video url>", role: "moves", take: "the trailing edge of each shape springs later than the leading edge" }] })',
       inputSchema: {
@@ -482,7 +482,7 @@ export function register(server, ctx) {
     },
     safe(async ({ target, times, around, from, to, step, count }) => {
       const config = ctx.config();
-      reconcileWorkspace(); // edits no hook saw (drip_kit, a shell) belong to the version being checked
+      reconcileWorkspace(); // edits since the last look belong to the version being checked
       const { task } = loadState();
       const fmt = motionOf(task).storyboard?.format;
       const sweep = !times?.length && !around?.length && from == null && to == null;

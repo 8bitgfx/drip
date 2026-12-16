@@ -1,11 +1,32 @@
-# How Apple-grade interfaces are made
+# Apple's principles, without the costume
 
-Apple is the finish bar, not the look. A Book may choose a loud, odd or brutal style; the finish rules below still apply under it: corners that nest, text that is ranked, motion that has weight, targets you can hit. This guide is our own reading of what makes that kind of interface feel resolved. Measured rules point at `craft/<id>` checks. Basics: `drip_guide craft`.
+Apple is the standard for how it works and how it is finished, not the look to reproduce. Anyone should be able to say "this feels that good", nobody should say "this is an iPhone screenshot". Measured rules point at `craft/<id>` checks. The full motion and gesture depth is Emil Kowalski's `drip_guide apple-design`.
 
-## Three principles
-- **Clarity.** Readable from the smallest text to the largest, icons that say one thing precisely, colour that has a job. If a user must squint or guess, it fails. Test: at phone width, can you tell the primary action from three feet away?
-- **Deference.** The interface steps back so the content leads. Chrome is quiet or translucent; the photo, the document, the data is the loudest thing. Bad: a 64 px toolbar of heavy buttons over a 200 px list. Good: a 44 px bar, hairline under it, the list owns the screen.
-- **Depth.** Layers and motion explain where things are and where they came from. A sheet rises from the button that opened it and sits above a dimmed page. Depth is information; a shadow that explains nothing is decoration.
+## The principles, as decisions
+- **Purpose.** Decide what not to build. Each screen has one job; a feature that doesn't serve it goes to another screen or goes away.
+- **Simplicity, not minimalism.** Order and size make the common path obvious. Hiding everything behind one icon looks minimal and isn't simple. Advanced things sit exactly one level deeper, where people would look.
+- **Agency.** People choose, the app suggests. Good defaults, undo everywhere, confirmation only for what can't be undone. Never trap anyone in a flow.
+- **Familiarity.** Same look, same behaviour, same place, every time. Use the controls of the platform and the app you are in: on a desktop that means sidebars, menus, hover, shortcuts and precise targets.
+- **Clarity.** Plain words, names that say what is inside ("Recent folders", not "Library"), icons that mean one thing. If it needs a paragraph to explain, redraw it.
+- **Deference.** Content is the loudest thing on the screen; chrome is quiet. A 44 px bar with a hairline, not a 64 px band of heavy buttons.
+- **Depth.** Layers and motion say where things came from. A panel grows from the button that opened it and goes back there.
+- **Feedback.** Every press answers at once, every long job shows its progress, every error says the fix.
+- **Wayfinding.** Every screen answers: where am I, where can I go, how do I get out.
+- **Craft.** Every spacing, timing and alignment is a choice you can defend.
+
+## Inspired, not copied
+
+| Take | Leave |
+|---|---|
+| Generous space, one clear title, one primary action | The large-title bar, the bottom tab bar, a "Done" in the corner of a desktop window |
+| Grouped settings with plain labels and live effect | Pixel copies of iOS Settings: white inset lists, coloured icon tiles, chevrons on every row |
+| Springs that settle without a bounce, things you can interrupt | Bounce everywhere |
+| A translucent bar where content really scrolls under it | Glass cards on a gradient |
+| Continuous corners, hairlines, quiet neutrals | The exact system blue, green switches, SF Symbols (their licence covers Apple platforms only) |
+| A system font used well | SF Pro shipped as a web font |
+| The app's own shell | A phone frame, a notch, a status bar with 9:41 |
+
+Test: cover the content. If what is left could only be iOS, move it towards the product; if it could be any admin template, move it towards the principles.
 
 ## Concentric corners
 Where a rounded shape sits inside a rounded shape, the inner radius is the outer radius minus the gap between them: **inner = outer - padding**. Outer 24 with 8 padding means inner 16; outer 16 with 16 padding means inner 0.
@@ -49,7 +70,7 @@ Use a small set of named text styles, not ad-hoc sizes: large title, title 1, 2,
 - Dark mode is full parity: every screen, every state, designed, not inverted (`color/dark-mode`).
 
 ## Motion
-- Use springs, not linear tweens: **damping 1.0** (no overshoot), response 0.3-0.5 s. Use about 0.8 only after momentum (a flick or throw); sheets 0.8/0.3, rotation 0.8/0.4, repositioning 1.0/0.4. In CSS (no gesture): `cubic-bezier(0.2, 0.9, 0.3, 1)`, 350 ms.
+- Use springs, not linear tweens: **damping 1.0** (no overshoot), response 0.3-0.4 s. Use about 0.8 only after momentum (a flick or throw); sheets 0.8/0.3, rotation 0.8/0.4, repositioning 1.0/0.4. In CSS (no gesture): `cubic-bezier(0.2, 0.9, 0.3, 1)`, 350 ms.
 - **Feedback on pointer-down**, 1:1 tracking while dragging, rubber-band at edges: `o*D*0.55/(D+0.55*|o|)`.
 - **Continuity.** Motion starts from what the user touched: a card grows from its own rect, a sheet from its trigger.
 - **Interruptible.** Tapping mid-transition reverses from the current position; nothing locks input. No CSS transitions on gesture-driven motion. Enter and exit along the same path.
@@ -61,4 +82,4 @@ Icons scale with the text beside them, and their stroke weight matches the text 
 ## Restraint
 One primary action per view. No decoration that does not explain something. If removing an effect changes nothing the user understands, remove it. Most of the finish is what you left out.
 
-Depth on fluid motion, gestures and materials: drip_guide interaction/fluid-interfaces.
+Depth: `drip_guide apple-design` (motion, gestures, materials, type), `drip_guide gestures`, `drip_guide interrupt-ui`.

@@ -2,6 +2,7 @@
 name: drip-components
 description: Rules for pieces and components of a UI - buttons, inputs, dialogs, menus, tables, tabs, toasts, command palettes, animated text and hero effects, and choosing or installing libraries such as shadcn/ui, Radix, Base UI, React Aria, Magic UI or Aceternity. Use when adding, restyling or writing one.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Components (Drip)

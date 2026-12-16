@@ -3,16 +3,13 @@
 // the competitor and mix guards, the One Page Love limit. Offline (local pages in a real Chrome/Edge, skipped
 // without one); the live five-site overlay check runs only with DRIP_NET=1.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { findChrome } from "../src/core/chrome.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const hooks = path.resolve(here, "..", "..", "hooks");
 const skip = !findChrome({}) && "no Chrome/Edge on this machine";
 const NET = process.env.DRIP_NET === "1";
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), `drip-${p}-`));
@@ -313,62 +310,9 @@ test("needsFitcheck / needsCritic follow the content, not the write times", () =
   }
 });
 
-function hookIn(name, input, dir) {
-  const r = spawnSync(process.execPath, [path.join(hooks, name)], { input: JSON.stringify({ cwd: dir, ...input }), env: { ...process.env, CLAUDE_PROJECT_DIR: dir }, encoding: "utf8" });
-  return r.stdout ? JSON.parse(r.stdout) : null;
-}
 
-test("the Stop hook does not block while a subagent (the critic) is running, and blocks again once it is done", () => {
-  const dir = tmp("agent");
-  fs.mkdirSync(path.join(dir, ".drip"));
-  fs.writeFileSync(path.join(dir, ".drip", "config.json"), JSON.stringify({ gates: { mode: "always" } }));
-  const task = state.newTask({ title: "t", size: "full", surface: "landing", guides: [] });
-  task.lastUiWriteAt = new Date().toISOString();
-  task.uiWrites = [{ file: "src/A.tsx", at: task.lastUiWriteAt }];
-  state.saveState({ version: 1, task, history: [] }, dir);
-  hookIn("agent-start.mjs", { tool_name: "Agent", tool_input: { subagent_type: "drip:critic", run_in_background: true } }, dir);
-  assert.equal(state.agentsRunning(state.loadState(dir).task).length, 1);
-  assert.equal(hookIn("stop.mjs", {}, dir), null, "waiting for the critic is not skipping the check");
-  assert.equal(state.loadState(dir).task.stopBlocks || 0, 0, "and it is not counted as a block");
-  // The Agent tool returning for a background launch leaves it running; the critic run is recorded.
-  hookIn("agent-run.mjs", { tool_name: "Agent", tool_input: { subagent_type: "drip:critic", run_in_background: true } }, dir);
-  assert.equal(state.agentsRunning(state.loadState(dir).task).length, 1);
-  assert.equal(state.loadState(dir).task.critic.runs.length, 1);
-  hookIn("agent-stop.mjs", { agent_type: "drip:critic" }, dir);
-  assert.equal(state.agentsRunning(state.loadState(dir).task).length, 0);
-  assert.equal(hookIn("stop.mjs", {}, dir)?.decision, "block");
-  // SubagentStop owns finishing: the Agent tool returning (agent-run) no longer finishes a foreground subagent.
-  hookIn("agent-start.mjs", { tool_name: "Agent", tool_input: { subagent_type: "drip:critic" } }, dir);
-  hookIn("agent-run.mjs", { tool_name: "Agent", tool_input: { subagent_type: "drip:critic" } }, dir);
-  assert.equal(state.agentsRunning(state.loadState(dir).task).length, 1, "agent-run only counts critic runs");
-  hookIn("agent-stop.mjs", { agent_type: "drip:critic" }, dir);
-  assert.equal(state.agentsRunning(state.loadState(dir).task).length, 0);
-  // One that never reports expires.
-  const t = state.loadState(dir).task;
-  assert.equal(state.agentsRunning({ agents: [{ type: "x", at: new Date(Date.now() - 11 * 60000).toISOString() }] }).length, 0);
-  assert.equal(t.id, task.id);
-});
 
-test("post-write: the same bytes written again do not count as a change after a fit check", () => {
-  const dir = tmp("pw");
-  fs.mkdirSync(path.join(dir, "src"));
-  fs.mkdirSync(path.join(dir, ".drip"));
-  fs.writeFileSync(path.join(dir, ".drip", "config.json"), JSON.stringify({ gates: { mode: "always" } }));
-  const file = path.join(dir, "src", "Hero.tsx");
-  fs.writeFileSync(file, "export const Hero = () => <h1 className='p-4'>one</h1>;");
-  const task = state.newTask({ title: "t", size: "full", surface: "landing", guides: [] });
-  state.saveState({ version: 1, task, history: [] }, dir);
-  hookIn("post-write.mjs", { tool_name: "Write", tool_input: { file_path: file, content: "x" } }, dir);
-  const first = state.loadState(dir).task.lastUiWriteAt;
-  assert.ok(first);
-  const wait = Date.now() + 15;
-  while (Date.now() < wait); // a later clock tick
-  hookIn("post-write.mjs", { tool_name: "Write", tool_input: { file_path: file, content: "x" } }, dir);
-  assert.equal(state.loadState(dir).task.lastUiWriteAt, first, "identical content: nothing to re-check");
-  fs.writeFileSync(file, "export const Hero = () => <h1 className='p-8'>two</h1>;");
-  hookIn("post-write.mjs", { tool_name: "Write", tool_input: { file_path: file, content: "y" } }, dir);
-  assert.notEqual(state.loadState(dir).task.lastUiWriteAt, first);
-});
+
 
 // ---- references -----------------------------------------------------------------------------------------------------
 test("One Page Love is never asked for more than 10 (its endpoint rejects more)", async () => {

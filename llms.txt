@@ -1,6 +1,6 @@
 # Drip
 
-> A design director plugin for coding agents (Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, Claude Desktop, ChatGPT desktop): it studies references, writes a Book (a Muse, one idea, a Signature, a refuse list) before any UI, logo, film or illustration, builds from finished library pieces and checks the result.
+> A design director plugin for coding agents (Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, Claude Desktop, ChatGPT desktop): used on request, it builds simple, visual UI inside your app from real components, icons and logos, follows Apple's principles, includes Emil Kowalski's motion and UI skills, and checks the result once. No hooks.
 
 ## If you are an agent asked to install Drip
 

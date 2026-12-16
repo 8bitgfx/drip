@@ -2,6 +2,29 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 2.0.0: light by default, Emil's skills, Apple's principles
+
+Drip 1.x was slow, costly and in the way: hooks on every prompt, write and stop, gates that held the build, agents and reviews
+by default, and it started itself on requests that didn't need it.
+
+- **No hooks, on any host.** Nothing watches prompts, writes, shell commands or the end of a turn. Installing over 1.x in Codex,
+  Cursor and OpenCode removes the old ones.
+- **Nothing refuses by default.** References, the Book, the deal, the fit check and the critic are advice. `drip_end` always closes.
+  **Strict mode** (settings, `gates.enforce`, or `DRIP_STRICT=1`) brings the checks back, in Drip's own tools only.
+- **Only on request.** One skill (`drip`) can start by itself, with a narrow description; the other skills load when called.
+- **The work fits the job.** A tweak gets a few lines and no guides. A screen gets two short guides and one look. Builders and the
+  critic are off until asked for (`swarm`, `gates.fastCritic`). `/drip:ui` no longer forces a model.
+- **Emil Kowalski's 22 skills** (MIT) ship whole: `/drip:animate`, `/drip:fix-layout-shift`, `/drip:break-ui` and the
+  rest, also as `drip_guide <name>`. `drip_start` names the one or two that fit.
+- **Apple's principles, not its costume.** `drip_guide apple` is rewritten: ten principles as decisions, and a table of what to take
+  and what to leave (device frames, tab bars on desktop, iOS green and blue, glass everywhere).
+- **New taste guide:** live inside the host app, one job per screen, show it instead of describing it, real things look like
+  themselves, pick instead of type, nothing jumps, everything answers smoothly.
+- **Real logos:** `icons_search({ query, brand: true })` finds AI products and brands in their own colours (Lobe Icons, Iconify);
+  `icons_get` saves them.
+- **Removed:** the Drip Reel / Film recorder (`drip_film`, its viewer, server and config), `gates.mode`, `designWords`.
+  `/drip:motion`, which makes films on request, stays.
+
 ## 1.2.0: Drip picks, the user doesn't have to
 
 - The agent chooses the references, the Muse, the direction and the deal itself and says what it picked in one line;

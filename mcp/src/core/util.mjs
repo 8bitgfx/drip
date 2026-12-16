@@ -1,4 +1,4 @@
-// Small helpers used across the server. Node built-ins only, so hooks may import it too.
+// Small helpers used across the server. Node built-ins only.
 import crypto from "node:crypto";
 import path from "node:path";
 

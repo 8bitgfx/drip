@@ -2,7 +2,7 @@ description = "Design UI with Drip — a landing page, app screen, site, dashboa
 prompt = """
 UI request: {{args}}
 
-Load the `drip` skill and follow it: `drip_start` with this request (mode "design", or "polish" for a small change to existing UI; "refs" or "board" if I only want references or a moodboard), then its guides and first calls. Pick a Muse and write the Book (`drip_book`) after the look and before any UI. You direct; builders write the code.
+Load the `drip` skill, then `drip_start` with this request (mode "design", or "polish" for a small change; "refs" or "board" if I only want references or a moodboard). Follow its plan as far as the job needs.
 
-If this is really a logo or a video, say so in one line and use `drip_start` mode "logo" or "motion" instead.
+Build it yourself, inside the app it belongs to, with that app's own components and tokens. Keep it simple and visual. Look at it once, fix it, show me.
 """

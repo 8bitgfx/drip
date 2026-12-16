@@ -2,6 +2,7 @@
 name: drip-type
 description: Typography rules - fonts and pairings, type scale, hierarchy, line-height, line length, letter-spacing, numerals, font loading and variable fonts. Use when choosing or fixing type, or when text looks generic, cramped, flat or AI-made, in CSS, Tailwind, next/font or @font-face.
 user-invocable: false
+disable-model-invocation: true
 ---
 
 # Typography (Drip)

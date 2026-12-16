@@ -187,12 +187,13 @@ test("drip_start has no DEFAULT LOGO or DEFAULT FILM, carries the craft digest, 
   // The guides below the line are WS3b's files (taste.md and the like); this is about Drip's own start text.
   const head = fast.text.split("=================== GUIDE")[0];
   assert.doesNotMatch(head, /THE DEFAULT|The default look|never "unique"|Ambition: polished/);
-  assert.match(head, /bold within the Book/);
+  assert.match(head, /strict mode is on/);
+  assert.doesNotMatch(head, /Nothing is enforced/);
   assert.match(fast.text, /drip_book\(\{ muse, idea, signature, refuse/);
-  assert.match(fast.text, /drip_guide craft \/ apple for depth/, "the craft digest rides along");
+  assert.match(fast.text, /## Craft digest/, "the craft digest rides along");
   assert.match(fast.text, new RegExp(craftDigest().split("\n")[1].slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   const full = await call("drip_start", { task: "redesign the pricing page", loop: "full", mode: "design" });
-  assert.match(full.text, /drip_guide craft \/ apple for depth/);
+  assert.match(full.text, /## Craft digest/);
   const tool = tools.get("drip_start").meta.description;
   assert.doesNotMatch(tool, /one guide you need/);
 });
