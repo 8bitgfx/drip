@@ -1,12 +1,18 @@
 // Which of Emil Kowalski's skills (vendored in skills/, MIT) fit a request. drip_start names one or two of them, so the
 // agent reads what the job needs and nothing else. Every one is readable with drip_guide <name>.
 
-/** Every vendored skill: the folders under skills/ that came from github.com/emilkowalski/skills. */
+/** Emil's skills: the folders under skills/ that came from github.com/emilkowalski/skills. */
 export const EMIL_SKILLS = [
   "animate", "animate-expo", "animation-performance", "animation-vocabulary", "apple-design", "ask-emil", "ask-sonner", "break-ui", "choreograph",
   "emil-design-eng", "find-animation-opportunities", "fix-layout-shift", "gestures", "improve-animations", "interrupt-ui", "learn-taste", "mobile-native",
   "pick-ui-library", "prototype", "remove-animations", "review-animations", "write-swift",
 ];
+
+/** Leonxlnx's film skill (github.com/Leonxlnx/cinetic, MIT): its own guides, Python scripts and review pages. Never picked for UI work. */
+export const CINETIC = "cinetic-studio";
+
+/** Everything under skills/ kept as its author wrote it. */
+export const VENDORED_SKILLS = [...EMIL_SKILLS, CINETIC];
 
 // Most specific first: the first two that match win.
 const PICKS = [

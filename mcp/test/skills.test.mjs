@@ -5,8 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { listGuides, readGuide } from "../src/core/guides.mjs";
-import { EMIL_SKILLS } from "../src/core/skillpicks.mjs";
+import { listGuides, readGuide, scriptsHome } from "../src/core/guides.mjs";
+import { CINETIC, EMIL_SKILLS, VENDORED_SKILLS, skillPicks } from "../src/core/skillpicks.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const skillsDir = path.join(root, "skills");
@@ -19,9 +19,9 @@ function walk(dir) {
 const TOOLS = new Set(walk(srcDir).filter((f) => f.endsWith(".mjs")).flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1])));
 const TOPICS = new Set(listGuides().map((g) => g.topic));
 const TOOL_PREFIXES = /^(drip|refs|board|components|palette|fonts|icons|gradient|images|gen|keys|fitcheck|critic|logo|pack)_[a-z_]+$/;
-// Emil Kowalski's skills are kept as written, so Drip's own size and wording rules don't apply to them.
-const isEmil = (f) => EMIL_SKILLS.includes(path.relative(skillsDir, f).split(path.sep)[0]);
-const skills = fs.readdirSync(skillsDir).filter((d) => fs.statSync(path.join(skillsDir, d)).isDirectory() && !EMIL_SKILLS.includes(d));
+// Vendored skills are kept as written, so Drip's own size and wording rules don't apply to them.
+const isVendored = (f) => VENDORED_SKILLS.includes(path.relative(skillsDir, f).split(path.sep)[0]);
+const skills = fs.readdirSync(skillsDir).filter((d) => fs.statSync(path.join(skillsDir, d)).isDirectory() && !VENDORED_SKILLS.includes(d));
 const mdFiles = walk(skillsDir).concat(walk(path.join(root, "content", "rules")), walk(path.join(root, "commands")), walk(path.join(root, "agents")), walk(path.join(root, "content", "examples"))).filter((f) => f.endsWith(".md"));
 
 test("there are 24+ skills, each with SKILL.md and guide.md", () => {
@@ -44,8 +44,24 @@ test("Emil's skills ship whole, licensed, quiet, and one drip_guide call away", 
   }
 });
 
+test("Cinetic Studio ships whole, licensed, and only for films", () => {
+  const dir = path.join(skillsDir, CINETIC);
+  assert.match(fs.readFileSync(path.join(dir, "LICENSE.txt"), "utf8"), /MIT License[\s\S]*Leonxlnx/);
+  assert.match(fs.readFileSync(path.join(root, "CREDITS.md"), "utf8"), /github\.com\/Leonxlnx\/cinetic/);
+  for (const t of [CINETIC, ...["launch", "directing", "effects", "type-and-vfx", "tools"].map((x) => `${CINETIC}/${x}`)]) {
+    assert.ok(TOPICS.has(t), `${t} is listed`);
+    assert.ok(readGuide(t)?.length > 5000, `drip_guide ${t}`);
+  }
+  // Every file its guides link to is here.
+  for (const f of walk(dir).filter((x) => x.endsWith(".md")))
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/\]\((?!https?:|#)([^)#\s]+)/g)) assert.ok(fs.existsSync(path.join(path.dirname(f), m[1])), `${path.basename(f)} -> ${m[1]}`);
+  assert.equal(scriptsHome("cinetic-studio/effects"), dir);
+  assert.equal(scriptsHome("animate"), null);
+  for (const ui of ["pricing page for the app", "make the drawer animate smoothly", "a launch page with video"]) assert.ok(!skillPicks(ui, 10).some((p) => p.name === CINETIC), ui);
+});
+
 test("only the drip skill can start by itself", () => {
-  for (const s of [...skills, ...EMIL_SKILLS]) {
+  for (const s of [...skills, ...VENDORED_SKILLS]) {
     const head = fs.readFileSync(path.join(skillsDir, s, "SKILL.md"), "utf8").split("---")[1];
     assert.equal(/disable-model-invocation:\s*true/.test(head), s !== "drip", s);
   }
@@ -131,7 +147,7 @@ test("every guide.md is 12 KB or smaller, genres 10 KB", () => {
 });
 
 test("the markdown under skills/ does not creep back", () => {
-  const total = walk(skillsDir).filter((f) => f.endsWith(".md") && !isEmil(f)).reduce((n, f) => n + fs.statSync(f).size, 0);
+  const total = walk(skillsDir).filter((f) => f.endsWith(".md") && !isVendored(f)).reduce((n, f) => n + fs.statSync(f).size, 0);
   assert.ok(total <= BUDGET_SKILLS_BYTES, `skills/ markdown is ${total} bytes; budget ${BUDGET_SKILLS_BYTES}. Cut words before adding any.`);
 });
 

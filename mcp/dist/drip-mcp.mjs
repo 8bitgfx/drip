@@ -89066,6 +89066,8 @@ var EMIL_SKILLS = [
   "review-animations",
   "write-swift"
 ];
+var CINETIC = "cinetic-studio";
+var VENDORED_SKILLS = [...EMIL_SKILLS, CINETIC];
 var PICKS = [
   ["write-swift", /\b(swift|swiftui|xcode)\b/i, "modern Swift"],
   ["animate-expo", /\b(react native|expo|reanimated)\b/i, "motion in React Native"],
@@ -89151,7 +89153,7 @@ function allSkills(cwd) {
     }
     const name = fm.name || path4.basename(path4.dirname(f3));
     if (seen.has(name) || /drip/i.test(f3.replace(/\\/g, "/").split("/plugins/cache/")[1]?.split("/")[0] || "")) continue;
-    if (i2 >= projectCount && EMIL_SKILLS.includes(name)) continue;
+    if (i2 >= projectCount && VENDORED_SKILLS.includes(name)) continue;
     seen.add(name);
     list5.push({ name, description: fm.description, file: f3, project: i2 < projectCount });
   }
@@ -90034,19 +90036,26 @@ function topicFileOf(t2) {
   if (t2.startsWith("rules/")) return path9.join(rulesDir, `${t2.slice(6)}.md`);
   if (t2.startsWith("examples/")) return path9.join(examplesDir, `${t2.slice(9)}.md`);
   const [skill, ...rest] = t2.split("/");
-  if (EMIL_SKILLS.includes(skill)) return path9.join(skillsDir, skill, rest.length ? emilFile(skill, rest.join("/")) : "SKILL.md");
+  if (VENDORED_SKILLS.includes(skill)) return path9.join(skillsDir, skill, rest.length ? vendoredFile(skill, rest.join("/")) : "SKILL.md");
   const dir = path9.join(skillsDir, `drip-${skill}`);
   return rest.length ? path9.join(dir, "reference", `${rest.join("/")}.md`) : path9.join(dir, "guide.md");
 }
-function emilFile(skill, name) {
+function vendoredFile(skill, name) {
   const dir = path9.join(skillsDir, skill);
-  const want = `${name}.md`.toLowerCase();
-  return (fs7.existsSync(dir) ? fs7.readdirSync(dir) : []).find((f3) => f3.toLowerCase() === want) || `${name}.md`;
+  const want = name.toLowerCase();
+  return vendoredDocs(dir).find((f3) => docName(f3) === want) || `${name}.md`;
 }
-var emilExtras = (skill) => {
+var vendoredDocs = (dir) => ["", "references"].flatMap((sub) => {
+  const d = path9.join(dir, sub);
+  return fs7.existsSync(d) ? fs7.readdirSync(d).filter((f3) => f3.endsWith(".md") && f3 !== "SKILL.md").map((f3) => path9.join(sub, f3)) : [];
+});
+var docName = (f3) => path9.basename(f3, ".md").toLowerCase();
+var vendoredExtras = (skill) => vendoredDocs(path9.join(skillsDir, skill)).map((f3) => `${skill}/${docName(f3)}`);
+function scriptsHome(topic) {
+  const skill = normalizeTopic(topic).split("/")[0];
   const dir = path9.join(skillsDir, skill);
-  return fs7.existsSync(dir) ? fs7.readdirSync(dir).filter((f3) => f3.endsWith(".md") && f3 !== "SKILL.md").map((f3) => `${skill}/${f3.slice(0, -3).toLowerCase()}`) : [];
-};
+  return VENDORED_SKILLS.includes(skill) && fs7.existsSync(path9.join(dir, "scripts")) ? dir : null;
+}
 function normalizeTopic(topic) {
   if (/^pack:/.test(topic.trim())) return topic.trim();
   const t2 = topic.trim().replace(/^drip-/, "").replace(/\.md$/, "");
@@ -90083,9 +90092,9 @@ function listGuides() {
   if (fs7.existsSync(path9.join(skillsDir, "drip", "effects.md"))) add2("effects", path9.join(skillsDir, "drip", "effects.md"));
   if (fs7.existsSync(skillsDir))
     for (const d of fs7.readdirSync(skillsDir)) {
-      if (EMIL_SKILLS.includes(d)) {
+      if (VENDORED_SKILLS.includes(d)) {
         add2(d, path9.join(skillsDir, d, "SKILL.md"));
-        for (const x2 of emilExtras(d)) add2(x2, topicFileOf(x2));
+        for (const x2 of vendoredExtras(d)) add2(x2, topicFileOf(x2));
         continue;
       }
       const topic = d === "drip" ? "loop" : d.replace(/^drip-/, "");
@@ -90101,7 +90110,7 @@ function listGuides() {
 function subTopics(topic) {
   const t2 = normalizeTopic(topic);
   if (t2.includes("/")) return [];
-  if (EMIL_SKILLS.includes(t2)) return emilExtras(t2);
+  if (VENDORED_SKILLS.includes(t2)) return vendoredExtras(t2);
   const dir = path9.join(skillsDir, t2 === "loop" ? "drip" : `drip-${t2}`, "reference");
   if (!fs7.existsSync(dir)) return [];
   return fs7.readdirSync(dir).filter((f3) => f3.endsWith(".md")).map((f3) => `${t2}/${f3.slice(0, -3)}`);
@@ -105385,7 +105394,7 @@ function guess(task) {
   const size = QUICK_WORDS.test(task) && !/\b(new|redesign|from scratch)\b/i.test(task) ? "quick" : FULL_WORDS.test(task) ? "full" : "quick";
   return { surface, size };
 }
-var MOTION_WORDS = /\b((launch|promo|product|brand|explainer|marketing|motion|animated|intro|social|demo|teaser|announcement|hype) (video|film|ad|clip)|motion graphics|motion design|mograph|showreel|sizzle reel|trailer|logo (animation|reveal|sting)|animated (logo|intro|explainer|ad)|intro animation|title sequence|kinetic typography)\b/i;
+var MOTION_WORDS = /\b(cinetic|(launch|promo|product|brand|explainer|marketing|motion|animated|intro|social|demo|teaser|announcement|hype) (video|film|ad|clip)|motion graphics|motion design|mograph|showreel|sizzle reel|trailer|logo (animation|reveal|sting)|animated (logo|intro|explainer|ad)|intro animation|title sequence|kinetic typography)\b/i;
 var PAGE_WORDS = /\b(landing page|website|web site|homepage|site for|app screen|dashboard|web app|component|pricing page)\b/i;
 var ART_WORDS = /\b(illustrations?|vector art|corporate art|spot art|scenes?)\b/i;
 var LOGO_WORDS = /\b(logo|logotype|wordmark|lettermark|monogram|brand mark|brandmark|icon for|app icon|identity|branding)\b/i;
@@ -105561,7 +105570,8 @@ WORKING FOLDER: ${projectDir()} (the film, its renders and Drip's state go here)
 ${identity}
 ` : "") + (memCtx ? `PROJECT BRAND (${t2.memory.mode}): ${memCtx.text}
 ` : "") + (packs.length ? `Niche packs on: ${packs.join(", ")} (drip_guide pack:<id>).
-` : "") + (t2.noAsk ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n" : "ASK ONCE, only if the request leaves something open that you can't look up (one AskUserQuestion round, your pick first): what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up. Never ask the user to pick reference films: you pick them.\n") + `
+` : "") + (t2.noAsk ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n" : "ASK ONCE, only if the request leaves something open that you can't look up (one AskUserQuestion round, your pick first): what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up. Never ask the user to pick reference films: you pick them.\n") + `CINETIC STUDIO is the other way to make a film: drip_guide cinetic-studio (Python and FFmpeg: lettering, compositing effects, scored cuts, export review). If the user names Cinetic, follow it instead of the steps below. Otherwise borrow from it when a step is hard: cinetic-studio/launch for directing, cinetic-studio/effects for joins.
+
 FIRST CALLS (one message):
 1. Reference films, picked by you: motion_refs({ recommend: true }) returns 6 films matched to the Book's motion verbs and the kind of film, each with why and the move to study; choose the 1-3 that fit best and motion_study them (say which in one line). Films the user sent come first: motion_study each (given: true; role moves / look / story).
 2. More moves and looks: motion_refs({ queries: [<the moves you need, e.g. "shape morph transition">, <the look, e.g. "minimal product launch type">] }). For a launch, product, AI or SaaS film it lists real brands' LAUNCH FILMS first; WebSearch the 1-2 closest real launches it may lack ("<brand> launch video"); their YouTube, X or Vimeo post URLs play in motion_study.
@@ -105817,7 +105827,7 @@ motion-visuals.js sits beside it: seekable light fields, glows, grain, 3D planes
     "drip_guide",
     {
       title: "Read a Drip guide",
-      description: "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it (e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
+      description: "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it (e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; films: cinetic-studio; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
       inputSchema: { topic: external_exports.string().describe("Guide topic, e.g. 'color' or 'color/dark-mode' or 'rules/slop-tells' or 'index'") }
     },
     async ({ topic }) => {
@@ -105840,15 +105850,20 @@ ${g.body}`);
         if (st.task && !st.task.guidesRead.includes(t2)) st.task.guidesRead.push(t2);
       });
       const subs = subTopics(t2);
+      const home = scriptsHome(t2);
+      const ff = home && mediaTools().ffmpeg;
       const task = state.task;
-      const tail2 = task ? `
+      const tail2 = task && !home ? `
 
 ---
 ${nextStep(task, ctx2.config())}` : "";
       return text(`=================== GUIDE: ${t2} ===================
 ${body}${subs.length ? `
 
-Deeper guides for this topic: ${subs.join(", ")}` : ""}${tail2}`);
+Deeper guides for this topic: ${subs.join(", ")}` : ""}${home ? `
+
+Its scripts/, assets/ and references/ are in ${home}
+The scripts call ffmpeg and ffprobe from PATH. ${ff ? `No ffmpeg there? Drip's renders fine: add ${path45.dirname(ff)} to PATH for the command. ` : ""}The review scripts (study, tempo, review) need a current ffprobe: winget install ffmpeg / brew install ffmpeg, if the user agrees.` : ""}${tail2}`);
     }
   );
   server2.registerTool(
@@ -123082,7 +123097,7 @@ ${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while
 }
 
 // src/index.mjs
-var VERSION = "2.0.0";
+var VERSION = "2.1.0";
 var INSTRUCTIONS = `Drip is a design toolbox for UI work: pages, app screens, dashboards, components, logos.
 Use it when the user asks for Drip or runs a /drip command. Ordinary code changes, and small UI edits, don't need it. Nothing here blocks your work.
 drip_start({ task }) returns a short plan sized to the job. Any tool also works on its own, with no task: refs_site, components_find, icons_search, palette_check, fitcheck_shot (screenshots and measurements), drip_guide (design rules and Emil Kowalski's motion and UI skills). More tools: drip_search finds them, drip_execute runs a script of calls.`;

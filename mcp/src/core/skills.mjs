@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { projectDir } from "./paths.mjs";
-import { EMIL_SKILLS } from "./skillpicks.mjs";
+import { VENDORED_SKILLS } from "./skillpicks.mjs";
 
 const DESIGN_MD = ["DESIGN.md", "docs/DESIGN.md", "design/DESIGN.md", "docs/design/DESIGN.md", ".drip/DESIGN.md"];
 
@@ -82,7 +82,7 @@ function allSkills(cwd) {
     }
     const name = fm.name || path.basename(path.dirname(f));
     if (seen.has(name) || /drip/i.test(f.replace(/\\/g, "/").split("/plugins/cache/")[1]?.split("/")[0] || "")) continue;
-    if (i >= projectCount && EMIL_SKILLS.includes(name)) continue; // a personal copy of what Drip ships is not the project's own rule
+    if (i >= projectCount && VENDORED_SKILLS.includes(name)) continue; // a personal copy of what Drip ships is not the project's own rule
     seen.add(name);
     list.push({ name, description: fm.description, file: f, project: i < projectCount });
   }

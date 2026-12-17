@@ -2,7 +2,7 @@
   "name": "drip",
   "displayName": "Drip",
   "description": "Design taste for your coding agent, on request. Builds inside your app, follows Apple's principles, uses real components, icons and logos, and includes Emil Kowalski's motion and UI skills. No hooks: it never blocks, and only steps in when you ask. Works in Claude Code, Codex, Cursor and any MCP agent.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "logo": "logo.png",
   "suggestedPrompts": [
     "Design a pricing page for my app",

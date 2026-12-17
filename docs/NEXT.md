@@ -22,5 +22,5 @@ What shipped is in [CHANGELOG.md](../CHANGELOG.md). These are the things not yet
 ## Hosts
 - **Codex** installs through the direct installer (`~/.codex/config.toml` pointing at `%LOCALAPPDATA%\Drip`), not a plugin.
 
-## Release checks still to run (2.0.0)
-End-to-end runs in fresh folders: a landing page, a screen inside an existing app, one revision round, `/drip:art`, `/drip:logo`, `/drip:motion`, and a plain non-Drip session that must show zero Drip output.
+## Release checks still to run (2.1.0)
+End-to-end runs in fresh folders: a landing page, a screen inside an existing app, one revision round, `/drip:art`, `/drip:logo`, `/drip:motion`, `/drip:cinetic-studio`, and a plain non-Drip session that must show zero Drip output.
