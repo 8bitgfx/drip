@@ -2,6 +2,16 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 2.1.0: Cinetic Studio for films
+
+- **[Cinetic Studio](https://github.com/Leonxlnx/cinetic) v3** (Leonxlnx, MIT) ships whole: `/drip:cinetic-studio`, or `drip_guide cinetic-studio`
+  and its guides (`/launch`, `/directing`, `/effects`, `/type-and-vfx`, `/tools`), with its Python scripts and review pages.
+- It only runs when asked: it never starts by itself and is never suggested for UI work. `/drip:motion` keeps its own way of
+  working and points to Cinetic for directing and hard joins; a request that names Cinetic follows Cinetic.
+- Its scripts need Python 3.10+, a few Python packages (listed in its tools guide) and a current FFmpeg. Drip's own FFmpeg can render,
+  but its ffprobe is too old for the review scripts; the guide says so and asks before installing anything.
+- Left out: the Cinetic 2 Remotion kit, which its author keeps for existing projects.
+
 ## 2.0.0: light by default, Emil's skills, Apple's principles
 
 Drip 1.x was slow, costly and in the way: hooks on every prompt, write and stop, gates that held the build, agents and reviews

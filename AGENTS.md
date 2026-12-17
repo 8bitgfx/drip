@@ -17,6 +17,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first (the tree: where every f
 - **Drip is opt-in and never in the way.** No hooks on any host, and by default no tool refuses: missing steps are advice. A rule agents must follow belongs in a tool's answer at the moment it helps, in one line. `gates.enforce: true` (Strict mode, or `DRIP_STRICT=1`) is the only way a Drip tool may refuse, and `mcp/test/light.test.mjs` holds the defaults to that.
 - **Cost is a feature.** Before adding a step, a guide to a first reply or a default-on agent, ask what it costs a one-line change. Small jobs get no guides.
 - **Emil's skills are vendored**: `skills/<name>/` for the names in `core/skillpicks.mjs` stay as he wrote them, apart from the `disable-model-invocation` line. Update them by copying from his repo, not by editing.
+- **Cinetic Studio is vendored** the same way: `skills/cinetic-studio/` is copied from github.com/Leonxlnx/cinetic, plus the `disable-model-invocation` line. Films only; never suggest it for UI work.
 - **Server**: plain ESM JavaScript in `mcp/src`.
 - **Always lint, rebuild and test** after server changes: `cd mcp && npm run check` (lint + build + tests, the same as CI in `.github/workflows/ci.yml`; CI also fails when the committed `mcp/dist` bundle is stale). Run `npm run smoke` for network paths (it calls Dribbble, Iconify, Fontsource, registries; it never calls paid APIs).
 - **Commit `mcp/dist/drip-mcp.mjs`**: users run the plugin without `npm install`.

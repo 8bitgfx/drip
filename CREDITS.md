@@ -10,6 +10,7 @@ here with its notice; where it does not, Drip only paraphrases ideas (no copied 
 | [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | Anti-slop rules, one system / one section per screen, real imagery, finish gate |
 | [Emil Kowalski's skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | All 22 skills, in `skills/<name>/` as he wrote them (commit `26190d5`; licence in `skills/LICENSE-emilkowalski`). One line is added to each SKILL.md, `disable-model-invocation: true`, so they load when asked for. `content/rules/ui-cheatsheet.md` and `performance-cheatsheet.md` come from the same repo. Drip's own interaction guides adapt his ideas |
 | [Emil Kowalski's apple-design](https://github.com/emilkowalski/skills/tree/main/skills/apple-design) | Emil Kowalski | MIT | Fluid interfaces: springs, gestures, momentum, materials (`skills/drip-interaction/reference/fluid-interfaces.md`, licence beside it) |
+| [Cinetic](https://github.com/Leonxlnx/cinetic) | Leonxlnx | MIT | The Cinetic Studio v3 skill, whole, in `skills/cinetic-studio/` (commit `ba59853`; licence in its `LICENSE.txt`), with `disable-model-invocation: true` added to its SKILL.md. The recordings its sound catalogue links to keep their own licences and are not stored here |
 | [Lobe Icons](https://github.com/lobehub/lobe-icons) | LobeHub | MIT | AI product logos, fetched from jsDelivr when asked for (`icons_search({ brand: true })`), never stored here. The marks belong to their owners |
 | [Make Interfaces Feel Better](https://github.com/jakubkrehel/make-interfaces-feel-better) | Jakub Krehel | MIT | Detail checklist: surfaces, typography, icons, motion restraint |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Next Level Builder | MIT | Style, palette, font-pairing, chart and UX-guideline knowledge |
@@ -56,7 +57,7 @@ SnapCN pieces (snapcn.dev, MIT, Sri Nath) are installed into a film's own folder
 
 ## Notices
 
-Taste Skill — Copyright (c) 2026 Leonxlnx. Emil Kowalski's skills — Copyright (c) 2026 Emil Kowalski.
+Taste Skill and Cinetic — Copyright (c) 2026 Leonxlnx. Emil Kowalski's skills — Copyright (c) 2026 Emil Kowalski.
 Make Interfaces Feel Better — Copyright (c) 2026 Jakub Krehel. UI UX Pro Max — Copyright (c) 2024 Next Level Builder.
 Hallmark — Copyright (c) 2026 Hallmark contributors. unslop-ui — Copyright (c) 2026 Felipe Basurto.
 Stageshow — Copyright (c) 2026 Benji Taylor. All under the MIT License:

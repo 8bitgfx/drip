@@ -18,6 +18,7 @@ drip/
 
   skills/              drip (the only one that starts by itself) + drip-<craft>; each SKILL.md + guide.md + reference/ (served by drip_guide)
                        + Emil Kowalski's 22 skills as he wrote them (list: mcp/src/core/skillpicks.mjs)
+                       + cinetic-studio, Leonxlnx's film skill as written (SKILL.md, references/, scripts/, assets/)
   agents/              builder, critic, helper (Claude Code subagents; model in the frontmatter)
   commands/            /drip:ui, /drip:logo, /drip:motion, /drip:critic, /drip:adapt, /drip:settings
   content/             what the server serves or copies (paths in mcp/src/core/paths.mjs)

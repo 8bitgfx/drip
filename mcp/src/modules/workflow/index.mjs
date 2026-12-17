@@ -1,7 +1,7 @@
 // The process tools: start a task, read guides, see what is left, skip, finish.
 // They size the process to the job and point at the next step. Nothing is refused unless strict mode is on (gates.enforce).
 import { z } from "zod";
-import { listGuides, normalizeTopic, readGuide, subTopics } from "../../core/guides.mjs";
+import { listGuides, normalizeTopic, readGuide, scriptsHome, subTopics } from "../../core/guides.mjs";
 import { checklist, discardTask, evidenceStale, lastCritique, listTasks, liveTask, loadState, missingBeforeUi, needsFitcheck, newTask, orphanTasks, otherTasks, reconcileWorkspace, resumeOrphan, touchTask, updateState } from "../../core/state.mjs";
 import { takeSnapshot } from "../../core/evidence.mjs";
 import { graphOf, indexProject } from "../../core/indexer/index.mjs";
@@ -20,6 +20,7 @@ import { kitDir, projectDir, projectDripDir, rulesDir, sessionDir, setWorkspace,
 import { setupNotes } from "../../core/setup.mjs";
 import { hostHasSubagents, swarmInstructions, swarmOn } from "../swarm/index.mjs";
 import { startRendererSetup } from "../motion/index.mjs";
+import { mediaTools } from "../motion/renderers.mjs";
 import { startArt } from "../art/start.mjs";
 import { register as registerBook } from "./book.mjs";
 import { adoptedGuide } from "../adopt/index.mjs";
@@ -50,7 +51,7 @@ export function guess(task) {
 }
 
 // A film, not a page: only clear video words ("add motion to the hero" is a page task).
-const MOTION_WORDS = /\b((launch|promo|product|brand|explainer|marketing|motion|animated|intro|social|demo|teaser|announcement|hype) (video|film|ad|clip)|motion graphics|motion design|mograph|showreel|sizzle reel|trailer|logo (animation|reveal|sting)|animated (logo|intro|explainer|ad)|intro animation|title sequence|kinetic typography)\b/i;
+const MOTION_WORDS = /\b(cinetic|(launch|promo|product|brand|explainer|marketing|motion|animated|intro|social|demo|teaser|announcement|hype) (video|film|ad|clip)|motion graphics|motion design|mograph|showreel|sizzle reel|trailer|logo (animation|reveal|sting)|animated (logo|intro|explainer|ad)|intro animation|title sequence|kinetic typography)\b/i;
 const PAGE_WORDS = /\b(landing page|website|web site|homepage|site for|app screen|dashboard|web app|component|pricing page)\b/i;
 const ART_WORDS = /\b(illustrations?|vector art|corporate art|spot art|scenes?)\b/i;
 const LOGO_WORDS = /\b(logo|logotype|wordmark|lettermark|monogram|brand mark|brandmark|icon for|app icon|identity|branding)\b/i;
@@ -283,6 +284,7 @@ function startMotion({ task, pk, memory, ctx }) {
       (t.noAsk
         ? "The user said not to ask: decide the format and length from the request (default 1920x1080, 30 fps, 15-30s for a launch film, 4-8s for a logo animation) and state it in one line; pick the films to study yourself (motion_refs({ recommend: true })).\n"
         : 'ASK ONCE, only if the request leaves something open that you can\'t look up (one AskUserQuestion round, your pick first): what the film is for and where it plays (launch post 16:9 / social 9:16 / site hero loop ...), length, what real material exists (product screens, logo, brand colours), sound (music and effects / effects only / silent). Read the project first: never ask what you can look up. Never ask the user to pick reference films: you pick them.\n') +
+      "CINETIC STUDIO is the other way to make a film: drip_guide cinetic-studio (Python and FFmpeg: lettering, compositing effects, scored cuts, export review). If the user names Cinetic, follow it instead of the steps below. Otherwise borrow from it when a step is hard: cinetic-studio/launch for directing, cinetic-studio/effects for joins.\n" +
       "\nFIRST CALLS (one message):\n" +
       '1. Reference films, picked by you: motion_refs({ recommend: true }) returns 6 films matched to the Book\'s motion verbs and the kind of film, each with why and the move to study; choose the 1-3 that fit best and motion_study them (say which in one line). Films the user sent come first: motion_study each (given: true; role moves / look / story).\n' +
       '2. More moves and looks: motion_refs({ queries: [<the moves you need, e.g. "shape morph transition">, <the look, e.g. "minimal product launch type">] }). For a launch, product, AI or SaaS film it lists real brands\' LAUNCH FILMS first; WebSearch the 1-2 closest real launches it may lack ("<brand> launch video"); their YouTube, X or Vimeo post URLs play in motion_study.\n' +
@@ -570,7 +572,7 @@ export function register(server, ctx) {
       description:
         "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it " +
         "(e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, " +
-        "components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
+        "components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; films: cinetic-studio; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
         "Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
       inputSchema: { topic: z.string().describe("Guide topic, e.g. 'color' or 'color/dark-mode' or 'rules/slop-tells' or 'index'") },
     },
@@ -593,9 +595,11 @@ export function register(server, ctx) {
         if (st.task && !st.task.guidesRead.includes(t)) st.task.guidesRead.push(t);
       });
       const subs = subTopics(t);
+      const home = scriptsHome(t);
+      const ff = home && mediaTools().ffmpeg;
       const task = state.task;
-      const tail = task ? `\n\n---\n${nextStep(task, ctx.config())}` : "";
-      return text(`=================== GUIDE: ${t} ===================\n${body}${subs.length ? `\n\nDeeper guides for this topic: ${subs.join(", ")}` : ""}${tail}`);
+      const tail = task && !home ? `\n\n---\n${nextStep(task, ctx.config())}` : "";
+      return text(`=================== GUIDE: ${t} ===================\n${body}${subs.length ? `\n\nDeeper guides for this topic: ${subs.join(", ")}` : ""}${home ? `\n\nIts scripts/, assets/ and references/ are in ${home}\nThe scripts call ffmpeg and ffprobe from PATH. ${ff ? `No ffmpeg there? Drip's renders fine: add ${path.dirname(ff)} to PATH for the command. ` : ""}The review scripts (study, tempo, review) need a current ffprobe: winget install ffmpeg / brew install ffmpeg, if the user agrees.` : ""}${tail}`);
     },
   );
 

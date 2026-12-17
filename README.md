@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/8bitgfx/drip/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/8bitgfx/drip/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="v2.0.0" src="https://img.shields.io/badge/version-2.0.0-0D0E12">
+  <img alt="v2.1.0" src="https://img.shields.io/badge/version-2.1.0-0D0E12">
   <img alt="MIT" src="https://img.shields.io/badge/licence-MIT-2340FF">
 </p>
 
@@ -36,6 +36,7 @@ That is the whole default. Nothing runs until you ask for it, there are **no hoo
 
 - **Apple's principles, not its costume.** Clarity, one job per screen, depth that explains, motion you can interrupt, and a list of the iPhone things to leave behind. `drip_guide apple`
 - **[Emil Kowalski's skills](https://github.com/emilkowalski/skills), all 22, included.** Drip names the one that fits: `fix-layout-shift` when something jumps, `gestures` for a drag, `break-ui` before you ship. You can also call them yourself: `/drip:animate`, `/drip:break-ui` and so on.
+- **[Cinetic Studio](https://github.com/Leonxlnx/cinetic), included, for films.** Directing, lettering, compositing effects, cuts timed to music and a check of the finished file. Only when you ask: `/drip:cinetic-studio`. Its scripts need Python 3.10+ and FFmpeg.
 
 ## What it makes
 
@@ -44,6 +45,7 @@ That is the whole default. Nothing runs until you ask for it, there are **no hoo
 | `/drip:ui` | A landing page, app screen, site, dashboard, component, redesign or polish pass |
 | `/drip:logo` | Logo, wordmark, monogram, app icon or calligram (the name drawn inside its object), stress-tested at 16 px, light and dark |
 | `/drip:motion` | A film made in code (launch, explainer, ad, logo animation, loop), rendered to MP4 locally |
+| `/drip:cinetic-studio` | The same kinds of film made the Cinetic way, with Python and FFmpeg |
 | `/drip:art` | Company and spot illustration as clean SVG, in 8 style families |
 | `/drip:icons` | A custom icon set drawn in code, in 10 styles |
 | `/drip:critic` | A harsh, independent review of a page, screenshot, logo or film |

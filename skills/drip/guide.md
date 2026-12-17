@@ -11,7 +11,7 @@ AI-made UI looks AI-made because it starts from defaults, explains in text what 
 | Big brand work, or the user asks for directions or a moodboard | `design`, `loop: "full"` | the long process (`playbook.md`) |
 | Logo, wordmark, mark, identity | `logo` | `drip_guide logo` |
 | Illustration, a drawn icon set | `art` | `drip_guide art`, `drip_guide icons/draw-icons` |
-| A video made in code | `motion` | `drip_guide video` |
+| A video made in code | `motion` | `drip_guide video`; `drip_guide cinetic-studio` when they name Cinetic |
 | "Find me references for..." | `refs` | a short summary, then stop |
 
 `/drip:critic` reviews any URL, file or image when the user wants a second opinion; `/drip:adapt` builds a niche pack; `/drip:settings` holds keys and switches, including strict mode for teams that want the steps held.
