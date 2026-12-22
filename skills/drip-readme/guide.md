@@ -13,7 +13,7 @@ A good README is judged in the first screen: the name, one sentence saying what 
 7. **Set the repo's presence** (table below). Ask before changing repo settings; they are public.
 8. **Render it:** push a branch, open its github.com page (only GitHub renders alerts, `<picture>`, mermaid exactly); `fitcheck_shot` at desktop and phone, both themes.
 9. **Self-critique** against the slop table, fix, re-shoot.
-10. **The critic:** `critic_prepare({ kind: "any", targets: ["<branch README URL>"], context: "GitHub README for <project>; audience <who>" })`, `Agent drip:critic` with that prompt unchanged, `critic_record`. One critic round; fix S0/S1 and show the user its words.
+10. **The critic** (only when the critic is on (`/drip:settings`) or the user asks): `critic_prepare({ kind: "any", targets: ["<branch README URL>"], context: "GitHub README for <project>; audience <who>" })`, `Agent drip:critic` with that prompt unchanged, `critic_record`. One critic round; fix S0/S1 and show the user its words.
 
 ## The craft
 
@@ -70,7 +70,7 @@ Don't open with a "Why" essay, a changelog or every feature.
 - [ ] No paragraph over 3 lines; comparisons are tables; architecture is `flowchart TD`; no slop tells.
 - [ ] Every image works in light and dark; GIFs 8 s or less, 5 MB or less.
 - [ ] Repo settings set with the user's OK; the user told to upload the social preview.
-- [ ] Rendered page shot at desktop and phone in both themes; the critic round done.
+- [ ] Rendered page shot at desktop and phone in both themes.
 
 ## Reference files
 `drip_guide readme/anatomy` (section order, first screen in Markdown, skeletons by project type); `drip_guide readme/art` (hero banner and bento grids for projects with no screen); `drip_guide readme/visuals` (hero choices, sizing, `<picture>`, GIF recipe, mermaid, text in images, social preview). See also `drip_guide productshots`, `drip_guide copy`.

@@ -12,6 +12,7 @@ import { escHtml as esc } from "../../core/util.mjs";
 import { STEP_FILES, boardHtml, draftCalligram, inkFrom } from "./calligram.mjs";
 import { auditLogo } from "./audit.mjs";
 import { anchorBenchmark, fetchLogoSvg, libraryFacets, logoLibrary, searchLogos } from "./library.mjs";
+import { criticOn } from "../../core/config.mjs";
 import { updateState } from "../../core/state.mjs";
 
 
@@ -210,7 +211,7 @@ figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid
       title: "The six-step calligram board",
       description:
         "Renders a calligram's process as one board: 1 sketch the shape, 2 separate by letter count, 3 place the letters, 4 fill each compartment, 5 refine the outline, 6 ink the final form, in two columns with arrows, title and subtitle on top. " +
-        "Reads <dir>/1-shape.svg ... 6-ink.svg (from calligram_draft, with your refined 5 and 6); a missing 6 is inked from 5. Saves a JPG for the critic and the hand-off.",
+        "Reads <dir>/1-shape.svg ... 6-ink.svg (from calligram_draft, with your refined 5 and 6); a missing 6 is inked from 5. Saves a JPG for the hand-off.",
       inputSchema: {
         dir: z.string().describe("The folder calligram_draft wrote"),
         title: z.string(),
@@ -232,7 +233,7 @@ figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid
       const file = path.resolve(projectDir(), out || path.join(dir, "board.jpg"));
       const png = await renderHtml(boardHtml({ title, subtitle, steps: steps.map((s) => s || ""), captions }), file, { width: 1600, height: 2000, format: "jpeg", quality: 90, config: ctx.config() });
       return blocks([
-        textBlock(`Board saved: ${path.relative(projectDir(), file)}${missing.length ? ` (missing: ${missing.join(", ")})` : ""}. Judge step 6 at 64px: every letter reads, the object reads, one weight. critic_prepare({ kind: "logo", targets: ["${path.relative(projectDir(), file).split(path.sep).join("/")}"] }).`),
+        textBlock(`Board saved: ${path.relative(projectDir(), file)}${missing.length ? ` (missing: ${missing.join(", ")})` : ""}. Judge step 6 at 64px: every letter reads, the object reads, one weight.${criticOn(ctx.config()) ? ` critic_prepare({ kind: "logo", targets: ["${path.relative(projectDir(), file).split(path.sep).join("/")}"] }).` : ""}`),
         imageBlock(png),
       ]);
     }),
@@ -243,8 +244,8 @@ figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid
     {
       title: "Concept sheet for logo ideas",
       description:
-        "Render 4-24 logo concepts (SVG strings or .svg files) numbered on one sheet, each large on light, on dark, and tiny (32px), so you and the critic can compare ideas side by side. " +
-        "Saves the sheet as a file for critic_prepare({ kind: 'logo', targets: [<file>] }). Sketch many rough ideas first; refine only the winners. " +
+        "Render 4-24 logo concepts (SVG strings or .svg files) numbered on one sheet, each large on light, on dark, and tiny (32px), so you can compare ideas side by side. " +
+        "Saves the sheet as a file. Sketch many rough ideas first; refine only the winners. " +
         'Example: logo_sheet({ title: "Crumb bakery", concepts: [{ name: "Bitten C", svg: "<svg viewBox=\'0 0 100 100\'>…</svg>" }, { name: "Loaf stack", svg: "brand/concepts/loaf.svg" }] })',
       inputSchema: {
         title: z.string(),
@@ -268,7 +269,7 @@ figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid
       const file = path.join(rendersDir("logo"), `sheet-${stamp()}.jpg`);
       const png = await renderHtml(html, file, { width: cols * 330 + 60, height: rows * 400 + 90, format: "jpeg", quality: 88, config: ctx.config() });
       return blocks([
-        textBlock(`Concept sheet saved: ${file}\nJudge ideas first (one clear thought each, no clichés), then have the critic rank them: critic_prepare({ kind: "logo", targets: ["${file.replace(/\\/g, "/")}"] }). Refine only the top 2-3, then logo_test each.`),
+        textBlock(`Concept sheet saved: ${file}\nJudge ideas first (one clear thought each, no clichés), then ${criticOn(ctx.config()) ? `have the critic rank them: critic_prepare({ kind: "logo", targets: ["${file.replace(/\\/g, "/")}"] })` : "rank them yourself"}. Refine only the top 2-3, then logo_test each.`),
         imageBlock(png),
       ]);
     }),
@@ -280,7 +281,7 @@ figure{margin:0;background:#fff;border-radius:10px;padding:12px;border:1px solid
       title: "Stress-test a logo",
       description:
         "Render one logo (SVG markup or file) at 16, 24, 32, 64, 128 and 512px, on light and dark, in one colour and inverted, on a photo-like busy ground, plus construction stats " +
-        "(path count, curve commands, tiny segments that make curves lumpy, coordinate precision). Fix what fails, then test again. Saves a file for the critic.",
+        "(path count, curve commands, tiny segments that make curves lumpy, coordinate precision). Fix what fails, then test again.",
       inputSchema: { svg: z.string(), name: z.string().optional(), dark: z.string().optional() },
     },
     safe(async ({ svg: src, name = "logo", dark = "#111111" }) => {
@@ -312,7 +313,7 @@ ${strip("repeating-linear-gradient(45deg,#c9b8a0 0 14px,#7d8f7a 14px 28px,#e7e1d
           `Saved ${file}\nPaths: ${stats.length} · ${stats.map((s) => `#${s.path} ${s.commands} cmds/${s.curves} curves`).join(" · ") || "none (text or shapes only)"}\n` +
             (hints.length ? `Construction hints:\n- ${hints.join("\n- ")}\n` : "Construction: no obvious path problems.\n") +
             (bench ? `Against 1,432 shipped logos: ${bench}\n` : "") +
-            "Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour? Then critic_prepare({ kind: 'logo', targets: [this file] }).",
+            `Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour?${criticOn(ctx.config()) ? " Then critic_prepare({ kind: 'logo', targets: [this file] })." : ""}`,
         ),
         imageBlock(png),
       ]);

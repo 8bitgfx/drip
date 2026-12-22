@@ -15,7 +15,7 @@ Applies to any logo or brand mark; logo tasks run in `drip_start` mode `logo`. C
 - One bold silhouette, one master for every size. Simple over layered: no inner cuts or details that collapse at 16px.
 - Build in solid black on a 256-unit viewBox with exact angles only; colour comes last.
 - Colour is FLAT and few: solid fills, main colour + one accent. No gradient, foil, glow, gloss, bevel or texture on the mark, and no imagery behind it.
-- Every finalist passes `logo_test` and the 16px squint. The critic runs exactly once, on the finalists; then the user picks; chosen = locked. The critic never overrides the user's taste.
+- Every finalist passes `logo_test` and the 16px squint. The critic (only when the critic is on (`/drip:settings`) or the user asks) runs once, on the finalists; the user picks; chosen = locked. The critic never overrides the user's taste.
 - The presentation is ONE board image per logo: `drip_kit({ template: "logo-board" })`, 1600x1200 rendered at 2x, filled from BOOK.md, nothing under 19px.
 
 ## Read deeper when

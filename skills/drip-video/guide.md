@@ -43,7 +43,7 @@ film animates the real UI frozen from the page (`motion_ui_freeze`), not a scree
    (bunching dots = easing, even = linear, past the end = overshoot). Fix flags unless deliberate. Give key elements
    `data-track="name"`. A clean sweep and a clean trace on the current files are what let the turn end.
 9. **Draft render.** `motion_export` with `draft: true`, then `motion_study` it: duration, cuts, shot lengths match the storyboard.
-10. **Critic once.** `critic_prepare({ kind: "motion", targets: [...] })`, Agent `drip:critic` with the prompt
+10. **Review once.** Your own pass with `drip_guide video/critic`. The critic agent only when it is on or the user asks: `critic_prepare({ kind: "motion", targets: [...] })`, Agent `drip:critic` with the prompt
     unchanged, `critic_record`. One review of the near-final cut, not a gate (`drip_guide video/critic`).
 11. **Fix** every S0/S1 and the cheap ones; keep approved decisions; re-run the sweep.
 12. **Final render.** Local libraries, fonts loaded, `motion_export` full size with audio; `motion_study` the MP4.
@@ -121,7 +121,7 @@ scene changes on bar lines, the big moment on the drop. Effects rare and calm (`
 - [ ] Clean `motion_frames` sweep on the final files, `around` every transition; `motion_trace` flags answered.
 - [ ] Every transition carries something across; rests between peaks; settled ending; loops exact; works muted.
 - [ ] No fake UI, invented numbers or buzzwords; sounds licensed and logged.
-- [ ] Critic ran once, S0/S1 fixed; final render from local libraries, `motion_study` matches the plan; user approved and `.drip/motion/IDENTITY.md` written.
+- [ ] Reviewed once, S0/S1 fixed; final render from local libraries, `motion_study` matches the plan; user approved and `.drip/motion/IDENTITY.md` written.
 
 ## Reference files
 

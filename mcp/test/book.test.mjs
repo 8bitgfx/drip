@@ -165,10 +165,13 @@ test("mode art: the next step walks brief, Book, thumbnails, build, lint, critic
   art.toolUse = { art_sheet: 1 };
   assert.match(nextStep(art, cfg), /art_lint/);
   art.toolUse = { art_sheet: 2, art_lint: 1 };
-  assert.match(nextStep(art, cfg), /critic once.*kind: "art"/);
+  assert.match(nextStep(art, cfg), /art_export/, "critic off by default: straight to the export");
+  assert.doesNotMatch(nextStep(art, cfg), /critic/);
+  const withCritic = { ...cfg, gates: { ...cfg.gates, fastCritic: true } };
+  assert.match(nextStep(art, withCritic), /critic once.*kind: "art"/);
   art.critic.records.push({ kind: "art", verdict: "pass", summary: "ok", at: "x" });
-  assert.match(nextStep(art, cfg), /art_export/);
-  assert.match(state.checklist(art, cfg), /art, art[\s\S]*the Book[\s\S]*art_lint[\s\S]*critic once/);
+  assert.match(nextStep(art, withCritic), /art_export/);
+  assert.match(state.checklist(art, withCritic), /art, art[\s\S]*the Book[\s\S]*art_lint[\s\S]*critic once/);
 });
 
 // ---- drip_start ----------------------------------------------------------------------------------------------------

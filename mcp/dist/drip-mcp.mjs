@@ -7691,6 +7691,7 @@ var config_exports = {};
 __export(config_exports, {
   CRAFT_DEFAULTS: () => CRAFT_DEFAULTS,
   DEFAULTS: () => DEFAULTS,
+  criticOn: () => criticOn,
   loadConfig: () => loadConfig,
   merge: () => merge2
 });
@@ -7708,7 +7709,7 @@ function loadConfig(cwd) {
   if (process.env.DRIP_STRICT === "1") config2.gates = { ...config2.gates, enforce: true };
   return config2;
 }
-var CRAFT_DEFAULTS, DEFAULTS;
+var CRAFT_DEFAULTS, DEFAULTS, criticOn;
 var init_config = __esm({
   "src/core/config.mjs"() {
     init_jsonstore();
@@ -7791,7 +7792,7 @@ var init_config = __esm({
         maxCriticRounds: 1,
         // the critic is slow: one round at the final version, then hand off with what's left
         fastCritic: false,
-        // true: the critic reviews every page once before drip_end. false: only when the user asks
+        // the critic switch. true: Drip runs it on pages, logos, art, films and boards. false: only /drip:critic
         requireFitcheck: true
         // strict: the task can't close with UI changed after the last check
       },
@@ -7838,6 +7839,7 @@ var init_config = __esm({
         chromePath: ""
       }
     };
+    criticOn = (config2) => !!config2?.gates?.fastCritic;
   }
 });
 
@@ -89708,7 +89710,7 @@ function criticRounds(task, config2) {
   return Math.min(1, config2.gates.maxCriticRounds ?? 1) || 1;
 }
 function needsCritic(task, config2) {
-  if (!task || task.skipped || !config2.gates.enforce || !config2.gates.requireCritic || task.size !== "full" || !task.lastUiWriteAt) return false;
+  if (!task || task.skipped || !config2.gates.enforce || !criticOn(config2) || !config2.gates.requireCritic || task.size !== "full" || !task.lastUiWriteAt) return false;
   if (task.mode === "motion") return false;
   if (task.loop === "fast") {
     const rec2 = lastCritique(task, "build");
@@ -89755,7 +89757,7 @@ function checklist(task, config2) {
       `${tick(!!task.book)} the Book: muse + signature + refuse list${task.book ? ` (${task.book.muse})` : " (drip_book, after the Muse and 3 references)"}`,
       `${tick(!!used.art_sheet)} thumbnails and sheets (art_sheet)`,
       `${tick(!!used.art_lint)} art_lint clean`,
-      `${tick(!!rec && rec.verdict === "pass")} critic once (kind art)${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : ""}`,
+      ...criticOn(config2) || rec ? [`${tick(!!rec && rec.verdict === "pass")} critic once (kind art)${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : ""}`] : [],
       `${tick(!!used.art_export)} exported (art_export)`
     ].join("\n");
   }
@@ -89770,7 +89772,7 @@ function checklist(task, config2) {
       `${tick(!!mo.storyboard)} storyboard${mo.storyboard ? `: ${mo.storyboard.concept} (${(mo.storyboard.beats || []).length} beats, ${mo.storyboard.format?.duration}s)` : ""}`,
       `${tick(task.uiWrites.length > 0)} composition built (${task.uiWrites.length} writes)`,
       `${tick(!!fc2.doneAt && !needsFitcheck(task, config2))} clean motion_frames sweep and a smooth motion_trace speed curve on the current version`,
-      `${tick(!!rec && rec.verdict === "pass")} critic on the film${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : " (before drip_end)"}`,
+      ...criticOn(config2) || rec ? [`${tick(!!rec && rec.verdict === "pass")} critic on the film${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : " (before drip_end)"}`] : [],
       `${tick((mo.renders || []).some((r2) => !r2.draft))} rendered${(mo.renders || []).length ? `: ${mo.renders.at(-1).file}` : ""}`
     ].join("\n");
   }
@@ -89785,7 +89787,7 @@ function checklist(task, config2) {
       `${tick(!!fc2.heroPassedAt)} hero shot`,
       `${tick(task.uiWrites.length > 0)} built (${task.uiWrites.length} UI writes)`,
       `${tick(!!fc2.doneAt && !needsFitcheck(task, config2))} page check clean on the current version`,
-      ...rec || g.fastCritic ? [`${tick(!!rec && rec.verdict === "pass")} critic once on the finished page${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})${rec.verdict !== "pass" ? " \xB7 the user decides: ship with the open points, or one more round" : ""}` : " (before drip_end)"}`] : ["[-] critic: optional, when the user asks for a second opinion"]
+      ...rec || g.fastCritic ? [`${tick(!!rec && rec.verdict === "pass")} critic once on the finished page${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})${rec.verdict !== "pass" ? " \xB7 the user decides: ship with the open points, or one more round" : ""}` : " (before drip_end)"}`] : []
     ].join("\n");
   }
   const lines = [`Task: ${task.title}  (${task.mode || "design"}, ${task.size} loop, ${task.surface})${task.packs?.length ? `  packs: ${task.packs.join(", ")}` : ""}${task.skipped ? `  SKIPPED: ${task.skipped}` : ""}`];
@@ -89815,7 +89817,7 @@ function checklist(task, config2) {
   lines.push(`${tick(task.uiWrites.length > 0)} built (${task.uiWrites.length} UI writes)`);
   const fc = task.fitcheck;
   lines.push(`${tick(!!fc.doneAt && !(task.lastUiWriteAt && fc.doneAt < task.lastUiWriteAt))} fit check after the last change (shots ${fc.shots}${fc.score ? `, score ${fc.score}` : ""})`);
-  if (task.size === "full") {
+  if (task.size === "full" && (criticOn(config2) || lastCritique(task, "build"))) {
     const b = lastCritique(task, "build");
     lines.push(`${tick(!needsCritic(task, config2) && b?.verdict === "pass")} critic passed the build${b ? `: ${b.verdict.toUpperCase()} (${b.summary})${b.verdict !== "pass" && !needsCritic(task, config2) ? " (round limit reached: the hand-off lists what is left)" : ""}` : ""}`);
   }
@@ -91404,7 +91406,7 @@ function adoptApproved({ task, acceptUnreviewed = false, cwd } = {}) {
   const ap = idx.approved[brandKey3(task?.memory?.brand)];
   if (!ap) return { ok: false, why: "The project has no approved direction yet. Run board_directions + critic + board_choose for this task." };
   const config2 = loadConfig(cwd);
-  const reviewed = ap.critic?.verdict === "pass" || !config2.gates.requireCritic || !config2.gates.enforce;
+  const reviewed = ap.critic?.verdict === "pass" || !criticOn(config2) || !config2.gates.requireCritic || !config2.gates.enforce;
   if (!reviewed && !acceptUnreviewed)
     return { ok: false, why: `"${ap.direction}" was approved without a critic review on record (${ap.critic ? `the critic said ${ap.critic.verdict}` : "none"}), so this task cannot count it as its own reviewed direction. Have the critic rank it (critic_prepare kind "directions" on a board that shows it), or, if the user accepts it as is, board_attach({ adopt: true, acceptUnreviewed: true }).` };
   return { ok: true, ptr: ap, unreviewed: !reviewed };
@@ -92028,6 +92030,9 @@ function restitchIfStale(task) {
   if (!newer) return null;
   return stitchPage(s2.page, s2.sections).summary || null;
 }
+
+// src/modules/workflow/index.mjs
+init_config();
 
 // src/modules/motion/index.mjs
 var motion_exports = {};
@@ -104925,6 +104930,7 @@ engine "auto" falls back through the other renderers.`, true);
 }
 
 // src/modules/art/start.mjs
+init_config();
 init_paths();
 init_browser();
 var ICON_WORDS = /\b(icons?|icon ?set|glyphs?|pictograms?)\b/i;
@@ -104950,7 +104956,7 @@ function startArt({ task, pk = [], memory, ctx: ctx2 }) {
 1. Brief in a line: what the art is for, the sizes, where it sits. Decide the family and palette yourself (the brand's palette when it has one) and state them in one line; don't ask the user to pick.
 2. The Muse and 3 references of the chosen family: refs_search with the family words ("flat geometric team illustration", "swirl line art", ...), refs_view the best; name what you take from each in your own words, never trace.
 3. Three thumbnail concepts (300x200, composition only) on ONE art_sheet. Pick the strongest yourself, show the sheet and say which; the user can switch.
-4. Build the piece in code: art/src/<name>.mjs (seeded) writes the SVG; shared palette, figures and props in art/src/kit.mjs; ART.md at the project root is the living spec. art_lint, art_sheet full size and 25% on light and dark, the critic once, art_export.
+4. Build the piece in code: art/src/<name>.mjs (seeded) writes the SVG; shared palette, figures and props in art/src/kit.mjs; ART.md at the project root is the living spec. art_lint, art_sheet full size and 25% on light and dark, ${criticOn(ctx2.config()) ? "the critic once, " : ""}art_export.
 `;
   return text(
     `${head}
@@ -104958,7 +104964,7 @@ WORKING FOLDER: ${projectDir()}.
 ` + (others.length ? `Other sessions are working on Drip tasks in this folder (${others.map((o2) => `"${o2.title}"`).join(", ")}): never touch them.
 ` : "") + (t2.noAsk ? "The user said not to ask: decide the family, sizes and palette from the request and state them in one line.\n" : "") + `
 ${steps}
-Tools: art_sheet (contact sheet), art_lint (SVG rules), art_export (SVGO + WebP/PNG). They are in the core tool list. Before any SVG: drip_book (muse, idea, signature, refuse list) is required by the Book gate; then the sheet, the lint and the critic are the checks.
+Tools: art_sheet (contact sheet), art_lint (SVG rules), art_export (SVGO + WebP/PNG). They are in the core tool list. Before any SVG: drip_book (muse, idea, signature, refuse list) is required by the Book gate; then the sheet and the lint are the checks.
 TALK: decisions first, 3-6 short lines per message; show the sheet instead of describing it; one question at a time with buttons; never paste tool output.
 
 ` + (guide ? `=================== GUIDE: ${topic} ===================
@@ -105437,7 +105443,8 @@ function nextStep(task, config2) {
     if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; pick the strongest yourself and say which. Then build the piece in code.";
     if (!used.art_lint) return "NEXT: build the piece in code (art/src/<name>.mjs, seeded), then art_lint every file and fix the errors.";
     const rec = (task.critic?.records || []).some((r2) => r2.kind === "art");
-    if (!rec) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
+    if (!rec && criticOn(config2)) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
+    if (!used.art_export) return "NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, fix what they show, then art_export, update ART.md, drip_end.";
     return "NEXT: art_export (SVG plus WebP/PNG at 1x and 2x), update ART.md, drip_end.";
   }
   if (task.mode === "motion") {
@@ -105446,19 +105453,19 @@ function nextStep(task, config2) {
     const mo = task.motion || {};
     if (!task.uiWrites?.length) return 'NEXT: drip_kit({ template: "motion", out: "<film folder>/index.html" }), set its FORMAT from the storyboard, build the style frames (hook, biggest transformation, end card) and motion_frames them at those times.';
     if (!mo.frames?.clean || !mo.frames?.sweep) return "NEXT: finish the timeline, then motion_frames (full sweep) and motion_frames({ around: [<beat boundaries>] }); fix what they show.";
-    return 'NEXT: motion_export({ draft: true }) and motion_study it for the movement; the critic once (critic_prepare({ kind: "motion", targets: [<composition>] }) -> Agent drip:critic -> critic_record); fix; motion_export the final and motion_study the file; drip_end.';
+    return `NEXT: motion_export({ draft: true }) and motion_study it for the movement; ${criticOn(config2) ? 'the critic once (critic_prepare({ kind: "motion", targets: [<composition>] }) -> Agent drip:critic -> critic_record); ' : ""}fix; motion_export the final and motion_study the file; drip_end.`;
   }
   if (task.size === "full" && config2.gates.requireBrief && !task.brief) return `NEXT: ${task.intake?.max === 0 ? "no questions needed: drip_brief with your assumptions" : `ask at most ${task.intake?.max ?? 2} intake question(s) (AskUserQuestion; see INTAKE), then drip_brief with the answers.`}`;
   const missing = planned(task, config2);
   if (missing.length) return missing.length === 1 ? `NEXT: ${missing[0].how}.` : `NEXT (all of these, batched where you can):
 ${missing.map((m) => `- ${m.need}: ${m.how}`).join("\n")}`;
   if (task.mode === "refs") return "NEXT: summarise what the studied references have in common and where they differ (6-10 lines), then offer a moodboard.";
-  if (task.mode === "board") return "NEXT: board_open, present the critic-ranked directions with your pick, ask the user to choose with buttons. Then drip_end.";
+  if (task.mode === "board") return "NEXT: board_open, present the ranked directions with your pick, ask the user to choose with buttons. Then drip_end.";
   if (task.size === "full" && !task.system)
     return task.mode === "logo" ? "NEXT: sketch 12-20 concepts and render them with logo_sheet." : PERSUADE(task.surface, task.mode) ? "NEXT: drip_kit (copies kit/base.css), fill in faces and colours from the direction in the page's tokens, drip_mark system. No DESIGN.md: that is written only when the user asks, after they approve the design." : "NEXT: tokens from the chosen direction (drip_kit for the type roles and floor), then drip_mark system. No DESIGN.md until the user asks for one.";
   if (PERSUADE(task.surface, task.mode) && task.size === "full" && !task.fitcheck?.heroPassedAt)
     return "NEXT: plan the sections (playbook P23), then build the nav + hero ONLY and run fitcheck_shot({ url, hero: true }). No section before the hero gate passes.";
-  return "NEXT: build the sections in plan order. Then fitcheck_shot (the page gate), fix every blocker, the critic exactly once against the Book (critic_prepare kind 'build' -> Agent drip:critic -> critic_record), fix what it lists, fitcheck_done, drip_end.";
+  return `NEXT: build the sections in plan order. Then fitcheck_shot (the page gate), fix every blocker, ${criticOn(config2) ? "the critic exactly once against the Book (critic_prepare kind 'build' -> Agent drip:critic -> critic_record), fix what it lists, " : ""}fitcheck_done, drip_end.`;
 }
 var MATERIAL_WORDS = /\b(screenshot|screenshots|photo|photos|photograph|mockup|mockups|3d|render|renders|illustration|illustrations|generate|generated|own tools|my (app|product|work|screens)|real (screens|data|work)|images?|video|the work)\b/i;
 var FEEL_WORDS = /\b(cool|bold|loud|minimal|minimalist|clean|playful|fun|dark|light|premium|luxury|calm|quiet|editorial|brutal|brutalist|retro|elegant|showcase|wow|fancy|serious|corporate|plain|simple|warm|techy|futuristic|cute|weird|experimental|crazy|insane|polished|sleek|gritty|vibrant|colorful|colourful|moody)\b/i;
@@ -105499,7 +105506,7 @@ function craftDigest() {
 function refPlan(task, surface, mode2) {
   const subject = task.toLowerCase().replace(/\b(design|redesign|make|build|create|me|my|our|a|an|the|for|please|new|site|website|web|page|landing|homepage|portfolio|app|screen|logo|for an?)\b/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() || "product";
   if (mode2 === "logo")
-    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are five construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli) and the calligram, the name drawn inside its object (logo/calligram, calligram_draft); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees finalists after one critic round; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
+    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are five construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli) and the calligram, the name drawn inside its object (logo/calligram, calligram_draft); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees the finalists; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
   if (surface === "readme")
     return `REFERENCE PLAN (README): TASTE first: refs_gallery({ query: "${subject} landing page" }) and refs_tag "landing page" (popular): the hero art, bentos and diagrams worth stealing ideas from; refs_view the 3-4 best, refs_study them. REALITY: refs_site on 1 GitHub README known for its design (it shows the 830px column and what GitHub strips). Judge the README's images, not GitHub's own type.`;
   if (PERSUADE(surface, mode2) || ["app", "mobile"].includes(surface)) {
@@ -105578,10 +105585,10 @@ FIRST CALLS (one message):
 3. The Muse and the Book: drip_book({ muse, idea, signature, refuse, motionVerbs, references: [the films you studied] }). The Book picks the film's style: the launch film (drip_guide video/launch-film) is one style among the Muse's, an option a reference has to earn, never the default.
 4. The concept, then motion_storyboard. Composition files are held until the storyboard is recorded.
 MUSIC: search, analyse 3-4, then motion_music listen so the user picks by ear; time the film on that track's beat grid.
-Then: drip_kit({ template: "motion" }) into the film's folder (the launch engine, a working film to re-skin), style frames first (motion_frames at those times), the whole timeline, motion_frames sweep and around the transitions, motion_export({ draft: true }) and motion_study it, the critic once (critic_prepare kind "motion"), fix, the final render, motion_study the file, drip_end.
+Then: drip_kit({ template: "motion" }) into the film's folder (the launch engine, a working film to re-skin), style frames first (motion_frames at those times), the whole timeline, motion_frames sweep and around the transitions, motion_export({ draft: true }) and motion_study it, ${criticOn(ctx2.config()) ? 'the critic once (critic_prepare kind "motion"), ' : ""}fix, the final render, motion_study the file, drip_end.
 Builders: a film has ONE clock and one choreography, and you own the master timeline. A drip:builder may build a self-contained piece (a procedural background, a UI mock, a 3D object) to your spec via build_prepare; it never times the film.
 PIECES BEFORE HAND-BUILDING: for each beat's visual, check SnapCN (motion_piece search: ~145 ready video pieces: text reveals, captions, logo assembles, device frames, terminals, cursors, counters) and the visuals library (drip_kit motion-visuals: light, depth, particles, globes) before building one by hand; motion_storyboard lists SnapCN pieces that may fit each beat.
-UI AND LOGOS IN THE FILM: this is not a page or logo task, but their tools are yours: real product screens (the user's own first; else components_find, pieces_preview, mockup_render; never a fake dashboard), a logo or end card (logo_sheet, logo_test, or the brand's own mark), fonts_search, palette_generate, icons_search. The page and logo gates don't apply here; the film's do (storyboard, frames, trace, critic).
+UI AND LOGOS IN THE FILM: this is not a page or logo task, but their tools are yours: real product screens (the user's own first; else components_find, pieces_preview, mockup_render; never a fake dashboard), a logo or end card (logo_sheet, logo_test, or the brand's own mark), fonts_search, palette_generate, icons_search. The page and logo gates don't apply here; the film's do (storyboard, frames, trace).
 REVIEWING MOTION: one still says nothing about movement. motion_frames shows the frames; motion_trace measures the moves (onion skins of each move's path and spacing, speed curves against the beats, flags for pops, dead stops, linear moves, everything starting at once). Use both on every beat you change.
 
 ${TALK}
@@ -105992,17 +105999,17 @@ Not used yet: ${owed.map((a2) => a2.name).join(", ")} (installed in this task). 
       if (cur?.intake?.max === 0 && !acceptOpen) acceptOpen = "the user said: decide for me (open points listed in the hand-off)";
       if (cur && !cur.skipped && config2.gates.enforce && !acceptOpen) {
         const open2 = [];
-        if (needsFitcheck(cur, config2)) open2.push("the UI changed after the last passing fit check (or the critic has not passed the latest build)");
+        if (needsFitcheck(cur, config2)) open2.push(`the UI changed after the last passing fit check${criticOn(config2) ? " (or the critic has not passed the latest build)" : ""}`);
         for (const s2 of evidenceStale(cur)) open2.push(s2);
         if (unseen.length) open2.push(`UI edited since the last check: ${unseen.slice(0, 6).map((u2) => u2.file).join(", ")}`);
-        if (cur.mode === "motion" && cur.uiWrites?.length && !(cur.critic?.records || []).some((r2) => r2.kind === "motion"))
+        if (cur.mode === "motion" && criticOn(config2) && cur.uiWrites?.length && !(cur.critic?.records || []).some((r2) => r2.kind === "motion"))
           open2.push(`the critic hasn't seen the film: critic_prepare({ kind: "motion", targets: [<composition or rendered video>] }) -> Agent drip:critic -> critic_record`);
-        if (cur.loop === "fast" && config2.gates.fastCritic && cur.uiWrites?.length && !(cur.critic?.records || []).some((r2) => r2.kind === "build"))
+        if (cur.loop === "fast" && criticOn(config2) && cur.uiWrites?.length && !(cur.critic?.records || []).some((r2) => r2.kind === "build"))
           open2.push(`the critic hasn't seen the finished page once: critic_prepare({ kind: "build", targets: [<page URL>] }) -> Agent drip:critic -> critic_record`);
         if (open2.length)
           return text(
             `Not closed: ${[...new Set(open2)].join("; ")}.
-${cur.mode === "motion" ? "Look at the film again (motion_frames sweep), fix, the critic" : "Shoot the page again (fitcheck_shot), fix, review, fitcheck_done"}; or, if the user accepts shipping as is, drip_end with acceptOpen quoting their words.`,
+${cur.mode === "motion" ? `Look at the film again (motion_frames sweep), fix${criticOn(config2) ? ", the critic" : ""}` : "Shoot the page again (fitcheck_shot), fix, review, fitcheck_done"}; or, if the user accepts shipping as is, drip_end with acceptOpen quoting their words.`,
             true
           );
       }
@@ -108116,6 +108123,7 @@ __export(board_exports, {
 });
 import fs54 from "node:fs";
 import path53 from "node:path";
+init_config();
 init_paths();
 import { pathToFileURL as pathToFileURL3 } from "node:url";
 
@@ -108669,7 +108677,7 @@ function pick3(id) {
 }
 function directionsGate(board, config2) {
   const task = loadState().task;
-  if (!task || task.skipped || !config2.gates.enforce || !config2.gates.requireCritic || !board.directions.length) return null;
+  if (!task || task.skipped || !config2.gates.enforce || !criticOn(config2) || !config2.gates.requireCritic || !board.directions.length) return null;
   if (task.board?.adopted && task.board.id === board.id) return null;
   const rec = lastCritique(task, "directions");
   if (!rec || board.directionsAt && rec.at < board.directionsAt) return null;
@@ -108842,7 +108850,7 @@ function register7(server2, ctx2) {
     "board_create",
     {
       title: "Create a moodboard",
-      description: `Start the moodboard for the current task. Every reference you studied with refs_study is added automatically (and later studies too). Then add colours/fonts/images with board_add, form directions (board_directions), which renders each as a first-viewport comp, get the critic's ranking, board_open, board_choose. The first board of a project becomes its master (the stable board that keeps the approved direction); later ones are feature boards that inherit from it. scope "concept" makes an alternative to explore. Never replaces an existing board: board_project shows what exists.`,
+      description: 'Start the moodboard for the current task. Every reference you studied with refs_study is added automatically (and later studies too). Then add colours/fonts/images with board_add, form directions (board_directions), which renders each as a first-viewport comp, rank them, board_open, board_choose. The first board of a project becomes its master (the stable board that keeps the approved direction); later ones are feature boards that inherit from it. scope "concept" makes an alternative to explore. Never replaces an existing board: board_project shows what exists.',
       inputSchema: {
         name: external_exports.string().describe("Short name, e.g. 'Claude portfolio'"),
         brief: external_exports.string().optional().describe("Defaults to the recorded brief"),
@@ -108965,7 +108973,7 @@ MEASURED PROBLEMS (fix before the critic):
     content.unshift(textBlock(`Rendered ${files.length} first-viewport comps:
 ${files.join("\n")}
 
-Look first: could a comp be any brand's hero? Is the picture the subject's real thing? Then the critic ranks them: critic_prepare({ kind: "directions" }) -> Agent drip:critic -> critic_record. Rework anything it rejects before board_open.`));
+Look first: could a comp be any brand's hero? Is the picture the subject's real thing? ${criticOn(ctx2.config()) ? 'Then the critic ranks them: critic_prepare({ kind: "directions" }) -> Agent drip:critic -> critic_record. Rework anything it rejects before board_open.' : "Then rank them yourself, strongest first, and rework the weak ones before board_open."}`));
     return content;
   }
   server2.registerTool(
@@ -109246,7 +109254,7 @@ ${lines.join("\n")}`
         `${note}${status}Direction locked: "${d.name}" \u2014 ${d.summary}
 Adjectives: ${d.adjectives.join(", ")} \xB7 Palette: ${d.palette.join(" ")} \xB7 Type: ${d.type}
 
-` + (task?.mode === "logo" ? "NEXT: refine the chosen concept in black first, then logo_test, then the critic." : "NEXT: the DESIGN SYSTEM, now that the direction is approved. drip_kit (tokens), fill in the faces (fonts_compare with the real headline) and colour roles (palette_check) in the page's tokens, drip_mark system (no DESIGN.md until the user asks for one). " + (bigProject() ? 'This project is big (several pages, an app, or many components): also drip_kit({ template: "system" }) and fill the living system page (type roles, colours, spacing, buttons, inputs, cards, the signature components) so every later page builds from it. ' : 'When the project grows past one page, offer the user a living system page (drip_kit template "system"). ') + "Then board_plan the page by what matters (what will the user be excited to see?): each section's form, the move it takes from a studied reference, its picture source, two or three eye-candy moments; get the parts (components_find, the picture tools); build the hero FIRST (fitcheck_shot hero: true). The build half of the playbook:\n\n" + buildHalf)
+` + (task?.mode === "logo" ? `NEXT: refine the chosen concept in black first, then logo_test${criticOn(ctx2.config()) ? ", then the critic" : ""}.` : "NEXT: the DESIGN SYSTEM, now that the direction is approved. drip_kit (tokens), fill in the faces (fonts_compare with the real headline) and colour roles (palette_check) in the page's tokens, drip_mark system (no DESIGN.md until the user asks for one). " + (bigProject() ? 'This project is big (several pages, an app, or many components): also drip_kit({ template: "system" }) and fill the living system page (type roles, colours, spacing, buttons, inputs, cards, the signature components) so every later page builds from it. ' : 'When the project grows past one page, offer the user a living system page (drip_kit template "system"). ') + "Then board_plan the page by what matters (what will the user be excited to see?): each section's form, the move it takes from a studied reference, its picture source, two or three eye-candy moments; get the parts (components_find, the picture tools); build the hero FIRST (fitcheck_shot hero: true). The build half of the playbook:\n\n" + buildHalf)
       );
     })
   );
@@ -114046,7 +114054,7 @@ var KEYS2 = [
 var KITS = ["Aceternity Pro", "Magic UI Pro", "bencho Pro", "Breeze UI", "Tailark", "efferd Pro", "Skiper UI", "shadcnblocks"];
 var SWITCHES = [
   ["checks", "Strict mode", "Drip's tools insist on references, a plan and a page check before a task can close. Off: Drip advises and never blocks.", (c3) => c3.gates.enforce === true, (on) => ({ gates: { enforce: on } })],
-  ["critic", "Review every page", "An independent review (Sonnet) before a page is handed over. Off: only when you ask.", (c3) => !!c3.gates.fastCritic, (on) => ({ gates: { fastCritic: on } })],
+  ["critic", "Critic", "A second model reviews pages, logos, art and films before they're handed over. Slower and costs more. Off: only when you ask (/drip:critic).", (c3) => !!c3.gates.fastCritic, (on) => ({ gates: { fastCritic: on } })],
   ["builders", "Builders", "One or two Sonnet helpers write long pages while the session directs. Off: the session builds alone, which is faster.", (c3) => c3.swarm === true, (on) => ({ swarm: on })],
   ["full", "Full process by default", "Moodboard, three directions and a design system before building. Off: read the app, decide, build, look once.", (c3) => c3.loop === "full", (on) => ({ loop: on ? "full" : "fast" })]
 ];
@@ -114360,6 +114368,7 @@ __export(fitcheck_exports, {
 });
 import path80 from "node:path";
 init_paths();
+init_config();
 import fs81 from "node:fs";
 init_uilint();
 
@@ -114628,7 +114637,7 @@ function register24(server2, ctx2) {
   function criticLine(task, config2) {
     const rec = (task?.critic?.records || []).filter((r2) => r2.kind === "build").at(-1);
     if (rec && rec.verdict !== "pass") return ` The critic said ${String(rec.verdict).toUpperCase()}: fix what it listed and tell the user what is still open.`;
-    if (rec || !config2.gates.fastCritic) return "";
+    if (rec || !criticOn(config2)) return "";
     return " The user has the critic switched on: run it once before you show the page (critic_prepare kind build -> drip:critic -> critic_record).";
   }
   const isSimple = (task) => !task || task.loop === "fast" || task.size === "quick";
@@ -114741,7 +114750,7 @@ This is not the fit check: it has no pictures. Fix, re-run numbersOnly as needed
     else if (section)
       head = `Section ${section} at both sizes (the page-wide numbers are in the text below${blockers.length ? `; ${blockers.length} blocker(s)` : ""}). Look at it, fix, and shoot the whole page once more before fitcheck_done.`;
     else {
-      const judge = 'Now judge the slices like a design director, not the author (drip_guide fitcheck): hierarchy, scale (is the type big and confident enough?), empty stretches, off-system type, imagery, slop tells, the phone layout, missing states. The sheet shows every screen small; to read fine text use images: "all" or section: "#id". Fix, re-shoot, then the critic. Files for the critic: ' + dir;
+      const judge = 'Now judge the slices like a design director, not the author (drip_guide fitcheck): hierarchy, scale (is the type big and confident enough?), empty stretches, off-system type, imagery, slop tells, the phone layout, missing states. The sheet shows every screen small; to read fine text use images: "all" or section: "#id". ' + (criticOn(ctx2.config()) ? `Fix, re-shoot, then the critic. Files for the critic: ${dir}` : `Fix and re-shoot. Shots: ${dir}`);
       head = hero ? blockers.length ? `HERO GATE FAILED (fix before writing any section):
 ${list22}
 
@@ -115900,6 +115909,7 @@ function anchorBenchmark(anchors, square = true, lib = logoLibrary()) {
 }
 
 // src/modules/logo/index.mjs
+init_config();
 function loadSvg(src) {
   if (/^\s*<svg/i.test(src)) return src;
   const abs2 = path84.resolve(projectDir(), src);
@@ -116071,7 +116081,7 @@ Bands (top to bottom): ${r2.bands.map((b) => `${b.row} ${b.y0}-${b.y1}`).join(" 
     "calligram_board",
     {
       title: "The six-step calligram board",
-      description: "Renders a calligram's process as one board: 1 sketch the shape, 2 separate by letter count, 3 place the letters, 4 fill each compartment, 5 refine the outline, 6 ink the final form, in two columns with arrows, title and subtitle on top. Reads <dir>/1-shape.svg ... 6-ink.svg (from calligram_draft, with your refined 5 and 6); a missing 6 is inked from 5. Saves a JPG for the critic and the hand-off.",
+      description: "Renders a calligram's process as one board: 1 sketch the shape, 2 separate by letter count, 3 place the letters, 4 fill each compartment, 5 refine the outline, 6 ink the final form, in two columns with arrows, title and subtitle on top. Reads <dir>/1-shape.svg ... 6-ink.svg (from calligram_draft, with your refined 5 and 6); a missing 6 is inked from 5. Saves a JPG for the hand-off.",
       inputSchema: {
         dir: external_exports.string().describe("The folder calligram_draft wrote"),
         title: external_exports.string(),
@@ -116093,7 +116103,7 @@ Bands (top to bottom): ${r2.bands.map((b) => `${b.row} ${b.y0}-${b.y1}`).join(" 
       const file4 = path84.resolve(projectDir(), out || path84.join(dir, "board.jpg"));
       const png2 = await renderHtml(boardHtml({ title, subtitle, steps: steps.map((s2) => s2 || ""), captions }), file4, { width: 1600, height: 2e3, format: "jpeg", quality: 90, config: ctx2.config() });
       return blocks([
-        textBlock(`Board saved: ${path84.relative(projectDir(), file4)}${missing.length ? ` (missing: ${missing.join(", ")})` : ""}. Judge step 6 at 64px: every letter reads, the object reads, one weight. critic_prepare({ kind: "logo", targets: ["${path84.relative(projectDir(), file4).split(path84.sep).join("/")}"] }).`),
+        textBlock(`Board saved: ${path84.relative(projectDir(), file4)}${missing.length ? ` (missing: ${missing.join(", ")})` : ""}. Judge step 6 at 64px: every letter reads, the object reads, one weight.${criticOn(ctx2.config()) ? ` critic_prepare({ kind: "logo", targets: ["${path84.relative(projectDir(), file4).split(path84.sep).join("/")}"] }).` : ""}`),
         imageBlock(png2)
       ]);
     })
@@ -116102,7 +116112,7 @@ Bands (top to bottom): ${r2.bands.map((b) => `${b.row} ${b.y0}-${b.y1}`).join(" 
     "logo_sheet",
     {
       title: "Concept sheet for logo ideas",
-      description: `Render 4-24 logo concepts (SVG strings or .svg files) numbered on one sheet, each large on light, on dark, and tiny (32px), so you and the critic can compare ideas side by side. Saves the sheet as a file for critic_prepare({ kind: 'logo', targets: [<file>] }). Sketch many rough ideas first; refine only the winners. Example: logo_sheet({ title: "Crumb bakery", concepts: [{ name: "Bitten C", svg: "<svg viewBox='0 0 100 100'>\u2026</svg>" }, { name: "Loaf stack", svg: "brand/concepts/loaf.svg" }] })`,
+      description: `Render 4-24 logo concepts (SVG strings or .svg files) numbered on one sheet, each large on light, on dark, and tiny (32px), so you can compare ideas side by side. Saves the sheet as a file. Sketch many rough ideas first; refine only the winners. Example: logo_sheet({ title: "Crumb bakery", concepts: [{ name: "Bitten C", svg: "<svg viewBox='0 0 100 100'>\u2026</svg>" }, { name: "Loaf stack", svg: "brand/concepts/loaf.svg" }] })`,
       inputSchema: {
         title: external_exports.string(),
         concepts: external_exports.array(external_exports.object({ name: external_exports.string(), svg: external_exports.string().describe("SVG markup or a project path to an .svg") })).min(2).max(24),
@@ -116126,7 +116136,7 @@ Bands (top to bottom): ${r2.bands.map((b) => `${b.row} ${b.y0}-${b.y1}`).join(" 
       const png2 = await renderHtml(html, file4, { width: cols * 330 + 60, height: rows * 400 + 90, format: "jpeg", quality: 88, config: ctx2.config() });
       return blocks([
         textBlock(`Concept sheet saved: ${file4}
-Judge ideas first (one clear thought each, no clich\xE9s), then have the critic rank them: critic_prepare({ kind: "logo", targets: ["${file4.replace(/\\/g, "/")}"] }). Refine only the top 2-3, then logo_test each.`),
+Judge ideas first (one clear thought each, no clich\xE9s), then ${criticOn(ctx2.config()) ? `have the critic rank them: critic_prepare({ kind: "logo", targets: ["${file4.replace(/\\/g, "/")}"] })` : "rank them yourself"}. Refine only the top 2-3, then logo_test each.`),
         imageBlock(png2)
       ]);
     })
@@ -116135,7 +116145,7 @@ Judge ideas first (one clear thought each, no clich\xE9s), then have the critic 
     "logo_test",
     {
       title: "Stress-test a logo",
-      description: "Render one logo (SVG markup or file) at 16, 24, 32, 64, 128 and 512px, on light and dark, in one colour and inverted, on a photo-like busy ground, plus construction stats (path count, curve commands, tiny segments that make curves lumpy, coordinate precision). Fix what fails, then test again. Saves a file for the critic.",
+      description: "Render one logo (SVG markup or file) at 16, 24, 32, 64, 128 and 512px, on light and dark, in one colour and inverted, on a photo-like busy ground, plus construction stats (path count, curve commands, tiny segments that make curves lumpy, coordinate precision). Fix what fails, then test again.",
       inputSchema: { svg: external_exports.string(), name: external_exports.string().optional(), dark: external_exports.string().optional() }
     },
     safe(async ({ svg: src, name = "logo", dark = "#111111" }) => {
@@ -116169,7 +116179,7 @@ Paths: ${stats.length} \xB7 ${stats.map((s2) => `#${s2.path} ${s2.commands} cmds
 ` + (hints.length ? `Construction hints:
 - ${hints.join("\n- ")}
 ` : "Construction: no obvious path problems.\n") + (bench ? `Against 1,432 shipped logos: ${bench}
-` : "") + "Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour? Then critic_prepare({ kind: 'logo', targets: [this file] })."
+` : "") + `Check: does it read at 16-32px? Same weight on dark (optically lighter there)? Survive one colour?${criticOn(ctx2.config()) ? " Then critic_prepare({ kind: 'logo', targets: [this file] })." : ""}`
         ),
         imageBlock(png2)
       ]);
@@ -121944,6 +121954,7 @@ var art_exports = {};
 __export(art_exports, {
   register: () => register39
 });
+init_config();
 import fs102 from "node:fs";
 import path102 from "node:path";
 init_paths();
@@ -122388,7 +122399,7 @@ function register39(server2, ctx2) {
     "art_sheet",
     {
       title: "Contact sheet for SVG art or icons",
-      description: 'Render SVG files (or inline SVG) into ONE labelled contact sheet, one row per file, each shown at every size on a light and a dark ground, so you can judge illustrations and icons side by side. For art: sizes [1, 0.25] (full width and a quarter: does it still read small?). For icons: sizes in pixels [16, 24, 32] (values above 4 are px, 4 or less are scales) and fill: true to turn the body fill on (a CSS fill on the icon). Saves a JPEG under .drip/renders/art/ and returns the image and its path; pass it to critic_prepare as a target. Examples: art_sheet({ files: ["art/out/hero.svg", "art/out/spot-1.svg"] }) \xB7 art_sheet({ files: ["icons/home.svg", "icons/user.svg"], sizes: [16, 24, 32], fill: true })',
+      description: 'Render SVG files (or inline SVG) into ONE labelled contact sheet, one row per file, each shown at every size on a light and a dark ground, so you can judge illustrations and icons side by side. For art: sizes [1, 0.25] (full width and a quarter: does it still read small?). For icons: sizes in pixels [16, 24, 32] (values above 4 are px, 4 or less are scales) and fill: true to turn the body fill on (a CSS fill on the icon). Saves a JPEG under .drip/renders/art/ and returns the image and its path. Examples: art_sheet({ files: ["art/out/hero.svg", "art/out/spot-1.svg"] }) \xB7 art_sheet({ files: ["icons/home.svg", "icons/user.svg"], sizes: [16, 24, 32], fill: true })',
       inputSchema: {
         files: external_exports.array(external_exports.string()).min(1).max(24).describe("Project paths to .svg files, or inline SVG markup"),
         sizes: external_exports.array(external_exports.number().positive().max(2e3)).min(1).max(5).optional().describe("Default [1, 0.25]. 4 or less = scale of the full tile (420px wide); above 4 = pixels"),
@@ -122409,7 +122420,7 @@ function register39(server2, ctx2) {
       return blocks([
         textBlock(
           `Sheet saved: ${rel3} (${sheet.width}x${sheet.height}, ${items.length} rows, sizes ${sizes.join(" / ")}, grounds ${grounds.join(" + ")}).
-Read it like a client: does each piece still read at the small size, hold on the dark ground, and share one palette and one line weight with its neighbours? Next: art_lint each file, then critic_prepare({ kind: "any", targets: ["${rel3}"] }).`
+Read it like a client: does each piece still read at the small size, hold on the dark ground, and share one palette and one line weight with its neighbours? Next: art_lint each file${criticOn(ctx2.config()) ? `, then critic_prepare({ kind: "any", targets: ["${rel3}"] })` : ", fix, then art_export"}.`
         ),
         imageBlock(jpg)
       ]);
@@ -123097,7 +123108,7 @@ ${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while
 }
 
 // src/index.mjs
-var VERSION = "2.1.0";
+var VERSION = "2.2.0";
 var INSTRUCTIONS = `Drip is a design toolbox for UI work: pages, app screens, dashboards, components, logos.
 Use it when the user asks for Drip or runs a /drip command. Ordinary code changes, and small UI edits, don't need it. Nothing here blocks your work.
 drip_start({ task }) returns a short plan sized to the job. Any tool also works on its own, with no task: refs_site, components_find, icons_search, palette_check, fitcheck_shot (screenshots and measurements), drip_guide (design rules and Emil Kowalski's motion and UI skills). More tools: drip_search finds them, drip_execute runs a script of calls.`;

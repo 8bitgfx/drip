@@ -22,7 +22,7 @@ A good fit check is two reviews of a page from real screenshots at the sizes peo
 7. **Score** eight axes 1-5 with one line of evidence each, and walk the checklist (`fitcheck/rubric` holds both).
 8. **Fix** everything under 4, top three by cost first. Re-shoot.
 
-### Part 2: the critic, one round
+### Part 2: the critic, one round (only when the critic is on (`/drip:settings`) or the user asks)
 
 9. **Prepare.** `critic_prepare({ kind: "build", targets: ["http://localhost:3000"] })` screenshots the page and returns the prompt. Outside a build loop (`/drip:critic`, a URL, a file, an image) use `kind: "any"`.
 10. **Launch** `Agent({ subagent_type: "drip:critic", description: "Critic review", prompt: <the returned prompt> })`. Unchanged; nothing added about effort or intent.
@@ -84,9 +84,9 @@ Not passed: `Critic: REVISE 64/100: "..." Worst: sections 3-5 are three equal ic
 ## Done when
 
 - [ ] Phone and desktop screenshots taken after the last change and looked at in full.
-- [ ] `fitcheck_compare`, `fitcheck_lint` and the `breaks_if` check ran; your 8 scores have evidence; everything under 4 fixed before the critic.
-- [ ] The critic ran with its prompt unchanged; every S0/S1 fixed.
-- [ ] `fitcheck_done` called; the user saw the critic's own words and any open findings.
+- [ ] `fitcheck_compare`, `fitcheck_lint` and the `breaks_if` check ran; your 8 scores have evidence; everything under 4 fixed.
+- [ ] If the critic ran: its prompt unchanged; every S0/S1 fixed.
+- [ ] `fitcheck_done` called; the user saw any open findings (and the critic's own words, if it ran).
 
 ## Reference files
 

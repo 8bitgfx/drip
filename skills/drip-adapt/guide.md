@@ -20,9 +20,9 @@ A good niche pack makes Drip design like someone who has shipped in that niche f
 7. **Public skills to fuse.** Search skills.sh and GitHub; check licences (permissive: adapt with credit; none: ideas only).
 8. **Access** for login-only sources the user offered (`drip_guide adapt/access`).
 9. **Write the pack** with `pack_create` and `pack_write` in the fixed skeleton (`drip_guide adapt/pack-skeleton`), swap-testing every rule.
-10. **Critic review.** `critic_prepare({ kind: "pack", targets: ["<id>"] })`, Agent `drip:critic` with the prompt unchanged, `critic_record`. Rework what it calls generic, wrong or unsourced: one critic round.
-11. **Test on a sample brief** with a keyword; confirm the pack is active (`drip_status`); run directions or a small build; have the critic compare it blind against plain Drip. Fix what it exposes.
-12. **Report** in a few lines: coverage, leading words, the 3 defaults that change output most, the critic verdict, "verify" items. Refresh with `/drip:adapt <niche> --refresh`.
+10. **Critic review** (only when the critic is on (`/drip:settings`) or the user asks). `critic_prepare({ kind: "pack", targets: ["<id>"] })`, Agent `drip:critic` with the prompt unchanged, `critic_record`. Rework what it calls generic, wrong or unsourced: one critic round.
+11. **Test on a sample brief** with a keyword; confirm the pack is active (`drip_status`); run directions or a small build; compare it blind against plain Drip. Fix what it exposes.
+12. **Report** in a few lines: coverage, leading words, the 3 defaults that change output most, "verify" items. Refresh with `/drip:adapt <niche> --refresh`.
 
 ## The craft
 
@@ -67,7 +67,7 @@ Nine files, listed in "Where packs live"; `drip_guide adapt/pack-skeleton` shows
 - [ ] 8+ refs studied, 6+ shipped products seen, 10+ artists with a concrete line; licences credited.
 - [ ] All nine files written; JSON valid.
 - [ ] Every default testable; 70%+ of rules fail the swap test; forbidden list exists.
-- [ ] One critic round done; a sample brief activated the pack and beat plain Drip in a blind comparison; reported with "verify" items.
+- [ ] A sample brief activated the pack and beat plain Drip in a blind comparison; reported with "verify" items.
 
 ## Reference files
 `drip_guide adapt/research` (research order, search recipes, licences, refresh), `drip_guide adapt/pack-skeleton` (every file's skeleton, worked Roblox UI example), `drip_guide adapt/access` (login-only sources, privacy).

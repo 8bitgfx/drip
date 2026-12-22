@@ -2,6 +2,13 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 2.2.0: the critic is off
+
+- Drip no longer runs or suggests the critic on its own: not on pages, logos, art, films, boards or READMEs, and not in Strict mode.
+  Today's models review their own work well enough, and the critic was a slow, costly extra round.
+- `/drip:critic` still works when you ask for a second opinion. The **Critic** switch in `/drip:settings` (`gates.fastCritic`)
+  brings it back into every step.
+
 ## 2.1.0: Cinetic Studio for films
 
 - **[Cinetic Studio](https://github.com/Leonxlnx/cinetic) v3** (Leonxlnx, MIT) ships whole: `/drip:cinetic-studio`, or `drip_guide cinetic-studio`

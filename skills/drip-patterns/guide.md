@@ -37,7 +37,7 @@ Study only what is publicly visible in the browser; never log in to or work arou
 ## Done when
 - [ ] `pattern_compare` shows no high deltas (or each is explained in the spec notes); axe ran clean, or its absence is stated.
 - [ ] Keyboard and ARIA at least as good as the reference; the component uses the project's tokens and primitives, with no reference markup, text or assets.
-- [ ] `pattern_save` done with the source recorded; approved only after the user's yes; the page it lives in passed fit check and critic review.
+- [ ] `pattern_save` done with the source recorded; approved only after the user's yes; the page it lives in passed the fit check.
 
 ## Sources
 Drip's own workflow. Primitives per Radix, React Aria and Base UI docs; pixel metric YIQ as in pixelmatch (ISC); axe-core (MPL-2.0) loaded at run time.

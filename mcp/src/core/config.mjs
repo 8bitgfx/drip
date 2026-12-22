@@ -54,7 +54,7 @@ export const DEFAULTS = {
     requireDirection: true,  // a direction must be chosen before UI is written, full loop
     requireCritic: true,     // full loop: one drip:critic reality check on the final build (directions are ranked by the director)
     maxCriticRounds: 1,      // the critic is slow: one round at the final version, then hand off with what's left
-    fastCritic: false,       // true: the critic reviews every page once before drip_end. false: only when the user asks
+    fastCritic: false,       // the critic switch. true: Drip runs it on pages, logos, art, films and boards. false: only /drip:critic
     requireFitcheck: true,   // strict: the task can't close with UI changed after the last check
   },
 
@@ -112,6 +112,9 @@ export const DEFAULTS = {
 };
 
 /** Merges `over` into `base` key by key (objects recursively; arrays and scalars replace). */
+/** Is the critic part of Drip's own steps? Off by default: then it runs only when the user asks (/drip:critic). */
+export const criticOn = (config) => !!config?.gates?.fastCritic;
+
 export function merge(base, over) {
   if (Array.isArray(over) || typeof over !== "object" || over === null) return over === undefined ? base : over;
   const out = { ...base };

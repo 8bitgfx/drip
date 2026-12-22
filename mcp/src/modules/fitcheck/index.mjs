@@ -4,6 +4,7 @@ import { z } from "zod";
 import { fetchImage, contactSheet, imageBlock, textBlock } from "../../core/images.mjs";
 import { projectDir } from "../../core/paths.mjs";
 import { blocks, safe, text } from "../../core/result.mjs";
+import { criticOn } from "../../core/config.mjs";
 import { isPersuade, loadState, reconcileWorkspace, updateState } from "../../core/state.mjs";
 import { artifactRev, markShot } from "../../core/evidence.mjs";
 import { thumbUrl } from "../refs/dribbble.mjs";
@@ -100,7 +101,7 @@ export function register(server, ctx) {
   function criticLine(task, config) {
     const rec = (task?.critic?.records || []).filter((r) => r.kind === "build").at(-1);
     if (rec && rec.verdict !== "pass") return ` The critic said ${String(rec.verdict).toUpperCase()}: fix what it listed and tell the user what is still open.`;
-    if (rec || !config.gates.fastCritic) return "";
+    if (rec || !criticOn(config)) return "";
     return " The user has the critic switched on: run it once before you show the page (critic_prepare kind build -> drip:critic -> critic_record).";
   }
 
@@ -226,8 +227,8 @@ export function register(server, ctx) {
       else {
         const judge =
           "Now judge the slices like a design director, not the author (drip_guide fitcheck): hierarchy, scale (is the type big and confident enough?), empty stretches, " +
-          "off-system type, imagery, slop tells, the phone layout, missing states. The sheet shows every screen small; to read fine text use images: \"all\" or section: \"#id\". Fix, re-shoot, then the critic. Files for the critic: " +
-          dir;
+          "off-system type, imagery, slop tells, the phone layout, missing states. The sheet shows every screen small; to read fine text use images: \"all\" or section: \"#id\". " +
+          (criticOn(ctx.config()) ? `Fix, re-shoot, then the critic. Files for the critic: ${dir}` : `Fix and re-shoot. Shots: ${dir}`);
         head = hero
           ? blockers.length
             ? `HERO GATE FAILED (fix before writing any section):\n${list2}\n\nRedo the hero bigger and fully inside the first screen, then fitcheck_shot({ url, hero: true }) again.\n\n${judge}`

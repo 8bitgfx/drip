@@ -11,7 +11,7 @@ Applies after any UI change and to every review request. Call `drip_guide fitche
 
 - Never judge from code: `fitcheck_shot` at phone and desktop, and look at every screenshot.
 - Self-critique first: `fitcheck_lint`, the genre's `breaks_if` list, the slop list, 8 honest scores.
-- When the critic runs, its prompt goes unchanged, its words are recorded, and the work is never defended to it; one critic round.
+- The critic is off by default (it runs only when the critic is on (`/drip:settings`) or the user asks). When it runs, its prompt goes unchanged, its words are recorded, and the work is never defended to it; one critic round.
 - Fix by severity, S0 and S1 first; never fix by adding decoration. The chosen direction is locked.
 
 ## Read deeper when

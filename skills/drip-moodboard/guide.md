@@ -10,7 +10,7 @@ A good board lets the user choose between a few real futures in under a minute. 
 4. **Write the criteria** (section 1): 3-5 lines, before any direction.
 5. **Form 2-3 directions** with `drip_guide direction/alternatives` (genre and `breaks_if` in `drip_guide direction/genres`) as cards per `moodboard/directions`; verify each with `palette_check` (body ink 4.5:1) and `fonts_pair` / `fonts_preview` on the brief's words.
 6. **Save and comp.** `board_directions` with a real `headline`, `picture`, `layout` and `copy` (`brand`, `body`, `cta`); it renders each as a 1440x900 comp. Unequal fidelity: fix before the critic.
-7. **Critic.** `critic_prepare({ kind: "directions", context: "Criteria: ..." })` then `Agent({ subagent_type: "drip:critic", description: "Critic review", prompt })` with the prompt unchanged, then `critic_record({ kind: "directions", ..., ranking, perDirection })`.
+7. **Rank.** Rank the set yourself, strongest first. The critic, only when the critic is on (`/drip:settings`) or the user asks: `critic_prepare({ kind: "directions", context: "Criteria: ..." })` then `Agent({ subagent_type: "drip:critic", description: "Critic review", prompt })` with the prompt unchanged, then `critic_record({ kind: "directions", ..., ranking, perDirection })`.
 8. **Rework** what it rejected or cut (section 3). One critic round: re-tile and run the critic again only if the set was REJECTED; if still rejected, show the best set and quote its objection.
 9. **Present** (`drip_guide moodboard/presenting`): `board_open`, publish `board.html` as an artifact if you can, the message, one AskUserQuestion.
 10. **Read and lock**: `board_read`; `board_choose(direction, reason)`. Then `drip_guide direction`, `drip_guide system`.
@@ -65,7 +65,7 @@ The first board is the **master**: what the project looks like, the approved dir
 
 - [ ] Brief, 6+ items, studies with values, colours and fonts with roles; 3-5 criteria written before the directions.
 - [ ] 2-3 directions differ in idea, each with a movement name and 3-sentence manifesto, one an unexpected pairing, each with a checked palette, an available type pairing and a tile at equal fidelity.
-- [ ] The critic ranked the set; the user chose with buttons; `board_choose` locked it with a reason; losers recorded.
+- [ ] The set is ranked; the user chose with buttons; `board_choose` locked it with a reason; losers recorded.
 
 ## Reference files
 

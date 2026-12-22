@@ -24,5 +24,5 @@ One list: `rules/slop-tells` (machine rules in `content/data/slop.json`, run by 
 - **Motion with a verb**: the Book's one or two verbs, 120-300 ms for UI, entrance choreography for the hero, scroll reveals with a reason.
 - **Two directions that differ in idea**, never one idea in two colours.
 
-## The critic enforces this
-The drip:critic subagent runs once and scores against the Book: follows the Muse, the Signature on 3+ surfaces, the swap test (a fail caps the score at 6), and every refuse-list hit as a blocker. It never rewards a risk for being a risk, and never marks good work down for being familiar when the Book chose it.
+## The critic enforces this, when it's on
+The drip:critic subagent (off unless the user switches it on or asks) runs once and scores against the Book: follows the Muse, the Signature on 3+ surfaces, the swap test (a fail caps the score at 6), and every refuse-list hit as a blocker. It never rewards a risk for being a risk, and never marks good work down for being familiar when the Book chose it.

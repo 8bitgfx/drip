@@ -30,9 +30,9 @@ Project wins over personal, personal wins over the defaults (`mcp/src/core/confi
 ```
 
 - `gates.enforce`: `false` (default) means Drip advises and never refuses. `true` is Strict mode: Drip's own tools insist on references, a plan and a page check before a task closes. It still adds no hooks. `DRIP_STRICT=1` turns it on for one run, for example in CI.
-- `gates.fastCritic`: `true` reviews every page with the critic. Default: only when you ask.
+- `gates.fastCritic`: the critic switch ("Critic" in `/drip:settings`). `true`: a second model reviews pages, logos, art, films and boards before hand-off, and Strict mode can require it. Default `false`: the critic runs only when you ask (`/drip:critic`).
 - `swarm`: `true` lets one or two builder agents write long pages. Default: your agent builds alone, which is faster.
-- `loop`: "fast" (default: read the app, decide, build, look once) or "full" (moodboard, three directions, a design system, the critic).
+- `loop`: "fast" (default: read the app, decide, build, look once) or "full" (moodboard, three directions, a design system).
 - `tools`: "core" (default: the fast loop's tools are listed; every other tool is reached through drip_search and drip_execute) or "all".
 - `minRefsStudied` and the role minimums apply to the full loop only, as targets unless Strict mode is on.
 - `modules` turns tool groups off (fewer tools in Claude's context).

@@ -25,8 +25,8 @@ Every route: black first on a 256 viewBox, exact angles, nodes on extremes, 3-6 
 6. **Sketch as SVG from code** in `brand/logo/concepts.mjs`, one function per concept; `logo_sheet` in black (lockup light and dark, icon large and small), smallest column first. Every iteration gets the 32px and 16px check.
 7. **Rank** against the Book (swap test, refuse list). Build the top 3 that differ most in idea (`drip_guide logo/construction`, `drip_guide logo/wordmarks`).
 8. **Test each finalist** (`drip_guide logo/testing`): `logo_test`, 16px squint, one colour, reversed, mirror, 180 degrees, letter and peer tests. A fatal flaw kills a finalist whatever its score.
-9. **One critic round** on one `logo_sheet` of the 3 finalists plus `logo_test` renders and peer shots: `critic_prepare({ kind: "logo" })`, Agent `drip:critic` with the prompt unchanged, `critic_record`. Fix only fatal flaws, then show the user. Never run unasked rework rounds.
-10. **User picks.** Greyscale sheet beside peer shots, one line per finalist (idea, critic score, risk), your pick first. **Chosen = locked**, even over a higher critic score.
+9. **One critic round** (only when the critic is on (`/drip:settings`) or the user asks) on one `logo_sheet` of the 3 finalists plus `logo_test` renders and peer shots: `critic_prepare({ kind: "logo" })`, Agent `drip:critic` with the prompt unchanged, `critic_record`. Fix only fatal flaws, then show the user. Never run unasked rework rounds.
+10. **User picks.** Greyscale sheet beside peer shots, one line per finalist (idea, critic score if it ran, risk), your pick first. **Chosen = locked**, even over a higher critic score.
 11. **Colour, lockups, deliverables** on the locked mark (`drip_guide logo/deliverables`; flat route: `drip_guide logo/flat-mark` section 2). Final `logo_test` on the coloured primary and favicon.
 12. **Brand board.** Study 3-4 single-image boards (`refs_tag` "brand guidelines"), then `drip_kit({ template: "logo-board" })` filled from BOOK.md, `render_html` at scale 2, checked at 600px wide. One board per logo. `drip_end` with the hand-off.
 
@@ -37,7 +37,7 @@ Identify, don't explain; concept before style; organic shapes are one path; cent
 - [ ] Brief and Book stored; 8-12 concepts from 2+ routes on a `logo_sheet`; 3 finalists differ in idea.
 - [ ] Finals: nodes on extremes, no `logo_test` hints, no `<text>` or filters; wordmark outlined.
 - [ ] Each finalist passes the 16px, one-colour, reversed, mirror/180, letter and peer tests.
-- [ ] One critic round, user picked, pick locked.
+- [ ] User picked, pick locked (one critic round first, if it's on).
 - [ ] Deliverables exported, BRAND.md written; one board per logo, readable at 600px, nothing under 19px.
 
 ## Reference files
