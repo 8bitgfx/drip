@@ -7,6 +7,7 @@ import { z } from "zod";
 import { imageBlock, textBlock } from "../../core/images.mjs";
 import { blocks, safe, text } from "../../core/result.mjs";
 import { lookup, resolve, siteKey } from "../../core/seen.mjs";
+import { criticOn } from "../../core/config.mjs";
 import { actor, lastCritique, loadState, missingBeforeUi, updateState } from "../../core/state.mjs";
 import { renderHtml, renderUrl } from "../../core/render.mjs";
 import { projectDir } from "../../core/paths.mjs";
@@ -34,7 +35,7 @@ function pick(id) {
 /** Directions may be shown/chosen only after the critic ranked the current set and didn't reject it. */
 function directionsGate(board, config) {
   const task = loadState().task;
-  if (!task || task.skipped || !config.gates.enforce || !config.gates.requireCritic || !board.directions.length) return null;
+  if (!task || task.skipped || !config.gates.enforce || !criticOn(config) || !config.gates.requireCritic || !board.directions.length) return null;
   if (task.board?.adopted && task.board.id === board.id) return null; // the approved direction was reviewed when it was approved
   const rec = lastCritique(task, "directions");
   // The director ranks directions; a critic verdict only counts when one was asked for, and only on the current set.
@@ -240,7 +241,7 @@ export function register(server, ctx) {
       title: "Create a moodboard",
       description:
         "Start the moodboard for the current task. Every reference you studied with refs_study is added automatically (and later studies too). " +
-        "Then add colours/fonts/images with board_add, form directions (board_directions), which renders each as a first-viewport comp, get the critic's ranking, board_open, board_choose. " +
+        "Then add colours/fonts/images with board_add, form directions (board_directions), which renders each as a first-viewport comp, rank them, board_open, board_choose. " +
         "The first board of a project becomes its master (the stable board that keeps the approved direction); later ones are feature boards that inherit from it. " +
         "scope \"concept\" makes an alternative to explore. Never replaces an existing board: board_project shows what exists.",
       inputSchema: {
@@ -370,7 +371,7 @@ export function register(server, ctx) {
       { op: "tiles", summary: `${files.length} comps rendered` },
     );
     Object.assign(board0, { directions: board.directions, tilesAt: board.tilesAt, revision: board.revision });
-    content.unshift(textBlock(`Rendered ${files.length} first-viewport comps:\n${files.join("\n")}\n\nLook first: could a comp be any brand's hero? Is the picture the subject's real thing? Then the critic ranks them: critic_prepare({ kind: "directions" }) -> Agent drip:critic -> critic_record. Rework anything it rejects before board_open.`));
+    content.unshift(textBlock(`Rendered ${files.length} first-viewport comps:\n${files.join("\n")}\n\nLook first: could a comp be any brand's hero? Is the picture the subject's real thing? ${criticOn(ctx.config()) ? "Then the critic ranks them: critic_prepare({ kind: \"directions\" }) -> Agent drip:critic -> critic_record. Rework anything it rejects before board_open." : "Then rank them yourself, strongest first, and rework the weak ones before board_open."}`));
     return content;
   }
 
@@ -685,7 +686,7 @@ export function register(server, ctx) {
       return text(
         `${note}${status}Direction locked: "${d.name}" — ${d.summary}\nAdjectives: ${d.adjectives.join(", ")} · Palette: ${d.palette.join(" ")} · Type: ${d.type}\n\n` +
           (task?.mode === "logo"
-            ? "NEXT: refine the chosen concept in black first, then logo_test, then the critic."
+            ? `NEXT: refine the chosen concept in black first, then logo_test${criticOn(ctx.config()) ? ", then the critic" : ""}.`
             : "NEXT: the DESIGN SYSTEM, now that the direction is approved. drip_kit (tokens), fill in the faces (fonts_compare with the real headline) and colour roles (palette_check) in the page's tokens, drip_mark system (no DESIGN.md until the user asks for one). " +
               (bigProject()
                 ? 'This project is big (several pages, an app, or many components): also drip_kit({ template: "system" }) and fill the living system page (type roles, colours, spacing, buttons, inputs, cards, the signature components) so every later page builds from it. '

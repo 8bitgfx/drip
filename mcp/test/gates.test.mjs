@@ -392,8 +392,10 @@ test("the fast loop never makes the critic a gate", async () => {
   const { loadConfig } = await import("../src/core/config.mjs");
   const t = newTask({ title: "landing page for a saas", size: "full", surface: "landing", guides: ["fast"], mode: "design" });
   t.lastUiWriteAt = new Date().toISOString();
-  const cfg = loadConfig();
-  assert.equal(needsCritic(t, cfg), true, "full loop: the critic is required");
+  const off = loadConfig();
+  assert.equal(needsCritic(t, off), false, "the critic is off by default");
+  const cfg = { ...off, gates: { ...off.gates, fastCritic: true } };
+  assert.equal(needsCritic(t, cfg), true, "full loop with the critic on: required");
   t.loop = "fast";
   assert.equal(needsCritic(t, cfg), false, "fast loop: a polish pass on request");
 });

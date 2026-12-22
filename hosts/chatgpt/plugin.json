@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "drip",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Design taste for your coding agent, on request. Builds inside your app, follows Apple's principles, uses real components, icons and logos, and includes Emil Kowalski's motion and UI skills. No hooks: it never blocks, and only steps in when you ask. Works in Claude Code, Codex, Cursor and any MCP agent.",
   "author": {
     "name": "Drip contributors"

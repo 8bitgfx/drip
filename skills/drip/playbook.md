@@ -56,6 +56,6 @@ Nothing under 14px except the legal line. Hero clearly bigger than the section h
 ## Finish
 24. Re-check with `fitcheck_shot({ numbersOnly: true })` or `section`. The full `fitcheck_shot({ url })` shoots at 1440 and 390 and runs the page gate, which blocks on: text covered by a shape; more than 7 sizes or 2 families; over 10% mono; body under 17px desktop or 16px phone; an h1 under the Display token; a median h2 under 40px; a screen over half empty; two picture-less sections touching; sideways scroll. Fix every miss.
 25. `drip_check({ changed: true })`: lint, types, tests, slop lint and reuse audit on what changed. Fix every fail.
-26. The critic runs once, on the full page in fresh context with the Book (`critic_prepare kind "build"`), before `drip_end`. Fix every S0 and S1; no second round unless the user asks. Then `fitcheck_done`.
-27. Hand off (`drip_end`): desktop and phone screenshots, the critic's verdict in its own words, what's left, every assumed fact and slot.
+26. The critic, only when the critic is on (`/drip:settings`) or the user asks: once, on the full page in fresh context with the Book (`critic_prepare kind "build"`), before `drip_end`. Fix every S0 and S1; no second round unless the user asks. Then `fitcheck_done`.
+27. Hand off (`drip_end`): desktop and phone screenshots, the critic's verdict in its own words if it ran, what's left, every assumed fact and slot.
 28. Talk: decisions in 3-6 short lines; show screenshots instead of describing; one question at a time with buttons; never paste tool output.

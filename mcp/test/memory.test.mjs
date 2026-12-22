@@ -153,12 +153,9 @@ test("2 · the master board and its approved direction outlive the task and the 
   const b = store.loadBoard(id);
   assert.equal(b.items.length, 4);
   assert.equal(b.approved.direction, "Live Wire");
-  // adopting the approved direction needs its review on record; an unreviewed approval is refused without the user's say-so
+  // with the critic off (the default) an approved direction is adopted without a review on record
   state.updateState((st) => (st.task.board = null));
-  const att = await call("board_attach", { adopt: true });
-  assert.match(att.text, /Not adopted: .*without a critic review/);
-  assert.ok(state.missingBeforeUi(state.loadState().task, cfg).some((m) => m.need === "direction"));
-  const att2 = await call("board_attach", { adopt: true, acceptUnreviewed: true });
+  const att2 = await call("board_attach", { adopt: true });
   assert.match(att2.text, /Adopted the approved direction "Live Wire"/);
   const need2 = state.missingBeforeUi(state.loadState().task, cfg).map((m) => m.need);
   assert.ok(!need2.includes("direction") && !need2.includes("critic"), "the adopted direction counts");

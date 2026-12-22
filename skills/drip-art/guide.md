@@ -19,7 +19,7 @@ Bad vector art has a recognisable look too: blobby people with no joints, an ind
 7. **`art_lint`.** Fix every error; read every warning. Pass the project's palette (`palette: [...]`) and the `family`.
 8. **`art_sheet`** at full size (`sizes: [1]`), then `[1, 0.25]` on light and dark. Look as a client: what is the first thing you see? Does the idea read at 25%? Does any colour touch another by a hair? Fix, rebuild from the script.
 9. **The set.** Variants reuse the kit: the hero (1200x800), two spots (4:3 and square), an empty state (a single figure and one prop, lots of white). Same palette, same figure builder, same prop shapes, a different seed and composition. A set that needs new parts is a new family.
-10. **The critic once.** `critic_prepare({ kind: "art", targets: [<sheet file>] })`, then the `drip:critic` agent, then `critic_record`. Give it the Book and the sheet, never the conversation.
+10. **The critic once, only when the critic is on (`/drip:settings`) or the user asks.** `critic_prepare({ kind: "art", targets: [<sheet file>] })`, then the `drip:critic` agent, then `critic_record`. Give it the Book and the sheet, never the conversation.
 11. **Export.** `art_export({ file, sizes: [1, 2], formats: ["webp", "png"] })`. SVGO shrinks the SVG when installed. Ship the SVG for the web where it is inlined or used as an image; ship WebP and PNG where a raster is required. Update `ART.md` and `drip_end`.
 
 ## The craft
@@ -72,7 +72,7 @@ Only where the family calls for it: grain on risograph, rough edges on cut paper
 - [ ] The script in `art/src/` regenerates the SVG from a seed, and the set shares `art/src/kit.mjs`.
 - [ ] On `art_sheet`: reads at 25%, holds on the dark ground, no hairline gaps between colours.
 - [ ] Named layers `bg`, `rhythm`, `ground`, `props`, `figures`, `fg`; at most 3 stroke widths; no gradient, filter, text or raster (unless the family allows a filter).
-- [ ] The critic has seen the sheet once and the user chose.
+- [ ] The user chose (and the critic saw the sheet, if it's on).
 - [ ] Exported SVG plus WebP/PNG at 1x and 2x.
 
 ## Reference files

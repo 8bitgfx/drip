@@ -19,6 +19,7 @@ import path from "node:path";
 import { kitDir, projectDir, projectDripDir, rulesDir, sessionDir, setWorkspace, workspaceFor } from "../../core/paths.mjs";
 import { setupNotes } from "../../core/setup.mjs";
 import { hostHasSubagents, swarmInstructions, swarmOn } from "../swarm/index.mjs";
+import { criticOn } from "../../core/config.mjs";
 import { startRendererSetup } from "../motion/index.mjs";
 import { mediaTools } from "../motion/renderers.mjs";
 import { startArt } from "../art/start.mjs";
@@ -102,7 +103,8 @@ export function nextStep(task, config) {
     if (!used.art_sheet) return "NEXT: three thumbnail concepts (300x200, composition only, they differ in idea) on ONE art_sheet; pick the strongest yourself and say which. Then build the piece in code.";
     if (!used.art_lint) return "NEXT: build the piece in code (art/src/<name>.mjs, seeded), then art_lint every file and fix the errors.";
     const rec = (task.critic?.records || []).some((r) => r.kind === "art");
-    if (!rec) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
+    if (!rec && criticOn(config)) return 'NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, then the critic once (critic_prepare({ kind: "art", targets: [<sheet>] }) -> Agent drip:critic -> critic_record), fix, then art_export and drip_end.';
+    if (!used.art_export) return "NEXT: art_sheet (full size, and 25% on light and dark), the variants from the same kit, fix what they show, then art_export, update ART.md, drip_end.";
     return "NEXT: art_export (SVG plus WebP/PNG at 1x and 2x), update ART.md, drip_end.";
   }
   if (task.mode === "motion") {
@@ -111,14 +113,14 @@ export function nextStep(task, config) {
     const mo = task.motion || {};
     if (!task.uiWrites?.length) return 'NEXT: drip_kit({ template: "motion", out: "<film folder>/index.html" }), set its FORMAT from the storyboard, build the style frames (hook, biggest transformation, end card) and motion_frames them at those times.';
     if (!mo.frames?.clean || !mo.frames?.sweep) return "NEXT: finish the timeline, then motion_frames (full sweep) and motion_frames({ around: [<beat boundaries>] }); fix what they show.";
-    return 'NEXT: motion_export({ draft: true }) and motion_study it for the movement; the critic once (critic_prepare({ kind: "motion", targets: [<composition>] }) -> Agent drip:critic -> critic_record); fix; motion_export the final and motion_study the file; drip_end.';
+    return `NEXT: motion_export({ draft: true }) and motion_study it for the movement; ${criticOn(config) ? "the critic once (critic_prepare({ kind: \"motion\", targets: [<composition>] }) -> Agent drip:critic -> critic_record); " : ""}fix; motion_export the final and motion_study the file; drip_end.`;
   }
   if (task.size === "full" && config.gates.requireBrief && !task.brief) return `NEXT: ${task.intake?.max === 0 ? "no questions needed: drip_brief with your assumptions" : `ask at most ${task.intake?.max ?? 2} intake question(s) (AskUserQuestion; see INTAKE), then drip_brief with the answers.`}`;
   const missing = planned(task, config);
   // Everything missing at once: each refusal found one at a time costs the director a full call.
   if (missing.length) return missing.length === 1 ? `NEXT: ${missing[0].how}.` : `NEXT (all of these, batched where you can):\n${missing.map((m) => `- ${m.need}: ${m.how}`).join("\n")}`;
   if (task.mode === "refs") return "NEXT: summarise what the studied references have in common and where they differ (6-10 lines), then offer a moodboard.";
-  if (task.mode === "board") return "NEXT: board_open, present the critic-ranked directions with your pick, ask the user to choose with buttons. Then drip_end.";
+  if (task.mode === "board") return "NEXT: board_open, present the ranked directions with your pick, ask the user to choose with buttons. Then drip_end.";
   if (task.size === "full" && !task.system)
     return task.mode === "logo"
       ? "NEXT: sketch 12-20 concepts and render them with logo_sheet."
@@ -127,7 +129,7 @@ export function nextStep(task, config) {
         : "NEXT: tokens from the chosen direction (drip_kit for the type roles and floor), then drip_mark system. No DESIGN.md until the user asks for one.";
   if (PERSUADE(task.surface, task.mode) && task.size === "full" && !task.fitcheck?.heroPassedAt)
     return "NEXT: plan the sections (playbook P23), then build the nav + hero ONLY and run fitcheck_shot({ url, hero: true }). No section before the hero gate passes.";
-  return "NEXT: build the sections in plan order. Then fitcheck_shot (the page gate), fix every blocker, the critic exactly once against the Book (critic_prepare kind 'build' -> Agent drip:critic -> critic_record), fix what it lists, fitcheck_done, drip_end.";
+  return `NEXT: build the sections in plan order. Then fitcheck_shot (the page gate), fix every blocker, ${criticOn(config) ? "the critic exactly once against the Book (critic_prepare kind 'build' -> Agent drip:critic -> critic_record), fix what it lists, " : ""}fitcheck_done, drip_end.`;
 }
 
 // Intake asks only what the request (and the project) leave open. Agents pad a "up to 4" round to 4 every time,
@@ -194,7 +196,7 @@ function refPlan(task, surface, mode) {
       .replace(/\s+/g, " ")
       .trim() || "product";
   if (mode === "logo")
-    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are five construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli) and the calligram, the name drawn inside its object (logo/calligram, calligram_draft); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees finalists after one critic round; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
+    return `REFERENCE PLAN (logo): refs_tag "logo design" and "wordmark", refs_tag "${subject.split(" ")[0]} logo", then refs_designer on the 2-3 best identity designers you find. Keyword search is weak for logos; tags and designers are strong. Pick the Muse and write the Book (drip_book) before you sketch. There are five construction routes (drip_guide logo): flat mark (logo/flat-mark), cut-paper (Bass), type-as-image (Scher), grid-built (Vignelli) and the calligram, the name drawn inside its object (logo/calligram, calligram_draft); the concepts come from at least two routes, and the Muse's style decides which lead. The user sees the finalists; the presentation can be one board per logo from drip_kit({ template: "logo-board" }) when the Book allows it.`;
   if (surface === "readme")
     return (
       `REFERENCE PLAN (README): TASTE first: refs_gallery({ query: "${subject} landing page" }) and refs_tag "landing page" (popular): the hero art, bentos and diagrams worth stealing ideas from; refs_view the 3-4 best, refs_study them. ` +
@@ -291,10 +293,10 @@ function startMotion({ task, pk, memory, ctx }) {
       "3. The Muse and the Book: drip_book({ muse, idea, signature, refuse, motionVerbs, references: [the films you studied] }). The Book picks the film's style: the launch film (drip_guide video/launch-film) is one style among the Muse's, an option a reference has to earn, never the default.\n" +
       "4. The concept, then motion_storyboard. Composition files are held until the storyboard is recorded.\n" +
       "MUSIC: search, analyse 3-4, then motion_music listen so the user picks by ear; time the film on that track's beat grid.\n" +
-      'Then: drip_kit({ template: "motion" }) into the film\'s folder (the launch engine, a working film to re-skin), style frames first (motion_frames at those times), the whole timeline, motion_frames sweep and around the transitions, motion_export({ draft: true }) and motion_study it, the critic once (critic_prepare kind "motion"), fix, the final render, motion_study the file, drip_end.\n' +
+      `Then: drip_kit({ template: "motion" }) into the film's folder (the launch engine, a working film to re-skin), style frames first (motion_frames at those times), the whole timeline, motion_frames sweep and around the transitions, motion_export({ draft: true }) and motion_study it, ${criticOn(ctx.config()) ? 'the critic once (critic_prepare kind "motion"), ' : ""}fix, the final render, motion_study the file, drip_end.\n` +
       "Builders: a film has ONE clock and one choreography, and you own the master timeline. A drip:builder may build a self-contained piece (a procedural background, a UI mock, a 3D object) to your spec via build_prepare; it never times the film.\n" +
       "PIECES BEFORE HAND-BUILDING: for each beat's visual, check SnapCN (motion_piece search: ~145 ready video pieces: text reveals, captions, logo assembles, device frames, terminals, cursors, counters) and the visuals library (drip_kit motion-visuals: light, depth, particles, globes) before building one by hand; motion_storyboard lists SnapCN pieces that may fit each beat.\n" +
-      "UI AND LOGOS IN THE FILM: this is not a page or logo task, but their tools are yours: real product screens (the user's own first; else components_find, pieces_preview, mockup_render; never a fake dashboard), a logo or end card (logo_sheet, logo_test, or the brand's own mark), fonts_search, palette_generate, icons_search. The page and logo gates don't apply here; the film's do (storyboard, frames, trace, critic).\n" +
+      "UI AND LOGOS IN THE FILM: this is not a page or logo task, but their tools are yours: real product screens (the user's own first; else components_find, pieces_preview, mockup_render; never a fake dashboard), a logo or end card (logo_sheet, logo_test, or the brand's own mark), fonts_search, palette_generate, icons_search. The page and logo gates don't apply here; the film's do (storyboard, frames, trace).\n" +
       "REVIEWING MOTION: one still says nothing about movement. motion_frames shows the frames; motion_trace measures the moves (onion skins of each move's path and spacing, speed curves against the beats, flags for pops, dead stops, linear moves, everything starting at once). Use both on every beat you change.\n\n" +
       `${TALK}\n\n` +
       (guide ? `=================== GUIDE: video ===================\n${guide}` : "") +
@@ -733,18 +735,18 @@ export function register(server, ctx) {
       if (cur?.intake?.max === 0 && !acceptOpen) acceptOpen = "the user said: decide for me (open points listed in the hand-off)";
       if (cur && !cur.skipped && config.gates.enforce && !acceptOpen) {
         const open = [];
-        if (needsFitcheck(cur, config)) open.push("the UI changed after the last passing fit check (or the critic has not passed the latest build)");
+        if (needsFitcheck(cur, config)) open.push(`the UI changed after the last passing fit check${criticOn(config) ? " (or the critic has not passed the latest build)" : ""}`);
         for (const s of evidenceStale(cur)) open.push(s);
         if (unseen.length) open.push(`UI edited since the last check: ${unseen.slice(0, 6).map((u) => u.file).join(", ")}`);
         // Fast loop: the critic is one reality check at the final version, and it has to happen once. The director's own
         // scores aren't a review.
-        if (cur.mode === "motion" && cur.uiWrites?.length && !(cur.critic?.records || []).some((r) => r.kind === "motion"))
+        if (cur.mode === "motion" && criticOn(config) && cur.uiWrites?.length && !(cur.critic?.records || []).some((r) => r.kind === "motion"))
           open.push('the critic hasn\'t seen the film: critic_prepare({ kind: "motion", targets: [<composition or rendered video>] }) -> Agent drip:critic -> critic_record');
-        if (cur.loop === "fast" && config.gates.fastCritic && cur.uiWrites?.length && !(cur.critic?.records || []).some((r) => r.kind === "build"))
+        if (cur.loop === "fast" && criticOn(config) && cur.uiWrites?.length && !(cur.critic?.records || []).some((r) => r.kind === "build"))
           open.push('the critic hasn\'t seen the finished page once: critic_prepare({ kind: "build", targets: [<page URL>] }) -> Agent drip:critic -> critic_record');
         if (open.length)
           return text(
-            `Not closed: ${[...new Set(open)].join("; ")}.\n${cur.mode === "motion" ? "Look at the film again (motion_frames sweep), fix, the critic" : "Shoot the page again (fitcheck_shot), fix, review, fitcheck_done"}; or, if the user accepts shipping as is, drip_end with acceptOpen quoting their words.`,
+            `Not closed: ${[...new Set(open)].join("; ")}.\n${cur.mode === "motion" ? `Look at the film again (motion_frames sweep), fix${criticOn(config) ? ", the critic" : ""}` : "Shoot the page again (fitcheck_shot), fix, review, fitcheck_done"}; or, if the user accepts shipping as is, drip_end with acceptOpen quoting their words.`,
             true,
           );
       }

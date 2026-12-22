@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_TASK_TTL_MS, deleteSessionFile, ensureProjectDrip, pluginVersion, projectDir, projectDripDir, renewWorkspace, sessionDir, setWorkspaceSession, writeSessionFile } from "./paths.mjs";
-import { loadConfig } from "./config.mjs";
+import { criticOn, loadConfig } from "./config.mjs";
 import { artifactRev, refreshSnapshot, workspaceDiff } from "./evidence.mjs";
 import { tryLock, writeJsonAtomic } from "./jsonstore.mjs";
 
@@ -497,7 +497,7 @@ export function criticRounds(task, config) {
 
 /** True when the build changed after the last passing critic verdict (full loop only). */
 export function needsCritic(task, config) {
-  if (!task || task.skipped || !config.gates.enforce || !config.gates.requireCritic || task.size !== "full" || !task.lastUiWriteAt) return false;
+  if (!task || task.skipped || !config.gates.enforce || !criticOn(config) || !config.gates.requireCritic || task.size !== "full" || !task.lastUiWriteAt) return false;
   // A film: the critic is one review of the final cut, not a gate. Its open points go to the user in the hand-off
   // (drip_end lists them); only the frame check holds a turn open. A REVISE that blocked every turn left a session
   // that was waiting on the user's choice unable to stop.
@@ -574,7 +574,7 @@ export function checklist(task, config) {
       `${tick(!!task.book)} the Book: muse + signature + refuse list${task.book ? ` (${task.book.muse})` : " (drip_book, after the Muse and 3 references)"}`,
       `${tick(!!used.art_sheet)} thumbnails and sheets (art_sheet)`,
       `${tick(!!used.art_lint)} art_lint clean`,
-      `${tick(!!rec && rec.verdict === "pass")} critic once (kind art)${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : ""}`,
+      ...(criticOn(config) || rec ? [`${tick(!!rec && rec.verdict === "pass")} critic once (kind art)${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : ""}`] : []),
       `${tick(!!used.art_export)} exported (art_export)`,
     ].join("\n");
   }
@@ -589,7 +589,7 @@ export function checklist(task, config) {
       `${tick(!!mo.storyboard)} storyboard${mo.storyboard ? `: ${mo.storyboard.concept} (${(mo.storyboard.beats || []).length} beats, ${mo.storyboard.format?.duration}s)` : ""}`,
       `${tick(task.uiWrites.length > 0)} composition built (${task.uiWrites.length} writes)`,
       `${tick(!!fc.doneAt && !needsFitcheck(task, config))} clean motion_frames sweep and a smooth motion_trace speed curve on the current version`,
-      `${tick(!!rec && rec.verdict === "pass")} critic on the film${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : " (before drip_end)"}`,
+      ...(criticOn(config) || rec ? [`${tick(!!rec && rec.verdict === "pass")} critic on the film${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})` : " (before drip_end)"}`] : []),
       `${tick((mo.renders || []).some((r) => !r.draft))} rendered${(mo.renders || []).length ? `: ${mo.renders.at(-1).file}` : ""}`,
     ].join("\n");
   }
@@ -606,7 +606,7 @@ export function checklist(task, config) {
       `${tick(!!fc.doneAt && !needsFitcheck(task, config))} page check clean on the current version`,
       ...(rec || g.fastCritic
         ? [`${tick(!!rec && rec.verdict === "pass")} critic once on the finished page${rec ? `: ${rec.verdict.toUpperCase()} (${rec.summary})${rec.verdict !== "pass" ? " · the user decides: ship with the open points, or one more round" : ""}` : " (before drip_end)"}`]
-        : ["[-] critic: optional, when the user asks for a second opinion"]),
+        : []),
     ].join("\n");
   }
   const lines = [`Task: ${task.title}  (${task.mode || "design"}, ${task.size} loop, ${task.surface})${task.packs?.length ? `  packs: ${task.packs.join(", ")}` : ""}${task.skipped ? `  SKIPPED: ${task.skipped}` : ""}`];
@@ -633,7 +633,7 @@ export function checklist(task, config) {
   lines.push(`${tick(task.uiWrites.length > 0)} built (${task.uiWrites.length} UI writes)`);
   const fc = task.fitcheck;
   lines.push(`${tick(!!fc.doneAt && !(task.lastUiWriteAt && fc.doneAt < task.lastUiWriteAt))} fit check after the last change (shots ${fc.shots}${fc.score ? `, score ${fc.score}` : ""})`);
-  if (task.size === "full") {
+  if (task.size === "full" && (criticOn(config) || lastCritique(task, "build"))) {
     const b = lastCritique(task, "build");
     lines.push(`${tick(!needsCritic(task, config) && b?.verdict === "pass")} critic passed the build${b ? `: ${b.verdict.toUpperCase()} (${b.summary})${b.verdict !== "pass" && !needsCritic(task, config) ? " (round limit reached: the hand-off lists what is left)" : ""}` : ""}`);
   }

@@ -17,7 +17,7 @@ Film tasks run in `drip_start` mode `motion` (`/drip:motion`). **Call `drip_guid
 - Transform, don't cut: the end of one move starts the next. A hard cut is a choice, not a default.
 - Rest is part of the film: calm between peaks, a held frame before the big moment, a settled ending.
 - Look at real frames with `motion_frames` (sweep, around every transition, dense on fast moves) before saying anything about how it moves.
-- The critic runs once, on the sheets and strips, after a clean sweep. Fix, then render.
+- Review your own sheets and strips after a clean sweep (`drip_guide video/critic`). Fix, then render. The critic agent runs only when it is on (`/drip:settings`) or the user asks.
 - No AI-slop copy ("unlock the power of seamless..."): short human sentences, specific claims, no invented numbers or UI.
 - Sound is direction, not synthesis: choose and mix recordings with a recorded licence; never generate music in code, and never with a music model unless the user asks.
 

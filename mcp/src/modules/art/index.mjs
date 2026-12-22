@@ -1,5 +1,6 @@
 // Vector art tools (/drip:art and /drip:icons): a contact sheet to judge SVGs, a linter for drawn SVG, and an export
 // (SVGO when installed, then WebP/PNG at 1x and 2x). The art itself is built in code by the agent (see skills/drip-art).
+import { criticOn } from "../../core/config.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -30,7 +31,7 @@ export function register(server, ctx) {
       description:
         "Render SVG files (or inline SVG) into ONE labelled contact sheet, one row per file, each shown at every size on a light and a dark ground, so you can judge illustrations and icons side by side. " +
         "For art: sizes [1, 0.25] (full width and a quarter: does it still read small?). For icons: sizes in pixels [16, 24, 32] (values above 4 are px, 4 or less are scales) and fill: true to turn the body fill on (a CSS fill on the icon). " +
-        "Saves a JPEG under .drip/renders/art/ and returns the image and its path; pass it to critic_prepare as a target. " +
+        "Saves a JPEG under .drip/renders/art/ and returns the image and its path. " +
         'Examples: art_sheet({ files: ["art/out/hero.svg", "art/out/spot-1.svg"] }) · art_sheet({ files: ["icons/home.svg", "icons/user.svg"], sizes: [16, 24, 32], fill: true })',
       inputSchema: {
         files: z.array(z.string()).min(1).max(24).describe("Project paths to .svg files, or inline SVG markup"),
@@ -53,7 +54,7 @@ export function register(server, ctx) {
         textBlock(
           `Sheet saved: ${rel} (${sheet.width}x${sheet.height}, ${items.length} rows, sizes ${sizes.join(" / ")}, grounds ${grounds.join(" + ")}).\n` +
             "Read it like a client: does each piece still read at the small size, hold on the dark ground, and share one palette and one line weight with its neighbours? " +
-            `Next: art_lint each file, then critic_prepare({ kind: "any", targets: ["${rel}"] }).`,
+            `Next: art_lint each file${criticOn(ctx.config()) ? `, then critic_prepare({ kind: "any", targets: ["${rel}"] })` : ", fix, then art_export"}.`,
         ),
         imageBlock(jpg),
       ]);

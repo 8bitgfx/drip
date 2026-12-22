@@ -34,6 +34,6 @@ Drip designs like a studio with a point of view. Every task writes its own Book 
 - A centred hero followed by three equal cards.
 
 ## Workflow
-Brief, then Muse and references, then **Book**, then two directions that differ in *idea*, then build, then the critic against the Book, then hand-off.
+Brief, then Muse and references, then **Book**, then two directions that differ in *idea*, then build, then the fit check against the Book, then hand-off.
 
-Defaults (blob, bento, the launch film, the flat mark) are options a reference has to earn. The critic scores the Book: follows the Muse, the Signature on 3+ surfaces, the swap test, and every refuse-list hit as a blocker.
+Defaults (blob, bento, the launch film, the flat mark) are options a reference has to earn. The fit check (and the critic, when it's on) scores the Book: follows the Muse, the Signature on 3+ surfaces, the swap test, and every refuse-list hit as a blocker.

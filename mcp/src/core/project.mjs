@@ -10,7 +10,7 @@
 //
 import fs from "node:fs";
 import path from "node:path";
-import { loadConfig } from "./config.mjs";
+import { criticOn, loadConfig } from "./config.mjs";
 import { loadDecisions, effectiveRules } from "./memory.mjs";
 import { projectDir, projectDripDir } from "./paths.mjs";
 import { designDoc } from "./skills.mjs";
@@ -145,7 +145,7 @@ export function adoptApproved({ task, acceptUnreviewed = false, cwd } = {}) {
   const ap = idx.approved[brandKey(task?.memory?.brand)];
   if (!ap) return { ok: false, why: "The project has no approved direction yet. Run board_directions + critic + board_choose for this task." };
   const config = loadConfig(cwd);
-  const reviewed = ap.critic?.verdict === "pass" || !config.gates.requireCritic || !config.gates.enforce;
+  const reviewed = ap.critic?.verdict === "pass" || !criticOn(config) || !config.gates.requireCritic || !config.gates.enforce;
   if (!reviewed && !acceptUnreviewed)
     return { ok: false, why: `"${ap.direction}" was approved without a critic review on record (${ap.critic ? `the critic said ${ap.critic.verdict}` : "none"}), so this task cannot count it as its own reviewed direction. Have the critic rank it (critic_prepare kind "directions" on a board that shows it), or, if the user accepts it as is, board_attach({ adopt: true, acceptUnreviewed: true }).` };
   return { ok: true, ptr: ap, unreviewed: !reviewed };

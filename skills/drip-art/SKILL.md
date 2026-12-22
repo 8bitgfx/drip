@@ -21,7 +21,7 @@ Applies to illustration drawn as SVG; art tasks run in `drip_start` mode `art` (
 9. Figures are built from primitives to the proportions in `art/figures`: small head, long limbs, hands on the props.
 10. Every piece passes `art_lint` with no errors, then is judged on `art_sheet` at full size, at 25% and on light and dark. If it fails at 25%, the shapes are too small or too many.
 11. One idea per piece (a sentence says it), one ground line, one area of calm. Empty space is part of the drawing.
-12. The set (hero, two spots, an empty state) reuses the same palette, figures and props. The critic sees the sheet once; the user chooses.
+12. The set (hero, two spots, an empty state) reuses the same palette, figures and props. The user chooses (the critic sees the sheet first, only when the critic is on (`/drip:settings`) or the user asks).
 
 ## Tools
 - `art_sheet`: contact sheet of SVGs (sizes, light and dark). Thumbnails, full-size judging, icon sizes.

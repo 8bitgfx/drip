@@ -12,7 +12,9 @@ const project = fs.mkdtempSync(path.join(os.tmpdir(), "drip-light-"));
 process.env.CLAUDE_PROJECT_DIR = project;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-const { loadConfig } = await import("../src/core/config.mjs");
+const { criticOn, loadConfig } = await import("../src/core/config.mjs");
+const { nextStep } = await import("../src/modules/workflow/index.mjs");
+
 const state = await import("../src/core/state.mjs");
 const { collectTools } = await import("../src/core/registry.mjs");
 const { skillPicks, EMIL_SKILLS } = await import("../src/core/skillpicks.mjs");
@@ -78,6 +80,16 @@ test("fitcheck_done, build_prepare and critic_record never need a gate opened fi
   const build = await call("build_prepare", { section: "plans", spec: "three plans side by side, the middle one first", files: ["index.html"] });
   assert.equal(build.error, false, build.text);
   await call("drip_end");
+});
+
+test("the critic is off: no default step asks for it", async () => {
+  const c = loadConfig(project);
+  assert.equal(criticOn(c), false);
+  const task = Object.assign(state.newTask({ title: "settings screen", size: "full", surface: "other", guides: [], mode: "design" }), { loop: "full", brief: { what: "x" }, system: true, uiWrites: ["a"] });
+  const art = Object.assign(state.newTask({ title: "spot art", size: "quick", surface: "brand", guides: [], mode: "art" }), { book: { muse: "x" }, toolUse: { art_sheet: 1, art_lint: 1 } });
+  assert.doesNotMatch(nextStep(art, c), /critic/i);
+  assert.match(nextStep(art, { ...c, gates: { ...c.gates, fastCritic: true } }), /critic_prepare/);
+  assert.equal(state.needsCritic({ ...task, lastUiWriteAt: 1 }, { ...c, gates: { ...c.gates, enforce: true } }), false, "not even in Strict mode");
 });
 
 test("the request picks one or two of Emil's skills, or none", () => {

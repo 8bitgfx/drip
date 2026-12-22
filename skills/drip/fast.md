@@ -35,7 +35,7 @@ Read one when you reach that step, not before. All by Emil Kowalski, all `drip_g
 ## Costs
 - Pictures stay in your context: few and small. Three or more similar calls go in one `drip_execute` script (`await drip.<tool>(args)`, return only what you need).
 - Subagents are for a long page only (`swarm: true`, then one `build_prepare` with every section). A normal screen is faster alone.
-- The critic (`critic_prepare`) runs when the user asks for a second opinion.
+- The critic (`critic_prepare`) is off: it runs only when the user asks for a second opinion or switches it on in `/drip:settings`.
 - `drip_end` is housekeeping: it closes the task and never holds the work up.
 
 "Make it much better" means look again at something clearly better, then change the idea, the layout or the main picture. Not more effects.

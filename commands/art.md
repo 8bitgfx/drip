@@ -5,4 +5,4 @@ model: opus
 ---
 Art request: $ARGUMENTS
 
-Call `drip_start` with this request and mode "art", then follow its guide (`drip_guide art`). References of the family first, three thumbnails on one `art_sheet`, you pick the strongest, the piece is built in code and checked with `art_lint` and `art_sheet`, the critic once, then `art_export`.
+Call `drip_start` with this request and mode "art", then follow its guide (`drip_guide art`). References of the family first, three thumbnails on one `art_sheet`, you pick the strongest, the piece is built in code and checked with `art_lint` and `art_sheet`, then `art_export`.

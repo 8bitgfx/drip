@@ -46,8 +46,9 @@ test("builders wait for three written studies, and get what was taken", () => {
   assert.match(studiedTakes(task), /cosmos\.so: take the wall of real outputs/);
 });
 
-test("after a critic REVISE the fast loop needs the user's choice or a new critic pass", () => {
-  const config = loadConfig(project);
+test("after a critic REVISE the fast loop needs the user's choice or a new critic pass (critic on)", () => {
+  const base = loadConfig(project);
+  const config = { ...base, gates: { ...base.gates, fastCritic: true } };
   const task = { loop: "fast", size: "full", lastUiWriteAt: 1, critic: { records: [{ kind: "build", verdict: "revise", at: "2026-11-25T10:00:00.000Z" }] }, fitcheck: {} };
   assert.equal(state.needsCritic(task, config), true);
   task.critic.shipAt = "2026-11-25T11:00:00.000Z";
