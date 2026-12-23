@@ -22,8 +22,8 @@ Under 4 data points: a stat card or a sentence ("Signups doubled from 210 to 430
 
 ## Marks
 
-- **Bars:** thicker than the gaps; baseline at zero always; rounded only at the data end, 2px max; sorted descending unless the order is natural.
-- **Lines:** 1.5-2px; points only where annotated or on hover (6px+ target); no smoothing that invents peaks (`monotone` at most).
+- **Bars:** thicker than the gaps; baseline at zero always; square ends; sorted descending unless the order is natural.
+- **Lines:** 1.5-2px, straight segments (no smoothing, not even `monotone`); square point marks where annotated or on hover (6px+ target), and always on an isolated point (a value with no neighbour to connect to).
 - **No** 3D, shadows, gradient bars. Draw-on at load only (up to 300ms), none under reduced motion.
 
 ## Axes, grid, labels

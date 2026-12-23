@@ -12,7 +12,7 @@ import { setIdentity } from "./core/state.mjs";
 import { registerAll } from "./core/registry.mjs";
 import { runCli } from "./core/cli.mjs";
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 
 const INSTRUCTIONS = `Drip is a design toolbox for UI work: pages, app screens, dashboards, components, logos.
 Use it when the user asks for Drip or runs a /drip command. Ordinary code changes, and small UI edits, don't need it. Nothing here blocks your work.

@@ -12,7 +12,7 @@ What finished work holds to, in any loop.
 
 ## Visual discipline
 7. **Colour by surface.** App UI: neutrals carry ~90%, one accent for actions and selection. Landing pages, portfolios and showcases: commit at page scale (the Book's palette story: one colour on 30-60% of the surface, or a drenched ground); the accent still marks the action. A second accent needs a reason in DESIGN.md.
-8. **One type pairing** (display + text). Pages use the 7 roles of `kit/base.css` and no eighth size; app UI uses at most 5. Mono only inside code, measurements and tables, never labels, nav or body.
+8. **One type pairing** (display + text). Pages use the 7 roles of `kit/base.css` and no eighth size; app UI uses at most 5. Mono only for literal machine text (code, commands, IDs), never labels, nav, menus or body; numbers take `tabular-nums` in the body face.
 9. **One icon family**, one stroke weight, sized to the text it sits with.
 10. **One spacing scale** (4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128). No off-scale values.
 11. **One radius scale** (2-3 values). Nested radius = outer radius − padding.

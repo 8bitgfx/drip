@@ -103,7 +103,7 @@ State, continuity and feedback, 120-250ms `ease-out` or a no-bounce spring; pane
 
 ## Slop for this craft
 
-General slop: `rules/slop-tells`. App-specific:
+General slop: `rules/slop-tells`. The most-corrected product UI mistakes: `rules/product-ui`. App-specific:
 
 | Tell | Fix |
 |---|---|

@@ -68,6 +68,9 @@ function guessMode(task) {
   return null;
 }
 
+// Product UI (apps, dashboards, components): the rules a designer corrected most often in AI-made UI.
+const PRODUCT_UI = (surface) => ["app", "mobile", "component"].includes(surface);
+
 const PERSUADE = (surface, mode) => ["landing", "other"].includes(surface) && !["logo", "refs", "board", "motion"].includes(mode);
 
 // The guides drip_start hands over. Kept small on purpose: a tweak gets none, deep guides are on demand.
@@ -78,6 +81,7 @@ function requiredGuides(size, surface, mode, packs) {
   else if (mode === "logo") g.push("logo");
   else if (PERSUADE(surface, mode) && !(size === "quick" && mode === "polish")) g.push("taste", "playbook");
   else if (size === "full") g.push("taste", "rules/hard-rules", { app: "app", mobile: "mobile", component: "components", readme: "readme" }[surface] || "layout");
+  if (PRODUCT_UI(surface) && ["design", "polish"].includes(mode) && size === "full") g.push("rules/product-ui");
   for (const p of packs) if (!isProjectPack(p)) g.push(`pack:${p}`); // a project's own style pack reaches the agent through project_context, not pasted in full
   return [...new Set(g)];
 }
@@ -341,7 +345,7 @@ export function register(server, ctx) {
       if (m === "motion") return startMotion({ task, pk, memory, ctx });
       if (m === "art") return startArt({ task, pk, memory, ctx });
       const fast = m === "design" && s === "full" && (loop || process.env.DRIP_LOOP || ctx.config().loop || "fast") === "fast" && !/\b(full (process|loop)|moodboard|three directions|3 directions|brand (book|system|identity))\b/i.test(task);
-      const guides = fast ? ["taste", "fast", ...pk.filter((p) => !isProjectPack(p)).map((p) => `pack:${p}`)] : requiredGuides(s, sf, m, pk);
+      const guides = fast ? ["taste", "fast", ...(PRODUCT_UI(sf) ? ["rules/product-ui"] : []), ...pk.filter((p) => !isProjectPack(p)).map((p) => `pack:${p}`)] : requiredGuides(s, sf, m, pk);
       const t = newTask({ title: task, size: s, surface: sf, guides, mode: m, packs: pk });
       if (fast) {
         t.loop = "fast";
@@ -405,6 +409,7 @@ export function register(server, ctx) {
             (memCtx ? `${memCtx.text}\n` : "") +
             (missingBeforeUi(t, config).length ? `${nextStep(t, config)}\n` : "") +
             (pk.length ? "" : `If this is really new UI, drip_start again with mode "design".\n`) +
+            (PRODUCT_UI(sf) ? `Product UI rules (what to delete, one primary button, no layout shift): drip_guide rules/product-ui.\n` : "") +
             `\n${digest || craftDigest()}` +
             bodies.map(([x, b]) => `\n\n=================== GUIDE: ${x} ===================\n${b}`).join(""),
         );
@@ -574,7 +579,7 @@ export function register(server, ctx) {
       description:
         "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it " +
         "(e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, " +
-        "components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; films: cinetic-studio; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
+        "components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; films: cinetic-studio; rules/ambition, rules/communication, rules/hard-rules, rules/product-ui, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. " +
         "Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
       inputSchema: { topic: z.string().describe("Guide topic, e.g. 'color' or 'color/dark-mode' or 'rules/slop-tells' or 'index'") },
     },
