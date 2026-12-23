@@ -58,6 +58,15 @@ test("a full request starts short, and nothing is missing before UI", async () =
   assert.deepEqual(state.missingBeforeUi(state.loadState().task, loadConfig(project)), []);
 });
 
+test("product UI screens get the product UI rules, landing pages do not", async () => {
+  const app = await call("drip_start", { task: "a settings screen for our web app" });
+  assert.match(app.text, /# Product UI rules/);
+  assert.match(app.text, /One filled primary button per view/);
+  const landing = await call("drip_start", { task: "a landing page for a coffee roaster" });
+  assert.doesNotMatch(landing.text, /# Product UI rules/);
+  await call("drip_end");
+});
+
 test("a tweak gets a few lines and no guides", async () => {
   for (const task of ["make the save button a bit bigger", "make the save button 2px wider", "fix the padding on the card", "move the toggle to the right"]) {
     const r = await call("drip_start", { task });

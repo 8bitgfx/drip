@@ -105414,6 +105414,7 @@ function guessMode(task) {
   if (ART_WORDS.test(task) && !PAGE_WORDS.test(task) && !/\b(3d|render|film|video)\b/i.test(task)) return "art";
   return null;
 }
+var PRODUCT_UI = (surface) => ["app", "mobile", "component"].includes(surface);
 var PERSUADE = (surface, mode2) => ["landing", "other"].includes(surface) && !["logo", "refs", "board", "motion"].includes(mode2);
 function requiredGuides(size, surface, mode2, packs) {
   const g = [];
@@ -105422,6 +105423,7 @@ function requiredGuides(size, surface, mode2, packs) {
   else if (mode2 === "logo") g.push("logo");
   else if (PERSUADE(surface, mode2) && !(size === "quick" && mode2 === "polish")) g.push("taste", "playbook");
   else if (size === "full") g.push("taste", "rules/hard-rules", { app: "app", mobile: "mobile", component: "components", readme: "readme" }[surface] || "layout");
+  if (PRODUCT_UI(surface) && ["design", "polish"].includes(mode2) && size === "full") g.push("rules/product-ui");
   for (const p2 of packs) if (!isProjectPack(p2)) g.push(`pack:${p2}`);
   return [...new Set(g)];
 }
@@ -105633,7 +105635,7 @@ function register5(server2, ctx2) {
       if (m === "motion") return startMotion({ task, pk, memory, ctx: ctx2 });
       if (m === "art") return startArt({ task, pk, memory, ctx: ctx2 });
       const fast = m === "design" && s2 === "full" && (loop || process.env.DRIP_LOOP || ctx2.config().loop || "fast") === "fast" && !/\b(full (process|loop)|moodboard|three directions|3 directions|brand (book|system|identity))\b/i.test(task);
-      const guides = fast ? ["taste", "fast", ...pk.filter((p2) => !isProjectPack(p2)).map((p2) => `pack:${p2}`)] : requiredGuides(s2, sf, m, pk);
+      const guides = fast ? ["taste", "fast", ...PRODUCT_UI(sf) ? ["rules/product-ui"] : [], ...pk.filter((p2) => !isProjectPack(p2)).map((p2) => `pack:${p2}`)] : requiredGuides(s2, sf, m, pk);
       const t2 = newTask({ title: task, size: s2, surface: sf, guides, mode: m, packs: pk });
       if (fast) {
         t2.loop = "fast";
@@ -105687,7 +105689,8 @@ function register5(server2, ctx2) {
 ` + around + (memCtx ? `${memCtx.text}
 ` : "") + (missingBeforeUi(t2, config2).length ? `${nextStep(t2, config2)}
 ` : "") + (pk.length ? "" : `If this is really new UI, drip_start again with mode "design".
-`) + `
+`) + (PRODUCT_UI(sf) ? `Product UI rules (what to delete, one primary button, no layout shift): drip_guide rules/product-ui.
+` : "") + `
 ${digest || craftDigest()}` + bodies.map(([x2, b]) => `
 
 =================== GUIDE: ${x2} ===================
@@ -105834,7 +105837,7 @@ motion-visuals.js sits beside it: seekable light fields, glows, grain, 3D planes
     "drip_guide",
     {
       title: "Read a Drip guide",
-      description: "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it (e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; films: cinetic-studio; rules/ambition, rules/communication, rules/hard-rules, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
+      description: "Returns the full text of a design guide (on demand: drip_start already gave you the one you need). Read a deep guide when a step needs it (e.g. 'interaction/motion' before a signature animation, 'landing/pricing', 'productshots'). Topics: playbook, loop, brief, refs, moodboard, direction, system, color, type, layout, landing, app, mobile, components, interaction (motion), imagery, productshots, icons, copy, a11y, fitcheck, polish, logo, logo/flat-mark, video/launch-film, craft, apple, effects, art, adapt, readme; Emil Kowalski's skills: animate, choreograph, gestures, fix-layout-shift, interrupt-ui, break-ui, mobile-native, apple-design, emil-design-eng, animation-performance, review-animations, remove-animations, find-animation-opportunities, improve-animations, pick-ui-library, prototype, ask-sonner, animate-expo, write-swift, learn-taste; films: cinetic-studio; rules/ambition, rules/communication, rules/hard-rules, rules/product-ui, rules/slop-tells, rules/per-surface, rules/licences, examples/portfolio, examples/logo, examples/adapt, examples/lazy-run, pack:<id>. Sub-guides look like 'color/dark-mode'. Pass topic 'index' for the full list.",
       inputSchema: { topic: external_exports.string().describe("Guide topic, e.g. 'color' or 'color/dark-mode' or 'rules/slop-tells' or 'index'") }
     },
     async ({ topic }) => {
@@ -123108,7 +123111,7 @@ ${ttl ? `The page runs for ${Number(flags.ttl)} minutes.` : "The page runs while
 }
 
 // src/index.mjs
-var VERSION = "2.2.0";
+var VERSION = "2.3.0";
 var INSTRUCTIONS = `Drip is a design toolbox for UI work: pages, app screens, dashboards, components, logos.
 Use it when the user asks for Drip or runs a /drip command. Ordinary code changes, and small UI edits, don't need it. Nothing here blocks your work.
 drip_start({ task }) returns a short plan sized to the job. Any tool also works on its own, with no task: refs_site, components_find, icons_search, palette_check, fitcheck_shot (screenshots and measurements), drip_guide (design rules and Emil Kowalski's motion and UI skills). More tools: drip_search finds them, drip_execute runs a script of calls.`;

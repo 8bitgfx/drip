@@ -2,6 +2,14 @@
 
 What each release changed and why (newest first). Open problems are in [docs/NEXT.md](docs/NEXT.md); older history is in the git log.
 
+## 2.3.0: product UI rules
+
+- **`rules/product-ui`**: 40 rules from a designer who corrected AI-made product UI over 7,000 times: delete text the user can act
+  without, one fact once, one label per input, no eyebrows or separator characters, colour only for meaning, no glows or decorative
+  icons, one dominant element and one filled button per view, no layout shift, no nested modals, tabs and filters in the URL.
+- `drip_start` hands it over with every app, mobile and component screen; a tweak gets a one-line pointer.
+- Charts now use straight lines, square marks and always show isolated points. Mono is only for literal machine text.
+
 ## 2.2.0: the critic is off
 
 - Drip no longer runs or suggests the critic on its own: not on pages, logos, art, films, boards or READMEs, and not in Strict mode.
